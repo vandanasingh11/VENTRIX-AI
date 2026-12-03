@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: 'class', theme: { extend: { colors: { 'on-primary-container': '#005d78', 'secondary': '#90cdff', 'on-secondary-fixed': '#001e31', 'primary': '#caedff', 'secondary-container': '#3898d7', 'on-surface-variant': '#bec8ce', 'surface-bright': '#2f3a48', 'error-container': '#93000a', 'primary-fixed': '#bde9ff', 'tertiary': '#78ffd8', 'on-background': '#d8e3f6', 'on-tertiary-fixed': '#002018', 'secondary-fixed-dim': '#90cdff', 'tertiary-fixed-dim': '#52ddb7', 'outline': '#889298', 'surface-container-low': '#111c2a', 'on-primary-fixed-variant': '#004d64', 'surface-container-high': '#1f2b39', 'inverse-on-surface': '#26313f', 'on-tertiary-fixed-variant': '#005140', 'surface-container-lowest': '#040f1c', 'surface-container': '#15202e', 'on-error-container': '#ffdad6', 'outline-variant': '#3e484d', 'on-tertiary-container': '#00624e', 'on-secondary-fixed-variant': '#004b72', 'primary-container': '#79d7ff', 'surface-container-highest': '#2a3644', 'secondary-fixed': '#cce5ff', 'inverse-surface': '#d8e3f6', 'surface-dim': '#081421', 'on-secondary': '#003350', 'on-primary-fixed': '#001f2a', 'primary-fixed-dim': '#74d2fa', 'surface': '#081421', 'on-surface': '#d8e3f6', 'tertiary-fixed': '#73f9d3', 'surface-variant': '#2a3644', 'on-primary': '#003546', 'on-tertiary': '#00382b', 'surface-tint': '#74d2fa', 'on-error': '#690005', 'error': '#ffb4ab', 'inverse-primary': '#006684', 'tertiary-container': '#59e2bc', 'background': '#081421', 'on-secondary-container': '#002c46' }, borderRadius: { 'DEFAULT': '0.25rem', 'lg': '0.5rem', 'xl': '0.75rem', 'full': '9999px' }, spacing: { 'space-sm': '0.5rem', 'gutter-desktop': '1rem', 'space-xl': '1.5rem', 'space-md': '0.75rem', 'space-xs': '0.25rem', 'margin': '1rem', 'space-lg': '1rem', 'gutter': '0.75rem', 'margin-desktop': '1.5rem' }, fontFamily: { 'headline-xl': ['Space Grotesk'], 'body-md': ['Geist'], 'label-md': ['JetBrains Mono'], 'body-sm': ['Geist'], 'label-lg': ['JetBrains Mono'], 'body-lg': ['Geist'], 'headline-lg': ['Space Grotesk'], 'data-mono-md': ['JetBrains Mono'], 'headline-md': ['Space Grotesk'], 'label-sm': ['JetBrains Mono'], 'data-mono-lg': ['JetBrains Mono'], 'headline-xl-mobile': ['Space Grotesk'] }, fontSize: { 'headline-xl': ['36px', { lineHeight: '44px', letterSpacing: '-0.02em', fontWeight: '600' }], 'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }], 'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0.05em', fontWeight: '400' }], 'body-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '400' }], 'label-lg': ['12px', { lineHeight: '16px', letterSpacing: '0.04em', fontWeight: '500' }], 'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }], 'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }], 'data-mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }], 'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '500' }], 'label-sm': ['10px', { lineHeight: '12px', letterSpacing: '0.06em', fontWeight: '400' }], 'data-mono-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '500' }], 'headline-xl-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.01em', fontWeight: '600' }] } } } }</script></head><body class="bg-background font-body-md text-on-surface antialiased min-h-screen flex flex-col justify-between selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-md"><div class="h-16 w-full px-margin-desktop flex items-center justify-between gap-gutter-desktop"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-sm"><span class="font-headline-md text-headline-md tracking-wider text-primary font-bold">PITCHFORGE</span><span class="px-space-xs py-0.5 bg-surface-container-high text-tertiary font-label-sm text-label-sm uppercase tracking-widest">v2.4 // TELEMETRY</span></div><nav class="hidden xl:flex items-center h-16" data-active-classes="bg-surface-container-high text-primary-container border-b-2 border-primary-container"><a class="h-full flex items-center px-space-md font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="dashboard" href="#">Dashboard</a><a class="h-full flex items-center px-space-md font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="ai-workspace" href="#">AI Workspace</a><a class="h-full flex items-center px-space-md font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="intelligence-report" href="#">Intelligence Report</a><a class="h-full flex items-center px-space-md font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="decision-lab" href="#">Decision Lab</a><a class="h-full flex items-center px-space-md font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="pitch-studio" href="#">Pitch Studio</a></nav></div><div class="flex items-center gap-space-md"><button class="flex items-center gap-space-sm px-space-md py-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">search</span><span class="tracking-wider">SEARCH SIMS</span><kbd class="px-1.5 py-0.5 bg-surface-container-highest text-primary font-label-sm text-label-sm">CTRL+K</kbd></button><button class="relative p-2 bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">notifications</span><span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-tertiary"></span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="flex flex-col text-right"><span class="font-label-sm text-label-sm text-primary tracking-wider">SYS_OP</span><span class="font-label-sm text-label-sm text-on-surface-variant">PF-889</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><main class="w-full pt-16 flex-1 bg-surface-dim"><div class="flex flex-col w-full">
+<!-- Sub-Header & Telemetry HUD Strip -->
+<div class="w-full bg-surface-container-lowest px-margin-desktop py-space-sm">
+<div class="flex flex-wrap items-center justify-between gap-space-sm font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-space-sm overflow-x-auto whitespace-nowrap">
+<span class="text-primary font-bold">ENGINE // STOCHASTIC_CORE_04</span>
+<span class="text-outline-variant">/</span>
+<span class="text-tertiary">RUN: LATIN_HYPERCUBE_N1000</span>
+<span class="text-outline-variant">/</span>
+<span>TARGET: CAMPUSBITE (D2C FOOD-TECH)</span>
+<span class="text-outline-variant">/</span>
+<span class="px-space-xs py-0.5 bg-tertiary-container/20 text-tertiary font-medium">SIMULATION COMPLETE (1,000 RUNS AUDITED)</span>
+</div>
+<div class="flex items-center gap-space-md text-outline">
+<span>SEED: <span class="font-data-mono-md text-data-mono-md text-secondary">0x7FE9A2</span></span>
+<span>CONVERGENCE: <span class="text-tertiary">Δ &lt; 0.003%</span></span>
+</div>
+</div>
+</div>
+<!-- Primary Page Header Block -->
+<section class="w-full bg-surface-container-low px-margin-desktop py-space-md">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<div class="flex flex-wrap items-center gap-space-sm">
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Financial &amp; Decision Lab</h1>
+<span class="px-space-xs py-0.5 bg-surface-container-highest text-secondary font-label-sm text-label-sm tracking-wider uppercase">RUN #1,402.B</span>
+<span class="px-space-xs py-0.5 bg-tertiary/15 text-tertiary font-label-sm text-label-sm uppercase flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-ping"></span>
+            MODEL READY
+          </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-4xl">
+          Forecast financial performance, simulate uncertainty, and evaluate startup decisions with autonomous agent verification.
+        </p>
+<div class="flex flex-wrap items-center gap-x-space-md gap-y-1 font-label-sm text-label-sm text-outline pt-1">
+<span>STARTUP: <strong class="text-on-surface font-medium">CampusBite</strong></span>
+<span class="text-outline-variant">•</span>
+<span>MARKET: <strong class="text-on-surface font-medium">India (Tier 1/2 Clusters)</strong></span>
+<span class="text-outline-variant">•</span>
+<span>INDUSTRY: <strong class="text-on-surface font-medium">FoodTech Logistics</strong></span>
+<span class="text-outline-variant">•</span>
+<span>CURRENCY: <strong class="text-secondary font-medium">INR (₹)</strong></span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm self-start lg:self-center">
+<button class="flex items-center gap-space-xs px-space-md py-2 bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md uppercase tracking-wider transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">bookmark</span>
+          Save Scenario
+        </button>
+<button class="flex items-center gap-space-xs px-space-md py-2 bg-primary-container text-on-primary-container hover:bg-primary transition-colors font-label-md text-label-md uppercase font-semibold tracking-wider" type="button">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+          Export Analysis
+        </button>
+</div>
+</div>
+<!-- 3-Tab Sub-Navigation -->
+<nav aria-label="Lab Navigation" class="flex items-center gap-space-xs mt-space-md pt-space-xs">
+<a class="px-space-md py-2.5 bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-label-md text-label-md uppercase flex items-center gap-space-xs" href="#">
+<span class="text-outline">01</span>
+<span>Financial Forecast</span>
+</a>
+<a class="px-space-md py-2.5 bg-surface-container-high text-primary font-semibold font-label-md text-label-md uppercase flex items-center gap-space-sm shadow-sm" href="#">
+<span class="text-primary-container">02</span>
+<span>Risk Simulation</span>
+<span class="px-1.5 py-0.5 bg-primary/20 text-primary font-label-sm text-label-sm tracking-wider">1,000 RUNS AUDITED</span>
+</a>
+<a class="px-space-md py-2.5 bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-label-md text-label-md uppercase flex items-center gap-space-sm" href="#">
+<span class="text-outline">03</span>
+<span>AI Debate</span>
+<span class="px-1.5 py-0.5 bg-surface-container-highest text-tertiary-fixed-dim font-label-sm text-label-sm tracking-wider">DIALECTIC: 64% BULL</span>
+</a>
+</nav>
+</section>
+<!-- Simulation Control & Descriptor Bar -->
+<div class="w-full bg-surface-container px-margin-desktop py-space-sm">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-sm">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<h2 class="font-headline-md text-headline-md text-on-surface font-semibold">Monte Carlo Financial Risk Simulation</h2>
+<span class="font-label-sm text-label-sm text-secondary bg-surface-container-highest px-space-xs py-0.5 uppercase tracking-wider">SAMPLING: LHS-1K</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-3xl">
+          Explore possible financial outcomes under uncertain market conditions across 1,000 simulated iterations. Evaluates dynamic burn, margin compression, and customer churn stochastic volatility.
+        </p>
+</div>
+<div class="flex items-center gap-space-xs self-start lg:self-center">
+<button class="flex items-center gap-space-xs px-space-md py-1.5 bg-primary-container text-on-primary-container hover:bg-primary font-label-sm text-label-sm uppercase tracking-wider font-semibold" id="rerun-btn" type="button">
+<span class="material-symbols-outlined text-[15px] animate-spin" id="rerun-spinner" style="display:none;">sync</span>
+<span class="material-symbols-outlined text-[15px]" id="rerun-icon">play_arrow</span>
+<span>Re-run 1,000x</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-sm py-1.5 bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm uppercase tracking-wider" type="button">
+<span class="material-symbols-outlined text-[15px]">tune</span>
+<span>Adjust Variables</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-sm py-1.5 bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm uppercase tracking-wider" type="button">
+<span class="material-symbols-outlined text-[15px]">picture_as_pdf</span>
+<span>Export Distribution PDF</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Operational Canvas -->
+<div class="w-full px-margin-desktop py-space-md flex flex-col gap-space-md">
+<!-- 4 Key Metric Summary Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-desktop">
+<!-- 1. Break-Even Probability -->
+<div class="bg-surface-container p-space-md flex flex-col justify-between gap-space-sm">
+<div class="flex items-start justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Break-Even Probability</span>
+<span class="px-1.5 py-0.5 bg-tertiary-container/20 text-tertiary font-label-sm text-label-sm font-semibold uppercase">HIGH CONFIDENCE</span>
+</div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl text-primary font-bold">72.4%</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-data-mono-md">724 / 1,000 Runs</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1.5 overflow-hidden">
+<div class="bg-primary-container h-full" style="width: 72.4%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline">
+<span>Threshold: Net EBIT ≥ ₹0</span>
+<span class="text-tertiary font-medium">Safe Boundary</span>
+</div>
+</div>
+<!-- 2. Median Monthly Profit (P50) -->
+<div class="bg-surface-container p-space-md flex flex-col justify-between gap-space-sm">
+<div class="flex items-start justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Median Profit (P50)</span>
+<span class="px-1.5 py-0.5 bg-secondary-container/20 text-secondary font-label-sm text-label-sm font-semibold uppercase">BASELINE</span>
+</div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl text-secondary font-bold">₹45,000</span>
+<span class="font-label-sm text-label-sm text-tertiary font-data-mono-md">+12.2% vs Plan</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1.5 overflow-hidden">
+<div class="bg-secondary-container h-full" style="width: 58%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline">
+<span>Mean Projected Net</span>
+<span class="font-data-mono-md text-on-surface">₹49,200/mo</span>
+</div>
+</div>
+<!-- 3. Tail Risk Exposure (P10) -->
+<div class="bg-surface-container p-space-md flex flex-col justify-between gap-space-sm">
+<div class="flex items-start justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Tail Risk Exposure (P10)</span>
+<span class="px-1.5 py-0.5 bg-error-container/30 text-error font-label-sm text-label-sm font-semibold uppercase">DOWNSIDE RISK</span>
+</div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl text-error font-bold">-₹80,000</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-data-mono-md">90% VaR</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1.5 overflow-hidden">
+<div class="bg-error h-full" style="width: 27.6%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline">
+<span>Runway Drawdown Factor</span>
+<span class="font-data-mono-md text-error">-2.8 mos reserve</span>
+</div>
+</div>
+<!-- 4. Bull Expansion (P90) -->
+<div class="bg-surface-container p-space-md flex flex-col justify-between gap-space-sm">
+<div class="flex items-start justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Bull Expansion (P90)</span>
+<span class="px-1.5 py-0.5 bg-tertiary/20 text-tertiary font-label-sm text-label-sm font-semibold uppercase">UPSIDE MAX</span>
+</div>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-xl text-headline-xl text-tertiary font-bold">+₹1,80,000</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-data-mono-md">Top 10th %ile</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1.5 overflow-hidden">
+<div class="bg-tertiary h-full" style="width: 88%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline">
+<span>Capital Free Cash Yield</span>
+<span class="font-data-mono-md text-tertiary font-medium">31.8% EBIT</span>
+</div>
+</div>
+</div>
+<!-- Model Calibration Note -->
+<div class="w-full bg-surface-container-lowest px-space-md py-space-xs flex items-center justify-between flex-wrap gap-2 text-outline font-label-sm text-label-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[14px] text-secondary">info</span>
+<span>Stochastic multivariate sampling calibrated on 1,000 permutations. Figures represent illustrative probability density estimations, not investment guarantees.</span>
+</div>
+<div class="flex items-center gap-space-md font-data-mono-md">
+<span>RANDOM_SEED: <span class="text-on-surface">0x7FE9A2</span></span>
+<span>CONVERGENCE: <span class="text-tertiary">Δ &lt; 0.003%</span></span>
+</div>
+</div>
+<!-- Main Interactive Row: 65% Probability Density / 35% Stochastic Variables -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop items-start">
+<!-- LEFT: 65% Chart Panel (8 cols) -->
+<div class="lg:col-span-8 bg-surface-container flex flex-col">
+<!-- Panel Header -->
+<div class="px-space-md py-space-sm bg-surface-container-high flex flex-wrap items-center justify-between gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-primary">bar_chart</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold uppercase tracking-wider">Probability Density &amp; Profit Range Distribution</span>
+</div>
+<!-- Legend -->
+<div class="flex items-center gap-space-md font-label-sm text-label-sm">
+<span class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 bg-error inline-block"></span>
+<span class="text-on-surface-variant">Loss Zone (27.6%)</span>
+</span>
+<span class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 bg-primary-container inline-block"></span>
+<span class="text-on-surface-variant">Profitable Area (72.4%)</span>
+</span>
+<span class="flex items-center gap-1.5">
+<span class="w-4 h-0.5 bg-secondary inline-block"></span>
+<span class="text-secondary">Kernel Density (KDE)</span>
+</span>
+</div>
+</div>
+<!-- Density Chart Container -->
+<div class="p-space-md flex flex-col gap-space-sm">
+<div class="relative w-full h-80 bg-surface-container-lowest overflow-hidden flex items-end">
+<!-- Gridlines Background -->
+<div class="absolute inset-0 flex flex-col justify-between pointer-events-none p-space-sm opacity-20">
+<div class="w-full h-px bg-outline"></div>
+<div class="w-full h-px bg-outline"></div>
+<div class="w-full h-px bg-outline"></div>
+<div class="w-full h-px bg-outline"></div>
+<div class="w-full h-px bg-outline"></div>
+</div>
+<!-- Vertical Marker Reference Lines -->
+<!-- P10: -₹80k (~18% from left) -->
+<div class="absolute top-0 bottom-6 left-[18%] flex flex-col items-center pointer-events-none z-20">
+<div class="bg-error text-surface-container-lowest px-1.5 py-0.5 font-label-sm text-label-sm font-bold uppercase tracking-wider">P10: -₹80k</div>
+<div class="w-px flex-1 bg-error/70"></div>
+</div>
+<!-- Break-even: ₹0 (~34% from left) -->
+<div class="absolute top-0 bottom-6 left-[34%] flex flex-col items-center pointer-events-none z-20">
+<div class="bg-outline text-on-primary px-1.5 py-0.5 font-label-sm text-label-sm font-bold uppercase tracking-wider">₹0 BREAK-EVEN</div>
+<div class="w-px flex-1 bg-outline/70"></div>
+</div>
+<!-- Median P50: +₹45k (~54% from left) -->
+<div class="absolute top-0 bottom-6 left-[54%] flex flex-col items-center pointer-events-none z-20">
+<div class="bg-secondary-container text-surface-container-lowest px-1.5 py-0.5 font-label-sm text-label-sm font-bold uppercase tracking-wider">P50: +₹45k</div>
+<div class="w-px flex-1 bg-secondary-container/90"></div>
+</div>
+<!-- P90: +₹180k (~86% from left) -->
+<div class="absolute top-0 bottom-6 left-[86%] flex flex-col items-center pointer-events-none z-20">
+<div class="bg-tertiary text-on-tertiary px-1.5 py-0.5 font-label-sm text-label-sm font-bold uppercase tracking-wider">P90: +₹180k</div>
+<div class="w-px flex-1 bg-tertiary/70"></div>
+</div>
+<!-- SVG Histogram and Density Curve overlay -->
+<svg class="w-full h-full pb-6" preserveaspectratio="none" viewbox="0 0 1000 280">
+<defs>
+<lineargradient id="lossGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#ffb4ab" stop-opacity="0.9"></stop>
+<stop offset="100%" stop-color="#ffb4ab" stop-opacity="0.2"></stop>
+</lineargradient>
+<lineargradient id="profitGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#79d7ff" stop-opacity="0.9"></stop>
+<stop offset="100%" stop-color="#79d7ff" stop-opacity="0.25"></stop>
+</lineargradient>
+</defs>
+<!-- Histogram Bins (Loss Zone: x=0 to 340) -->
+<rect fill="url(#lossGradient)" height="20" width="26" x="20" y="260"></rect>
+<rect fill="url(#lossGradient)" height="36" width="26" x="52" y="244"></rect>
+<rect fill="url(#lossGradient)" height="58" width="26" x="84" y="222"></rect>
+<rect fill="url(#lossGradient)" height="84" width="26" x="116" y="196"></rect>
+<rect fill="url(#lossGradient)" height="120" width="26" x="148" y="160"></rect>
+<rect fill="url(#lossGradient)" height="148" width="26" x="180" y="132"></rect>
+<rect fill="url(#lossGradient)" height="174" width="26" x="212" y="106"></rect>
+<rect fill="url(#lossGradient)" height="192" width="26" x="244" y="88"></rect>
+<rect fill="url(#lossGradient)" height="208" width="26" x="276" y="72"></rect>
+<rect fill="url(#lossGradient)" height="220" width="26" x="308" y="60"></rect>
+<!-- Histogram Bins (Profit Zone: x=340 to 980) -->
+<rect fill="url(#profitGradient)" height="228" width="26" x="340" y="52"></rect>
+<rect fill="url(#profitGradient)" height="236" width="26" x="372" y="44"></rect>
+<rect fill="url(#profitGradient)" height="242" width="26" x="404" y="38"></rect>
+<rect fill="url(#profitGradient)" height="248" width="26" x="436" y="32"></rect>
+<rect fill="url(#profitGradient)" height="252" width="26" x="468" y="28"></rect>
+<rect fill="url(#profitGradient)" height="256" width="26" x="500" y="24"></rect>
+<rect fill="url(#profitGradient)" height="258" width="26" x="532" y="22"></rect>
+<rect fill="url(#profitGradient)" height="252" width="26" x="564" y="28"></rect>
+<rect fill="url(#profitGradient)" height="242" width="26" x="596" y="38"></rect>
+<rect fill="url(#profitGradient)" height="228" width="26" x="628" y="52"></rect>
+<rect fill="url(#profitGradient)" height="210" width="26" x="660" y="70"></rect>
+<rect fill="url(#profitGradient)" height="186" width="26" x="692" y="94"></rect>
+<rect fill="url(#profitGradient)" height="158" width="26" x="724" y="122"></rect>
+<rect fill="url(#profitGradient)" height="128" width="26" x="756" y="152"></rect>
+<rect fill="url(#profitGradient)" height="96" width="26" x="788" y="184"></rect>
+<rect fill="url(#profitGradient)" height="70" width="26" x="820" y="210"></rect>
+<rect fill="url(#profitGradient)" height="46" width="26" x="852" y="234"></rect>
+<rect fill="url(#profitGradient)" height="30" width="26" x="884" y="250"></rect>
+<rect fill="url(#profitGradient)" height="18" width="26" x="916" y="262"></rect>
+<rect fill="url(#profitGradient)" height="10" width="26" x="948" y="270"></rect>
+<!-- Kernel Density Estimation (KDE) Spline -->
+<path d="M 20 262 C 100 240, 160 145, 260 80 C 340 50, 480 18, 540 20 C 620 24, 720 100, 800 190 C 880 240, 930 265, 980 274" fill="none" stroke="#90cdff" stroke-width="2.5"></path>
+</svg>
+<!-- X-Axis Labels Strip -->
+<div class="absolute bottom-0 inset-x-0 h-6 bg-surface-container-high px-space-sm flex items-center justify-between font-data-mono-md text-label-sm text-outline">
+<span>-₹150k</span>
+<span>-₹100k</span>
+<span class="text-error font-medium">-₹80k (P10)</span>
+<span class="text-primary font-bold">₹0 (BEP)</span>
+<span class="text-secondary font-medium">+₹45k (P50)</span>
+<span>+₹100k</span>
+<span class="text-tertiary font-medium">+₹180k (P90)</span>
+<span>+₹250k</span>
+</div>
+</div>
+<!-- Bottom Metrics Telemetry Strip -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter bg-surface-container-lowest p-space-sm font-label-sm text-label-sm">
+<div class="flex items-center justify-between px-space-xs">
+<span class="text-outline">Stochastic Dispersion:</span>
+<span class="font-data-mono-md text-data-mono-md text-on-surface">σ = ₹52,400</span>
+</div>
+<div class="flex items-center justify-between px-space-xs">
+<span class="text-outline">Kurtosis (Shape):</span>
+<span class="font-data-mono-md text-data-mono-md text-secondary">2.91 (Mesokurtic)</span>
+</div>
+<div class="flex items-center justify-between px-space-xs">
+<span class="text-outline">Skewness Distribution:</span>
+<span class="font-data-mono-md text-data-mono-md text-tertiary">+0.38 (Right-Tailed)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT: 35% Stochastic Variables Panel (4 cols) -->
+<div class="lg:col-span-4 bg-surface-container flex flex-col">
+<!-- Panel Header -->
+<div class="px-space-md py-space-sm bg-surface-container-high flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-tertiary">tune</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold uppercase tracking-wider">Stochastic Variables</span>
+</div>
+<span class="px-space-xs py-0.5 bg-surface-container-lowest text-primary font-label-sm text-label-sm">5 INPUT FACTORS</span>
+</div>
+<div class="p-space-md flex flex-col gap-space-md">
+<!-- Variable 1: Customer Growth -->
+<div class="flex flex-col gap-1 bg-surface-container-lowest p-space-sm">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface font-medium">1. Customer Growth Variability</span>
+<span class="font-data-mono-md text-primary font-semibold">18.0%</span>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Dist: Normal (μ=18%, σ=4.5%)</span>
+<span>Min: 5% | Max: 35%</span>
+</div>
+<input class="w-full accent-primary bg-surface-container-high h-1.5 cursor-pointer mt-1" max="35" min="5" type="range" value="18"/>
+</div>
+<!-- Variable 2: CAC -->
+<div class="flex flex-col gap-1 bg-surface-container-lowest p-space-sm">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface font-medium">2. Customer Acquisition (CAC)</span>
+<span class="font-data-mono-md text-secondary font-semibold">₹350</span>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Dist: Lognormal (μ=₹350, s=0.32)</span>
+<span class="text-error font-medium">High Variance</span>
+</div>
+<input class="w-full accent-secondary bg-surface-container-high h-1.5 cursor-pointer mt-1" max="620" min="180" type="range" value="350"/>
+<div class="flex justify-between text-outline font-label-sm text-label-sm">
+<span>₹180</span>
+<span>₹620</span>
+</div>
+</div>
+<!-- Variable 3: Monthly Churn -->
+<div class="flex flex-col gap-1 bg-surface-container-lowest p-space-sm">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface font-medium">3. Monthly Churn Variability</span>
+<span class="font-data-mono-md text-error font-semibold">5.2% / mo</span>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Dist: Beta (α=2.8, β=48.2)</span>
+<span class="px-1 bg-error-container/30 text-error font-label-sm text-label-sm">TORNADO: ±₹64k</span>
+</div>
+<input class="w-full accent-error bg-surface-container-high h-1.5 cursor-pointer mt-1" max="12" min="2" step="0.1" type="range" value="5.2"/>
+</div>
+<!-- Variable 4: Operating Cost -->
+<div class="flex flex-col gap-1 bg-surface-container-lowest p-space-sm">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface font-medium">4. Operating Cost Uncertainty</span>
+<span class="font-data-mono-md text-tertiary font-semibold">₹2.40L</span>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Dist: Triangular</span>
+<span>Min: ₹2.10L | Max: ₹3.10L</span>
+</div>
+<input class="w-full accent-tertiary bg-surface-container-high h-1.5 cursor-pointer mt-1" max="310" min="210" type="range" value="240"/>
+</div>
+<!-- Variable 5: Meal Pricing Elasticity -->
+<div class="flex flex-col gap-1 bg-surface-container-lowest p-space-sm">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface font-medium">5. Meal Pricing Elasticity</span>
+<span class="font-data-mono-md text-primary font-semibold">₹125 / meal</span>
+</div>
+<div class="flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Dist: Uniform (₹110 - ₹140)</span>
+<span>Elasticity e = -1.14</span>
+</div>
+<input class="w-full accent-primary bg-surface-container-high h-1.5 cursor-pointer mt-1" max="140" min="110" type="range" value="125"/>
+</div>
+<!-- Control actions inside Variables Panel -->
+<div class="flex items-center justify-between pt-space-xs">
+<button class="w-full py-2 bg-surface-container-highest hover:bg-surface-bright text-primary font-label-sm text-label-sm uppercase tracking-wider font-semibold transition-colors flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-outlined text-[15px]">refresh</span>
+              Apply Customized Priors
+            </button>
+</div>
+<a class="text-center font-label-sm text-label-sm text-secondary hover:underline flex items-center justify-center gap-1" href="#">
+<span>Review AI Debate validation assumptions</span>
+<span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Bottom Analytical Row: 3 Modular Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-desktop">
+<!-- Bottom Card 1: Scenario Classification -->
+<div class="bg-surface-container flex flex-col">
+<div class="px-space-md py-space-sm bg-surface-container-high flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-primary">pie_chart</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold uppercase tracking-wider">Scenario Classification</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">1,000 PERMUTATIONS</span>
+</div>
+<div class="p-space-md flex flex-col gap-space-md">
+<!-- Conservative -->
+<div class="bg-surface-container-lowest p-space-sm flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-error font-semibold flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-error inline-block"></span>
+                Conservative / Bear Case
+              </span>
+<span class="font-data-mono-md text-data-mono-md text-error font-bold">28% (280 Runs)</span>
+</div>
+<div class="w-full bg-surface-container-high h-1 overflow-hidden mt-1">
+<div class="bg-error h-full" style="width: 28%;"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-outline pt-1">
+<span>Avg Net: <strong class="text-error font-data-mono-md">-₹32,000</strong></span>
+<span>Runway Stress: <strong class="text-on-surface">6.4 Mos</strong></span>
+</div>
+</div>
+<!-- Base Case -->
+<div class="bg-surface-container-lowest p-space-sm flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary font-semibold flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-secondary inline-block"></span>
+                Base Case Scenario
+              </span>
+<span class="font-data-mono-md text-data-mono-md text-secondary font-bold">44% (440 Runs)</span>
+</div>
+<div class="w-full bg-surface-container-high h-1 overflow-hidden mt-1">
+<div class="bg-secondary-container h-full" style="width: 44%;"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-outline pt-1">
+<span>Avg Net: <strong class="text-secondary font-data-mono-md">+₹45,000</strong></span>
+<span>Growth: <strong class="text-on-surface">Steady Organic</strong></span>
+</div>
+</div>
+<!-- Optimistic -->
+<div class="bg-surface-container-lowest p-space-sm flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-tertiary font-semibold flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-tertiary inline-block"></span>
+                Optimistic / Bull Case
+              </span>
+<span class="font-data-mono-md text-data-mono-md text-tertiary font-bold">28% (280 Runs)</span>
+</div>
+<div class="w-full bg-surface-container-high h-1 overflow-hidden mt-1">
+<div class="bg-tertiary h-full" style="width: 28%;"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-outline pt-1">
+<span>Avg Net: <strong class="text-tertiary font-data-mono-md">+₹1,42,000</strong></span>
+<span>Payback: <strong class="text-on-surface">Rapid (1.8 mos)</strong></span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Card 2: Tornado Sensitivity Analysis -->
+<div class="bg-surface-container flex flex-col">
+<div class="px-space-md py-space-sm bg-surface-container-high flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-secondary">waterfall_chart</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold uppercase tracking-wider">Tornado Risk Sensitivity</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">IMPACT ON NET PROFIT</span>
+</div>
+<div class="p-space-md flex flex-col gap-space-sm justify-between flex-1">
+<!-- Tornado Bar 1: Churn -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface font-medium">Monthly Churn Rate</span>
+<span class="text-error font-data-mono-md font-semibold">±₹64,000 / mo</span>
+</div>
+<div class="w-full h-3 bg-surface-container-lowest flex items-center relative overflow-hidden">
+<div class="absolute left-1/2 top-0 bottom-0 w-px bg-outline-variant z-10"></div>
+<div class="h-full bg-error ml-auto" style="width: 44%;"></div>
+<div class="h-full bg-primary" style="width: 44%;"></div>
+</div>
+<div class="flex justify-between text-outline font-label-sm text-label-sm">
+<span>-₹64k (Downside)</span>
+<span>+₹64k (Upside)</span>
+</div>
+</div>
+<!-- Tornado Bar 2: COGS -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface font-medium">Food &amp; Packaging COGS</span>
+<span class="text-secondary font-data-mono-md font-semibold">±₹48,000 / mo</span>
+</div>
+<div class="w-full h-3 bg-surface-container-lowest flex items-center relative overflow-hidden">
+<div class="absolute left-1/2 top-0 bottom-0 w-px bg-outline-variant z-10"></div>
+<div class="h-full bg-error ml-auto" style="width: 32%;"></div>
+<div class="h-full bg-secondary-container" style="width: 32%;"></div>
+</div>
+<div class="flex justify-between text-outline font-label-sm text-label-sm">
+<span>-₹48k</span>
+<span>+₹48k</span>
+</div>
+</div>
+<!-- Tornado Bar 3: Acquisition Conv -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface font-medium">Student Acquisition Conv.</span>
+<span class="text-tertiary font-data-mono-md font-semibold">±₹36,000 / mo</span>
+</div>
+<div class="w-full h-3 bg-surface-container-lowest flex items-center relative overflow-hidden">
+<div class="absolute left-1/2 top-0 bottom-0 w-px bg-outline-variant z-10"></div>
+<div class="h-full bg-error ml-auto" style="width: 24%;"></div>
+<div class="h-full bg-tertiary" style="width: 24%;"></div>
+</div>
+<div class="flex justify-between text-outline font-label-sm text-label-sm">
+<span>-₹36k</span>
+<span>+₹36k</span>
+</div>
+</div>
+<!-- Tornado Bar 4: Fixed Kitchen Rent -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface font-medium">Kitchen Space Lease Fixed</span>
+<span class="text-outline font-data-mono-md font-semibold">±₹14,000 / mo</span>
+</div>
+<div class="w-full h-3 bg-surface-container-lowest flex items-center relative overflow-hidden">
+<div class="absolute left-1/2 top-0 bottom-0 w-px bg-outline-variant z-10"></div>
+<div class="h-full bg-error/70 ml-auto" style="width: 10%;"></div>
+<div class="h-full bg-surface-bright" style="width: 10%;"></div>
+</div>
+<div class="flex justify-between text-outline font-label-sm text-label-sm">
+<span>-₹14k</span>
+<span>+₹14k</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Card 3: Break-Even Horizons -->
+<div class="bg-surface-container flex flex-col">
+<div class="px-space-md py-space-sm bg-surface-container-high flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-tertiary">timeline</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold uppercase tracking-wider">Break-Even Horizons</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary">CUMULATIVE CHANCE</span>
+</div>
+<div class="p-space-md flex flex-col gap-space-md justify-between flex-1">
+<!-- Cumulative Probabilities -->
+<div class="space-y-space-sm">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-outline">Month 6 (Initial Traction)</span>
+<span class="font-data-mono-md text-data-mono-md text-on-surface font-semibold">24% Probability</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-2 overflow-hidden">
+<div class="bg-outline h-full" style="width: 24%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-outline">Month 9 (Cluster Expansion)</span>
+<span class="font-data-mono-md text-data-mono-md text-secondary font-semibold">58% Probability</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-2 overflow-hidden">
+<div class="bg-secondary-container h-full" style="width: 58%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-primary font-medium">Month 12 (Target Baseline)</span>
+<span class="font-data-mono-md text-data-mono-md text-primary font-bold">72% Probability</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-2 overflow-hidden">
+<div class="bg-primary-container h-full" style="width: 72%;"></div>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-tertiary font-medium">Month 18 (Full Saturation)</span>
+<span class="font-data-mono-md text-data-mono-md text-tertiary font-bold">91% Probability</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-2 overflow-hidden">
+<div class="bg-tertiary h-full" style="width: 91%;"></div>
+</div>
+</div>
+<!-- Target Callout -->
+<div class="bg-surface-container-lowest p-space-sm flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-outline">Optimal Runway Target:</span>
+<span class="px-space-xs py-0.5 bg-tertiary/15 text-tertiary font-data-mono-md text-data-mono-md font-bold">14.0 Months Minimum</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive script for dynamic re-run simulation HUD feedback -->
+<script>
+    (function() {
+      const rerunBtn = document.getElementById('rerun-btn');
+      const spinner = document.getElementById('rerun-spinner');
+      const icon = document.getElementById('rerun-icon');
+
+      if (rerunBtn && spinner && icon) {
+        rerunBtn.addEventListener('click', function() {
+          icon.style.display = 'none';
+          spinner.style.display = 'inline-block';
+          rerunBtn.disabled = true;
+          rerunBtn.classList.add('opacity-70');
+
+          setTimeout(function() {
+            spinner.style.display = 'none';
+            icon.style.display = 'inline-block';
+            rerunBtn.disabled = false;
+            rerunBtn.classList.remove('opacity-70');
+          }, 950);
+        });
+      }
+    })();
+  </script>
+</div></main><footer class="w-full bg-surface-container-lowest py-2 z-40"><div class="w-full px-margin-desktop flex flex-wrap items-center justify-between gap-space-md font-label-sm text-label-sm tracking-wider text-on-surface-variant"><div class="flex items-center gap-space-sm"><span class="flex items-center gap-1 text-tertiary"><span class="inline-block w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>SIM_ENGINE: ONLINE</span><span class="text-outline-variant">|</span><span>PITCHFORGE DECISION &amp; RISK LAB // SYNTHETIC MODEL RUNNING</span><span class="text-outline-variant">|</span><span>NODES: 32/32 ACTIVE</span><span class="text-outline-variant">|</span><span class="text-secondary">LATENCY: 14ms</span></div><div class="text-outline font-label-sm text-label-sm">CONFIDENTIAL MISSION LOGS</div></div></footer></body></html>

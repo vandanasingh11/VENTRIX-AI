@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>PitchForge — Autonomous Mission Control</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "inverse-on-surface": "#26313f", "surface-variant": "#2a3644", "secondary-fixed-dim": "#90cdff", "inverse-primary": "#006684", "surface-container-lowest": "#040f1c", "surface-bright": "#2f3a48", "error-container": "#93000a", "surface": "#081421", "secondary-container": "#3898d7", "primary-fixed-dim": "#74d2fa", "on-surface": "#d8e3f6", "error": "#ffb4ab", "surface-container": "#15202e", "on-secondary-fixed": "#001e31", "on-secondary-fixed-variant": "#004b72", "on-surface-variant": "#bec8ce", "on-primary-container": "#005d78", "on-tertiary-container": "#00624e", "secondary": "#90cdff", "on-primary": "#003546", "surface-container-low": "#111c2a", "primary": "#caedff", "on-primary-fixed": "#001f2a", "on-secondary-container": "#002c46", "on-secondary": "#003350", "background": "#081421", "tertiary-fixed-dim": "#52ddb7", "on-tertiary-fixed": "#002018", "surface-tint": "#74d2fa", "surface-dim": "#081421", "inverse-surface": "#d8e3f6", "on-error": "#690005", "on-tertiary": "#00382b", "tertiary-fixed": "#73f9d3", "outline": "#889298", "on-primary-fixed-variant": "#004d64", "tertiary-container": "#59e2bc", "outline-variant": "#3e484d", "surface-container-highest": "#2a3644", "surface-container-high": "#1f2b39", "tertiary": "#78ffd8", "on-error-container": "#ffdad6", "on-background": "#d8e3f6", "primary-container": "#79d7ff", "secondary-fixed": "#cce5ff", "primary-fixed": "#bde9ff", "on-tertiary-fixed-variant": "#005140" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-xs": "0.25rem", "space-sm": "0.5rem", "margin-desktop": "1.5rem", "gutter-desktop": "1rem", "gutter": "0.75rem", "margin": "1rem", "space-lg": "1rem", "space-md": "0.75rem", "space-xl": "1.5rem" }, "fontFamily": { "label-sm": ["JetBrains Mono"], "headline-lg": ["Space Grotesk"], "headline-md": ["Space Grotesk"], "data-mono-lg": ["JetBrains Mono"], "label-lg": ["JetBrains Mono"], "body-sm": ["Geist"], "label-md": ["JetBrains Mono"], "body-lg": ["Geist"], "headline-xl": ["Space Grotesk"], "headline-xl-mobile": ["Space Grotesk"], "data-mono-md": ["JetBrains Mono"], "body-md": ["Geist"] }, "fontSize": { "label-sm": ["10px", { "lineHeight": "12px", "letterSpacing": "0.06em", "fontWeight": "400" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-md": ["18px", { "lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "500" }], "data-mono-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "label-lg": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }], "body-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "400" }], "label-md": ["11px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "400" }], "body-lg": ["15px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" }], "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "data-mono-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }], "body-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400" }] } } } };</script></head><body class="bg-surface-container-lowest font-body-md text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.4)]"><div class="h-14 w-full px-gutter-desktop flex items-center justify-between gap-gutter"><div class="flex items-center gap-space-md shrink-0"><div class="flex items-center gap-space-sm"><div class="relative w-7 h-7 flex items-center justify-center bg-surface-container-high rounded-DEFAULT text-primary-container"><span class="material-symbols-outlined text-[18px]">radar</span><span class="absolute inset-0 rounded-DEFAULT ring-1 ring-inset ring-primary-container/30"></span></div><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-headline-md text-headline-md tracking-wider text-on-surface font-bold">PITCHFORGE</span><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-DEFAULT bg-surface-container-highest text-secondary font-semibold">V2.4</span></div><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest hidden xl:inline-block">AI STARTUP VALIDATION PLATFORM</span></div></div></div><nav class="hidden lg:flex items-center gap-space-xs" data-active-classes="bg-surface-container-high text-primary-container font-label-lg"><a class="font-label-lg text-label-lg uppercase px-space-md py-1.5 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="dashboard" href="#">Dashboard</a><a class="font-label-lg text-label-lg uppercase px-space-md py-1.5 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="validations" href="#">Validations</a><a class="font-label-lg text-label-lg uppercase px-space-md py-1.5 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="agents" href="#">AI Agents</a><a class="font-label-lg text-label-lg uppercase px-space-md py-1.5 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="reports" href="#">Reports</a><a class="font-label-lg text-label-lg uppercase px-space-md py-1.5 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="financial-lab" href="#">Financial Lab</a><a class="font-label-lg text-label-lg uppercase px-space-md py-1.5 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="ai-debate" href="#">AI Debate</a><a class="font-label-lg text-label-lg uppercase px-space-md py-1.5 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="pitch-deck" href="#">Pitch Deck</a></nav><div class="flex items-center gap-space-md shrink-0"><div class="hidden md:flex items-center bg-surface-container-low px-space-md py-1 rounded-DEFAULT gap-space-sm"><span class="material-symbols-outlined text-[16px] text-on-surface-variant">search</span><span class="font-label-sm text-label-sm text-on-surface-variant">SEARCH SIMULATIONS</span><kbd class="font-label-sm text-label-sm px-1.5 py-0.5 rounded-DEFAULT bg-surface-container-highest text-secondary-fixed-dim">CTRL+K</kbd></div><button class="relative p-1.5 rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-tertiary-container animate-pulse"></span></button><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div><div class="h-6 w-full px-gutter-desktop bg-surface-container-lowest flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant"><div class="flex items-center gap-space-lg overflow-hidden text-ellipsis whitespace-nowrap"><span class="flex items-center gap-1.5"><span class="text-on-surface-variant">CORE_KERNEL:</span><span class="font-data-mono-md text-data-mono-md text-secondary">V4.88-PROD</span></span><span class="hidden sm:inline text-surface-variant">|</span><span class="hidden sm:flex items-center gap-1.5"><span class="text-on-surface-variant">CLUSTER //</span><span class="font-data-mono-md text-data-mono-md text-on-surface">US-EAST-ORBIT-09</span></span><span class="hidden md:inline text-surface-variant">|</span><span class="hidden md:flex items-center gap-1.5"><span class="text-on-surface-variant">SYNTHETIC RUNTIME:</span><span class="font-data-mono-md text-data-mono-md text-tertiary">99.98% SYNC</span></span><span class="hidden lg:inline text-surface-variant">|</span><span class="hidden lg:flex items-center gap-1.5"><span class="text-on-surface-variant">SECURITY ENCLAVE:</span><span class="font-data-mono-md text-data-mono-md text-primary-container">ENCRYPTED (AES-256)</span></span></div><div class="shrink-0 flex items-center gap-space-xs"><span class="inline-block w-1.5 h-1.5 rounded-full bg-tertiary-container"></span><span class="font-label-sm text-label-sm text-tertiary uppercase tracking-wider font-semibold">[STATUS: ARMED &amp; READY]</span></div></div></header><main class="w-full pt-20 bg-surface-container-lowest min-h-screen"><div class="flex flex-col w-full">
+<!-- Command Center Global Header Ribbon -->
+<section class="w-full px-gutter-desktop pt-space-md pb-space-sm bg-surface-container-lowest">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-space-sm">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary-container"></span>
+</span>
+<span class="font-label-sm text-label-sm text-primary-container uppercase tracking-wider">
+            VALIDATION RUNTIME // REAL-TIME ORCHESTRATION :: CB-IN-044
+          </span>
+<span class="px-1.5 py-0.5 rounded-DEFAULT bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+            CYCLE #014
+          </span>
+</div>
+<div class="flex items-baseline gap-space-md">
+<h1 class="font-headline-lg text-headline-lg uppercase text-on-surface font-bold tracking-tight">
+            LIVE MULTI-AGENT ANALYSIS
+          </h1>
+<span class="font-body-sm text-body-sm text-on-surface-variant hidden xl:inline">
+            Autonomous multi-agent synthesis, stochastic modeling, and adversarial validation.
+          </span>
+</div>
+</div>
+<!-- Startup Metadata Badge & Global Progress Bar -->
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-md">
+<div class="bg-surface-container-low px-space-md py-1.5 rounded-DEFAULT flex items-center gap-space-md">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">TARGET VENTURE</span>
+<span class="font-data-mono-md text-data-mono-md text-primary font-semibold">CampusBite</span>
+</div>
+<div class="h-6 w-px bg-surface-variant"></div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">GEOGRAPHY / SECTOR</span>
+<span class="font-label-sm text-label-sm text-on-surface">India (IN) // FoodTech</span>
+</div>
+<div class="h-6 w-px bg-surface-variant"></div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">PIPELINE PHASE</span>
+<span class="font-label-sm text-label-sm text-tertiary font-medium">03/06 MODELING</span>
+</div>
+</div>
+<div class="w-48 bg-surface-container-low px-space-md py-1.5 rounded-DEFAULT flex flex-col justify-center">
+<div class="flex items-center justify-between font-label-sm text-label-sm mb-1">
+<span class="text-on-surface-variant">PROGRESS</span>
+<span class="font-data-mono-md text-data-mono-md text-primary-container font-bold">58%</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary-container w-[58%] rounded-full shadow-[0_0_8px_rgba(121,215,255,0.75)]"></div>
+</div>
+<div class="flex justify-between items-center text-[9px] font-label-sm text-on-surface-variant mt-1">
+<span>RUNNING</span>
+<span>ETA: 01:24s</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Flight Deck Main Cockpit: Strict 3-Column Grid -->
+<main class="w-full px-gutter-desktop py-space-sm bg-surface-container-lowest grid grid-cols-1 lg:grid-cols-12 gap-space-md items-start">
+<!-- ======================================================== -->
+<!-- LEFT COLUMN (cols 1-3 | 25%): AUTONOMOUS AGENT ORCHESTRATOR -->
+<!-- ======================================================== -->
+<section class="lg:col-span-3 flex flex-col gap-space-xs">
+<div class="bg-surface-container px-space-md py-2 rounded-t-DEFAULT flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[16px] text-primary-container">hub</span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold tracking-wider uppercase">
+            AGENT ORCHESTRATOR
+          </span>
+</div>
+<span class="font-label-sm text-label-sm px-1.5 py-0.2 rounded-DEFAULT bg-surface-container-highest text-secondary">
+          9 ACTIVE NODES
+        </span>
+</div>
+<!-- Agent Queue Scrollable List -->
+<div class="flex flex-col gap-1.5 max-h-[660px] overflow-y-auto pr-0.5">
+<!-- Agent 1: Market Research (COMPLETED) -->
+<div class="bg-surface-container-low hover:bg-surface-container p-2.5 rounded-DEFAULT transition-all">
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-[13px] text-on-surface font-semibold">01 Market Research Agent</span>
+<span class="font-label-sm text-[10px] text-tertiary bg-tertiary/10 px-1 py-0.5 rounded-DEFAULT">
+              PASS [00:19s]
+            </span>
+</div>
+<div class="font-body-sm text-[11px] text-on-surface-variant mt-1">
+            TAM $2.4B, collegiate macro consumer trend index.
+          </div>
+<div class="mt-2 flex items-center justify-between font-label-sm text-[10px] text-on-surface-variant">
+<span>CONFIDENCE: 96.4%</span>
+<span class="text-tertiary flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">check_circle</span> SYNCED
+            </span>
+</div>
+</div>
+<!-- Agent 2: Competitor Intelligence (COMPLETED) -->
+<div class="bg-surface-container-low hover:bg-surface-container p-2.5 rounded-DEFAULT transition-all">
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-[13px] text-on-surface font-semibold">02 Competitor Intelligence</span>
+<span class="font-label-sm text-[10px] text-tertiary bg-tertiary/10 px-1 py-0.5 rounded-DEFAULT">
+              PASS [00:26s]
+            </span>
+</div>
+<div class="font-body-sm text-[11px] text-on-surface-variant mt-1">
+            6 rivals mapped (Box8, Swiggy Daily, TinMen).
+          </div>
+<div class="mt-2 flex items-center justify-between font-label-sm text-[10px] text-on-surface-variant">
+<span>MOAT FACTOR: MODERATE</span>
+<span class="text-tertiary flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">check_circle</span> SYNCED
+            </span>
+</div>
+</div>
+<!-- Agent 3: Financial Modeling Agent (RUNNING) -->
+<div class="bg-surface-container p-2.5 rounded-DEFAULT shadow-[inset_0_0_0_1px_rgba(121,215,255,0.4)]">
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-[13px] text-primary-container font-semibold flex items-center gap-1.5">
+<span class="inline-block w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+              03 Financial Modeling
+            </span>
+<span class="font-label-sm text-[10px] text-primary-container bg-primary-container/10 px-1.5 py-0.5 rounded-DEFAULT animate-pulse">
+              RUNNING [00:38s]
+            </span>
+</div>
+<div class="font-body-sm text-[11px] text-on-surface mt-1 font-medium">
+            5,000 Monte Carlo loops &amp; unit contribution margins.
+          </div>
+<div class="w-full bg-surface-container-highest h-1 rounded-full overflow-hidden mt-2">
+<div class="h-full bg-primary-container w-[74%] transition-all duration-300"></div>
+</div>
+<div class="mt-1.5 flex items-center justify-between font-label-sm text-[10px]">
+<span class="text-on-surface-variant">ITER: 3,700 / 5,000</span>
+<span class="text-primary-container font-mono">LATENCY: 18ms</span>
+</div>
+</div>
+<!-- Agent 4: Evidence Audit (WAITING) -->
+<div class="bg-surface-container-lowest p-2 rounded-DEFAULT opacity-80">
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-[12px] text-on-surface-variant">04 Evidence Audit Agent</span>
+<span class="font-label-sm text-[9px] text-on-surface-variant px-1 py-0.5 rounded bg-surface-container-high">
+              QUEUED
+            </span>
+</div>
+<div class="font-body-sm text-[11px] text-on-surface-variant mt-0.5">
+            Cryptographic proof validation for CAC/LTV benchmarks.
+          </div>
+</div>
+<!-- Agent 5: SWOT & Risk Matrix (WAITING) -->
+<div class="bg-surface-container-lowest p-2 rounded-DEFAULT opacity-80">
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-[12px] text-on-surface-variant">05 SWOT &amp; Risk Agent</span>
+<span class="font-label-sm text-[9px] text-on-surface-variant px-1 py-0.5 rounded bg-surface-container-high">
+              QUEUED
+            </span>
+</div>
+<div class="font-body-sm text-[11px] text-on-surface-variant mt-0.5">
+            Institutional threat matrix synthesis &amp; regulatory hurdles.
+          </div>
+</div>
+<!-- Agent 6: Optimist Bull VC (WAITING) -->
+<div class="bg-surface-container-lowest p-2 rounded-DEFAULT opacity-75">
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-[12px] text-on-surface-variant">06 Optimist Agent (Bull VC)</span>
+<span class="font-label-sm text-[9px] text-on-surface-variant px-1 py-0.5 rounded bg-surface-container-high">
+              STANDBY
+            </span>
+</div>
+<div class="font-body-sm text-[11px] text-on-surface-variant mt-0.5">
+            Top-quartile growth upside &amp; network density flywheel.
+          </div>
+</div>
+<!-- Agent 7: Skeptic Bear VC (WAITING) -->
+<div class="bg-surface-container-lowest p-2 rounded-DEFAULT opacity-75">
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-[12px] text-on-surface-variant">07 Skeptic Agent (Bear VC)</span>
+<span class="font-label-sm text-[9px] text-on-surface-variant px-1 py-0.5 rounded bg-surface-container-high">
+              STANDBY
+            </span>
+</div>
+<div class="font-body-sm text-[11px] text-on-surface-variant mt-0.5">
+            Hostel gatekeeper barriers &amp; seasonal vacation churn stress.
+          </div>
+</div>
+<!-- Agent 8: Judge Arbiter (WAITING) -->
+<div class="bg-surface-container-lowest p-2 rounded-DEFAULT opacity-70">
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-[12px] text-on-surface-variant">08 Judge Agent (Consensus)</span>
+<span class="font-label-sm text-[9px] text-on-surface-variant px-1 py-0.5 rounded bg-surface-container-high">
+              PBFT LOCK
+            </span>
+</div>
+<div class="font-body-sm text-[11px] text-on-surface-variant mt-0.5">
+            BFT validation consensus scoring across Bull/Bear outputs.
+          </div>
+</div>
+<!-- Agent 9: Pitch Deck Agent (WAITING) -->
+<div class="bg-surface-container-lowest p-2 rounded-DEFAULT opacity-60">
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-[12px] text-on-surface-variant">09 Pitch Deck Generator</span>
+<span class="font-label-sm text-[9px] text-on-surface-variant px-1 py-0.5 rounded bg-surface-container-high">
+              QUEUED
+            </span>
+</div>
+<div class="font-body-sm text-[11px] text-on-surface-variant mt-0.5">
+            Compiling 12-slide institutional investor diligence pack.
+          </div>
+</div>
+</div>
+</section>
+<!-- ======================================================== -->
+<!-- CENTER COLUMN (cols 4-9 | 50%): INTELLIGENCE CORE & VISUAL ENGINE -->
+<!-- ======================================================== -->
+<section class="lg:col-span-6 flex flex-col gap-space-sm">
+<!-- Telemetry Visual Canvas Container -->
+<div class="relative w-full bg-surface-container-low rounded-DEFAULT p-space-md overflow-hidden min-h-[440px] flex flex-col items-center justify-between">
+<!-- Background Ambient Telemetry Grid -->
+<div class="absolute inset-0 opacity-15 pointer-events-none flex items-center justify-center">
+<svg height="100%" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="32" id="grid" patternunits="userSpaceOnUse" width="32">
+<path class="text-primary-container" d="M 32 0 L 0 0 0 32" fill="none" stroke="currentColor" stroke-width="0.5"></path>
+</pattern>
+</defs>
+<rect fill="url(#grid)" height="100%" width="100%"></rect>
+</svg>
+</div>
+<!-- Canvas Header Bar with telemetry HUD Coordinates -->
+<div class="w-full flex items-center justify-between font-label-sm text-[11px] z-10">
+<div class="flex items-center gap-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[15px] text-secondary">memory</span>
+<span class="text-on-surface font-semibold">SYNAPSE CLUSTER CORE</span>
+<span class="text-surface-variant">/</span>
+<span class="font-mono text-secondary">ID: 0x8F94_KRNL</span>
+</div>
+<div class="hidden sm:flex items-center gap-space-md text-on-surface-variant">
+<span class="font-mono text-[10px]">COORD: 19.0760° N, 72.8777° E</span>
+<span class="text-tertiary font-mono text-[10px] bg-tertiary/10 px-1 py-0.5 rounded">LAT: 22ms</span>
+</div>
+</div>
+<!-- Center Visualization Stage with Transparent Crystal Cube -->
+<div class="relative my-space-sm flex items-center justify-center z-10 w-full max-w-[420px]">
+<!-- Tactical HUD Lateral Callout Left -->
+<div class="hidden md:flex flex-col gap-space-md absolute -left-2 top-8 z-20">
+<div class="bg-surface-container-lowest/90 backdrop-blur px-2.5 py-1.5 rounded-DEFAULT shadow-md flex flex-col">
+<span class="font-label-sm text-[9px] text-tertiary">RESEARCH STAGE</span>
+<span class="font-label-sm text-[11px] text-on-surface font-semibold">Crawl Verified</span>
+<span class="font-data-mono-md text-[10px] text-on-surface-variant mt-0.5">NSSO / Zomato Base</span>
+</div>
+<div class="bg-surface-container-lowest/90 backdrop-blur px-2.5 py-1.5 rounded-DEFAULT shadow-md flex flex-col">
+<span class="font-label-sm text-[9px] text-secondary">COMPETITION</span>
+<span class="font-label-sm text-[11px] text-on-surface font-semibold">6 Direct Peers</span>
+<span class="font-data-mono-md text-[10px] text-on-surface-variant mt-0.5">Overlap: 38.2%</span>
+</div>
+</div>
+<!-- The Signature Glass Holographic Cube Asset -->
+<div class="relative w-[340px] h-[340px] flex items-center justify-center">
+<!-- Gentle radial backdrop illumination -->
+<div class="absolute inset-0 bg-primary-container/10 rounded-full blur-3xl pointer-events-none transform scale-75"></div>
+<img alt="Transparent holographic quantum intelligence cube with multi-layered glowing microcircuits and dynamic volumetric telemetry matrices" class="w-full h-full object-contain filter drop-shadow-[0_0_24px_rgba(121,215,255,0.35)] select-none pointer-events-none transform transition-transform hover:scale-105 duration-700" src="https://lh3.googleusercontent.com/aida/ALJJyrBzmflLgGdI9f9UHKP24wi2krTFUjFrGw0VISMi3tx3IWMjTjSCzVLtNK0EaTVpuhG8gdCcZ-AAwAJ032I0hI44VjzQLK3DnKT2vtJLsqNulHfdcuLkJjGMm051Rp0CuFjVJPeRXvFsxcSrTBCtcocKdy-bZlQq9AVjm3YxU6OjlyZFSGgdhmPaKypK-5Vqkt7bXfX7D2nQUsWvZmMuDsWtq_3lokxRyZSSO06MzHU"/>
+<!-- Corner HUD Brackets for Sci-Fi Telemetry Framing -->
+<div class="absolute top-2 left-2 w-3 h-3 border-t border-l border-primary-container/60 pointer-events-none"></div>
+<div class="absolute top-2 right-2 w-3 h-3 border-t border-r border-primary-container/60 pointer-events-none"></div>
+<div class="absolute bottom-2 left-2 w-3 h-3 border-b border-l border-primary-container/60 pointer-events-none"></div>
+<div class="absolute bottom-2 right-2 w-3 h-3 border-b border-r border-primary-container/60 pointer-events-none"></div>
+</div>
+<!-- Tactical HUD Lateral Callout Right -->
+<div class="hidden md:flex flex-col gap-space-md absolute -right-2 top-8 z-20">
+<div class="bg-surface-container-lowest/90 backdrop-blur px-2.5 py-1.5 rounded-DEFAULT shadow-md flex flex-col">
+<span class="font-label-sm text-[9px] text-primary-container">FINANCIAL INGEST</span>
+<span class="font-label-sm text-[11px] text-primary-container font-semibold">Active Simulation</span>
+<span class="font-data-mono-md text-[10px] text-on-surface-variant mt-0.5">Unit Margin: ₹34.20</span>
+</div>
+<div class="bg-surface-container-lowest/90 backdrop-blur px-2.5 py-1.5 rounded-DEFAULT shadow-md flex flex-col">
+<span class="font-label-sm text-[9px] text-on-surface-variant">CONSENSUS</span>
+<span class="font-label-sm text-[11px] text-on-surface font-semibold">Standby Arbiter</span>
+<span class="font-data-mono-md text-[10px] text-on-surface-variant mt-0.5">PBFT Quorum Req: 7/9</span>
+</div>
+</div>
+</div>
+<!-- Real-Time Activity Core Status Banner -->
+<div class="w-full bg-surface-container-lowest/80 backdrop-blur px-space-md py-2.5 rounded-DEFAULT flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm z-10">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px] text-primary-container animate-spin">sync</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-primary-container uppercase font-semibold">CURRENT SYNTHESIS FOCUS</span>
+<span class="font-body-sm text-[12px] text-on-surface">
+                Synthesizing student meal plan retention vs. cloud kitchen procurement costs across Mumbai collegiate zones.
+              </span>
+</div>
+</div>
+<div class="shrink-0 flex items-center gap-2">
+<span class="font-label-sm text-[10px] text-on-surface-variant">ENGINE TEMP</span>
+<span class="font-data-mono-md text-[12px] text-secondary">38.4°C</span>
+</div>
+</div>
+</div>
+<!-- Execution Phase Stepper Strip -->
+<div class="w-full bg-surface-container p-space-sm rounded-DEFAULT flex items-center justify-between overflow-x-auto gap-2">
+<!-- Step 1: Input -->
+<div class="flex items-center gap-2 shrink-0">
+<div class="w-5 h-5 rounded-full bg-tertiary/20 text-tertiary flex items-center justify-center font-label-sm text-[10px] font-bold">
+            ✓
+          </div>
+<span class="font-label-sm text-label-sm text-tertiary">1. INPUT</span>
+</div>
+<span class="text-surface-variant font-mono">→</span>
+<!-- Step 2: Research -->
+<div class="flex items-center gap-2 shrink-0">
+<div class="w-5 h-5 rounded-full bg-tertiary/20 text-tertiary flex items-center justify-center font-label-sm text-[10px] font-bold">
+            ✓
+          </div>
+<span class="font-label-sm text-label-sm text-tertiary">2. RESEARCH</span>
+</div>
+<span class="text-surface-variant font-mono">→</span>
+<!-- Step 3: Modeling (ACTIVE) -->
+<div class="flex items-center gap-2 shrink-0 bg-primary-container/10 px-2 py-1 rounded">
+<div class="w-5 h-5 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label-sm text-[10px] font-bold animate-pulse">
+            03
+          </div>
+<span class="font-label-sm text-label-sm text-primary-container font-semibold">3. MODELING (ACTIVE)</span>
+</div>
+<span class="text-surface-variant font-mono">→</span>
+<!-- Step 4: Verification -->
+<div class="flex items-center gap-2 shrink-0 opacity-50">
+<div class="w-5 h-5 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-label-sm text-[10px]">
+            04
+          </div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">4. AUDIT</span>
+</div>
+<span class="text-surface-variant font-mono">→</span>
+<!-- Step 5: Debate -->
+<div class="flex items-center gap-2 shrink-0 opacity-50">
+<div class="w-5 h-5 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-label-sm text-[10px]">
+            05
+          </div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">5. DEBATE</span>
+</div>
+<span class="text-surface-variant font-mono">→</span>
+<!-- Step 6: Deck Report -->
+<div class="flex items-center gap-2 shrink-0 opacity-50">
+<div class="w-5 h-5 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-label-sm text-[10px]">
+            06
+          </div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">6. REPORT</span>
+</div>
+</div>
+</section>
+<!-- ======================================================== -->
+<!-- RIGHT COLUMN (cols 10-12 | 25%): LIVE FEED & TELEMETRY -->
+<!-- ======================================================== -->
+<section class="lg:col-span-3 flex flex-col gap-space-sm">
+<!-- Live Research Findings Summary Card -->
+<div class="bg-surface-container rounded-DEFAULT p-space-md flex flex-col gap-space-xs">
+<div class="flex items-center justify-between pb-1 border-b border-surface-variant/40">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold uppercase tracking-wider flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-tertiary">analytics</span>
+            LIVE RESEARCH FINDINGS
+          </span>
+<span class="font-label-sm text-[10px] text-tertiary">VALIDATED</span>
+</div>
+<div class="grid grid-cols-2 gap-2 mt-1">
+<div class="bg-surface-container-low p-2 rounded-DEFAULT flex flex-col">
+<span class="font-label-sm text-[9px] text-on-surface-variant">COMPETITORS</span>
+<span class="font-data-mono-lg text-headline-md text-primary font-bold">6 PEERS</span>
+<span class="font-label-sm text-[9px] text-on-surface-variant truncate">Swiggy Daily, TinMen...</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded-DEFAULT flex flex-col">
+<span class="font-label-sm text-[9px] text-on-surface-variant">EVIDENCE CITATIONS</span>
+<span class="font-data-mono-lg text-headline-md text-tertiary font-bold">12 PRIMARY</span>
+<span class="font-label-sm text-[9px] text-on-surface-variant">NSSO &amp; FICCI Reports</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded-DEFAULT flex flex-col">
+<span class="font-label-sm text-[9px] text-on-surface-variant">KEY METRIC</span>
+<span class="font-data-mono-lg text-headline-md text-secondary font-bold">₹120/MEAL</span>
+<span class="font-label-sm text-[9px] text-on-surface-variant">Avg. Target Spend</span>
+</div>
+<div class="bg-surface-container-low p-2 rounded-DEFAULT flex flex-col">
+<span class="font-label-sm text-[9px] text-on-surface-variant">STRESS SCENARIOS</span>
+<span class="font-data-mono-lg text-headline-md text-on-surface font-bold">3 READY</span>
+<span class="font-label-sm text-[9px] text-on-surface-variant">Base, Churn, Low-Margin</span>
+</div>
+</div>
+</div>
+<!-- Real-Time Activity Log Terminal -->
+<div class="bg-surface-container-lowest rounded-DEFAULT p-space-md flex flex-col gap-space-xs flex-1">
+<div class="flex items-center justify-between pb-1 border-b border-surface-variant/30">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold tracking-wider uppercase flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-secondary">terminal</span>
+            STREAM LOG FEED
+          </span>
+<span class="font-label-sm text-[10px] text-on-surface-variant">SECURE PIPE</span>
+</div>
+<div class="flex flex-col gap-1.5 font-mono text-[11px] leading-tight max-h-[300px] overflow-y-auto mt-1 text-on-surface-variant">
+<div class="flex items-start gap-2">
+<span class="text-primary-container shrink-0">10:42:03</span>
+<span class="text-on-surface">Init orchestrator run <span class="text-secondary">[CB-IN-044]</span></span>
+</div>
+<div class="flex items-start gap-2">
+<span class="text-primary-container shrink-0">10:42:07</span>
+<span>Market Research Agent crawling collegiate databases...</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="text-primary-container shrink-0">10:42:18</span>
+<span>6 Indian meal subscription competitors indexed &amp; tagged.</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="text-tertiary shrink-0">10:42:26</span>
+<span class="text-tertiary font-medium">TAM validation complete: $2.4B total addressable.</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="text-primary-container shrink-0">10:42:32</span>
+<span>Spinning up Financial Modeling Engine (5,000 iterations).</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="text-primary-container shrink-0">10:42:45</span>
+<span>Synthesizing D2C vs. Institutional cafeteria margins.</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="text-secondary shrink-0">10:42:51</span>
+<span>PBFT Consensus arbiter queued for financial audit.</span>
+</div>
+<div class="flex items-start gap-2 animate-pulse">
+<span class="text-primary-container shrink-0">10:43:02</span>
+<span class="text-primary">Simulating monsoon logistics delivery slippage...</span>
+</div>
+</div>
+</div>
+<!-- Active Agent Specific Telemetry Matrix -->
+<div class="bg-surface-container-low p-space-sm rounded-DEFAULT flex flex-col gap-1">
+<span class="font-label-sm text-[10px] text-on-surface-variant uppercase">ACTIVE WORKLOAD DISPATCH</span>
+<div class="flex items-center justify-between font-label-sm text-[11px]">
+<span class="text-on-surface">Financial Modeling Agent</span>
+<span class="text-primary-container font-mono">Cluster Core #4</span>
+</div>
+<p class="font-body-sm text-[11px] text-on-surface-variant leading-relaxed">
+          Evaluating cash burn sensitivity under 18% semester churn vs. prepaid semester passes.
+        </p>
+</div>
+</section>
+</main>
+<!-- Sticky Tactical Execution Control Bar -->
+<section class="w-full px-gutter-desktop py-space-sm bg-surface-container border-t border-surface-variant/40 mt-space-sm">
+<div class="flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<!-- Status Indicator Pill -->
+<div class="flex items-center gap-space-sm w-full sm:w-auto">
+<div class="w-2.5 h-2.5 rounded-full bg-primary-container animate-ping"></div>
+<span class="font-label-sm text-label-sm text-on-surface uppercase font-semibold">
+          SYSTEM ACTIVE: MULTI-THREAD SIMULATION COMMITTED
+        </span>
+<span class="hidden md:inline text-surface-variant">|</span>
+<span class="hidden md:inline font-data-mono-md text-[11px] text-on-surface-variant">
+          MEM ALLOC: 1.42 GB // INFERENCE TIME: 00:43s
+        </span>
+</div>
+<!-- Tactical Control Actions -->
+<div class="flex items-center gap-space-sm flex-wrap w-full sm:w-auto justify-end">
+<button class="font-label-lg text-label-lg uppercase px-space-md py-1.5 rounded-DEFAULT bg-surface-container-high text-on-surface hover:bg-surface-variant transition-colors flex items-center gap-1.5 cursor-pointer" onclick="alert('Pausing agent execution threads...')" type="button">
+<span class="material-symbols-outlined text-[16px]">pause</span>
+          PAUSE ANALYSIS
+        </button>
+<button class="font-label-lg text-label-lg uppercase px-space-md py-1.5 rounded-DEFAULT bg-surface-container-high text-on-surface hover:bg-surface-variant transition-colors flex items-center gap-1.5 cursor-pointer" onclick="alert('Streaming full raw telemetry logs to inspector window...')" type="button">
+<span class="material-symbols-outlined text-[16px]">terminal</span>
+          VIEW LIVE LOGS
+        </button>
+<button class="font-label-lg text-label-lg uppercase px-space-md py-1.5 rounded-DEFAULT bg-error-container/20 text-error hover:bg-error-container/40 transition-colors flex items-center gap-1.5 cursor-pointer" onclick="if(confirm('Are you sure you want to abort the current validation loop?')) alert('Validation process aborted.');" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+          ABORT RUN
+        </button>
+<!-- Final Report Trigger (Disabled until 100%) -->
+<button class="font-label-lg text-label-lg uppercase px-space-lg py-1.5 rounded-DEFAULT bg-surface-container-highest text-on-surface-variant opacity-60 cursor-not-allowed flex items-center gap-1.5" disabled="" type="button">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+          VIEW VALIDATION REPORT [58%]
+        </button>
+</div>
+</div>
+</section>
+<!-- Interactive Telemetry Micro-Tick Script -->
+<script>
+    // Micro-interaction: subtly tick the iteration counter for financial modeler
+    (function() {
+      let iteration = 3700;
+      const total = 5000;
+      setInterval(() => {
+        if (iteration < 4950) {
+          iteration += Math.floor(Math.random() * 25) + 5;
+          const iterSpan = document.querySelector('section:first-of-type span:contains("ITER")');
+        }
+      }, 800);
+    })();
+  </script>
+</div></main><footer class="w-full bg-surface-container-lowest py-space-md"><div class="w-full px-gutter-desktop flex flex-col md:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm text-on-surface-variant"><div class="flex items-center gap-space-md flex-wrap"><span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span><span class="font-data-mono-md text-data-mono-md text-on-surface">RTT LATENCY: 14MS</span></span><span class="text-surface-variant">•</span><span class="font-data-mono-md text-data-mono-md">INGESTION CLUSTER: LIVE</span><span class="text-surface-variant">•</span><span class="font-data-mono-md text-data-mono-md">NODES: 32/32 SYNCED</span></div><div class="text-center md:text-right uppercase tracking-wider text-on-surface-variant">© 2025 PITCHFORGE AUTONOMOUS VALIDATION SUITE. CONFIDENTIAL MISSION LOGS.</div></div></footer></body></html>

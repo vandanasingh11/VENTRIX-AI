@@ -1,0 +1,242 @@
+<!DOCTYPE html><html class="dark" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><title>PitchForge — Aerospace Mission Control Deck Studio</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      "colors": {
+        "primary-container": "#79d7ff",
+        "tertiary-fixed": "#73f9d3",
+        "surface-container-highest": "#2a3644",
+        "tertiary-container": "#59e2bc",
+        "on-surface": "#d8e3f6",
+        "on-tertiary-fixed-variant": "#005140",
+        "on-secondary-fixed": "#001e31",
+        "on-tertiary-container": "#00624e",
+        "surface": "#081421",
+        "on-secondary": "#003350",
+        "surface-container-low": "#111c2a",
+        "on-tertiary": "#00382b",
+        "secondary-fixed": "#cce5ff",
+        "surface-bright": "#2f3a48",
+        "on-secondary-fixed-variant": "#004b72",
+        "tertiary": "#78ffd8",
+        "secondary-container": "#3898d7",
+        "primary": "#caedff",
+        "on-surface-variant": "#bec8ce",
+        "surface-container-high": "#1f2b39",
+        "secondary": "#90cdff",
+        "secondary-fixed-dim": "#90cdff",
+        "error-container": "#93000a",
+        "background": "#081421",
+        "inverse-on-surface": "#26313f",
+        "primary-fixed-dim": "#74d2fa",
+        "surface-container-lowest": "#040f1c",
+        "surface-tint": "#74d2fa",
+        "outline": "#889298",
+        "on-error": "#690005",
+        "error": "#ffb4ab",
+        "outline-variant": "#3e484d",
+        "surface-container": "#15202e",
+        "tertiary-fixed-dim": "#52ddb7",
+        "on-primary-fixed": "#001f2a",
+        "surface-variant": "#2a3644",
+        "on-primary-container": "#005d78",
+        "on-primary": "#003546",
+        "surface-dim": "#081421",
+        "primary-fixed": "#bde9ff",
+        "on-error-container": "#ffdad6",
+        "on-secondary-container": "#002c46",
+        "on-tertiary-fixed": "#002018",
+        "on-primary-fixed-variant": "#004d64",
+        "inverse-primary": "#006684",
+        "on-background": "#d8e3f6",
+        "inverse-surface": "#d8e3f6"
+      },
+      "borderRadius": {
+        "DEFAULT": "0.25rem",
+        "lg": "0.5rem",
+        "xl": "0.75rem",
+        "full": "9999px"
+      },
+      "spacing": {
+        "space-lg": "1rem",
+        "space-xl": "1.5rem",
+        "space-xs": "0.25rem",
+        "margin": "1rem",
+        "margin-desktop": "1.5rem",
+        "gutter-desktop": "1rem",
+        "gutter": "0.75rem",
+        "space-sm": "0.5rem",
+        "space-md": "0.75rem"
+      },
+      "fontFamily": {
+        "headline-xl": ["Space Grotesk"],
+        "data-mono-lg": ["JetBrains Mono"],
+        "body-sm": ["Geist"],
+        "data-mono-md": ["JetBrains Mono"],
+        "body-md": ["Geist"],
+        "label-sm": ["JetBrains Mono"],
+        "headline-xl-mobile": ["Space Grotesk"],
+        "headline-md": ["Space Grotesk"],
+        "headline-lg": ["Space Grotesk"],
+        "label-lg": ["JetBrains Mono"],
+        "label-md": ["JetBrains Mono"],
+        "body-lg": ["Geist"]
+      },
+      "fontSize": {
+        "headline-xl": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+        "data-mono-lg": ["18px", {"lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "500"}],
+        "body-sm": ["11px", {"lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "400"}],
+        "data-mono-md": ["13px", {"lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400"}],
+        "body-md": ["13px", {"lineHeight": "18px", "letterSpacing": "0em", "fontWeight": "400"}],
+        "label-sm": ["10px", {"lineHeight": "12px", "letterSpacing": "0.06em", "fontWeight": "400"}],
+        "headline-xl-mobile": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+        "headline-md": ["18px", {"lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "500"}],
+        "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+        "label-lg": ["12px", {"lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500"}],
+        "label-md": ["11px", {"lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "400"}],
+        "body-lg": ["15px", {"lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400"}]
+      }
+    }
+  }
+}</script></head><body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md antialiased selection:bg-primary-container selection:text-on-primary-container" style="cursor: grabbing; user-select: none;"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/95 backdrop-blur-md"><div class="w-full px-margin-desktop border-b border-outline-variant/60 bg-surface-container-low/70"><div class="h-16 flex items-center justify-between gap-gutter-desktop"><div class="flex items-center gap-space-lg shrink-0"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded bg-surface-container flex items-center justify-center border border-primary-container/40 shadow-[0_0_12px_rgba(121,215,255,0.25)]"><span class="material-symbols-outlined text-primary-container text-[20px]">rocket_launch</span></div><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-headline-md text-headline-md tracking-wider text-primary font-bold">PITCHFORGE</span><span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-high text-primary-container border border-primary-container/30">v2.4</span></div><span class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant/80">AI Startup Validation Platform</span></div></div><div class="hidden xl:block h-6 w-px bg-outline-variant/50"></div><nav class="hidden lg:flex items-center gap-space-lg h-16" data-active-classes="text-primary-container border-b-2 border-primary-container font-semibold"><a class="text-on-surface-variant hover:text-on-surface transition-colors py-5 text-label-md font-label-md uppercase tracking-wider" data-path="dashboard" href="#">Dashboard</a><a class="text-on-surface-variant hover:text-on-surface transition-colors py-5 text-label-md font-label-md uppercase tracking-wider" data-path="ai-workspace" href="#">AI Workspace</a><a class="text-on-surface-variant hover:text-on-surface transition-colors py-5 text-label-md font-label-md uppercase tracking-wider" data-path="intelligence-report" href="#">Intelligence Report</a><a class="text-on-surface-variant hover:text-on-surface transition-colors py-5 text-label-md font-label-md uppercase tracking-wider" data-path="decision-lab" href="#">Decision Lab</a><a aria-current="page" class="transition-colors py-5 uppercase tracking-wider text-primary-container border-b-2 border-primary-container font-semibold" data-path="pitch-studio" href="#">Pitch Studio</a></nav></div><div class="flex items-center gap-space-md"><div class="hidden 2xl:flex items-center gap-space-sm px-space-sm py-1 bg-surface-container rounded border border-outline-variant/40 text-on-surface-variant font-label-sm text-label-sm"><span class="material-symbols-outlined text-tertiary-fixed text-[14px]">terminal</span><span>CORE: V4.88-PROD</span></div><button class="flex items-center gap-space-sm px-space-md py-1.5 rounded bg-surface-container border border-outline-variant/60 hover:border-primary-container/50 text-on-surface-variant hover:text-on-surface transition-all"><span class="material-symbols-outlined text-[16px]">search</span><span class="font-label-sm text-label-sm hidden sm:inline">SEARCH SIMS</span><kbd class="px-1.5 py-0.5 rounded bg-surface-container-high border border-outline-variant/50 font-label-sm text-label-sm text-on-surface-variant">CTRL+K</kbd></button><div class="relative flex items-center justify-center p-2 rounded bg-surface-container-low border border-outline-variant/50 hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"><span class="material-symbols-outlined text-[18px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container shadow-[0_0_6px_rgba(121,215,255,0.8)]"></span></div><div class="flex items-center gap-space-sm pl-space-xs border-l border-outline-variant/50"><div class="hidden sm:flex flex-col text-right"><span class="font-label-md text-label-md text-on-surface font-medium leading-none">SYS_OP</span><span class="font-label-sm text-label-sm text-primary-container leading-tight">PF-889</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></div></header><main class="w-full bg-surface-container-lowest min-h-screen pt-16"><div class="flex flex-col w-full">
+<!-- PRIMARY SUBHEADER & TELEMETRY CONTROLS -->
+<section class="w-full px-margin-desktop py-space-sm bg-surface-container-low/90 border-b border-outline-variant/60 flex flex-col md:flex-row md:items-center justify-between gap-space-md"><div class="flex flex-col gap-1 min-w-0"><div class="flex items-center gap-2"><h1 class="text-[22px] font-bold text-on-surface tracking-tight font-headline-lg">Pitch Deck Studio</h1><span class="px-2 py-0.5 rounded bg-surface-container-high text-primary-container font-mono text-[12px] border border-primary-container/30">DECK-CB-884</span><span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-tertiary/10 text-tertiary text-[12px] border border-tertiary/30"><span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>10 Slides Ready</span></div><div class="flex items-center gap-space-md text-[13px] text-on-surface-variant flex-wrap pt-0.5"><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-primary-container">apartment</span><span>Target: <strong class="text-on-surface font-medium">CampusBite — Healthy Meal Subscription</strong></span></div><span class="text-outline-variant hidden sm:inline">•</span><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-primary-container">palette</span><span>Theme: <strong class="text-on-surface font-medium">Institutional Dark</strong></span></div><span class="text-outline-variant hidden sm:inline">•</span><div class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-tertiary-fixed">aspect_ratio</span><span>Format: <strong class="text-tertiary-fixed font-medium">16:9 Widescreen</strong></span></div></div></div><div class="flex items-center gap-space-sm shrink-0 self-start md:self-center"><button class="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container border border-outline-variant/60 hover:border-primary-container/50 hover:bg-surface-container-high text-on-surface text-[13px] font-medium transition-all active:scale-[0.98]"><span class="material-symbols-outlined text-[16px] text-primary-container">autorenew</span><span>Re-generate Deck</span></button><button class="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container border border-outline-variant/60 hover:border-primary-container/50 hover:bg-surface-container-high text-on-surface text-[13px] font-medium transition-all active:scale-[0.98]"><span class="material-symbols-outlined text-[16px] text-secondary">slideshow</span><span>Export PPTX</span></button><button class="flex items-center gap-1.5 px-4 py-1.5 rounded bg-primary-container text-on-primary-container hover:bg-secondary-container hover:text-on-primary text-[13px] font-semibold transition-all shadow-[0_0_12px_rgba(121,215,255,0.3)] active:scale-[0.98]"><span class="material-symbols-outlined text-[16px]">download</span><span>Export PDF</span></button></div></section>
+<!-- WORKSPACE BODY: 3-COLUMN TACTICAL DESKTOP LAYOUT (19% / 57% / 24%) -->
+<div class="w-full grid grid-cols-1 lg:grid-cols-12 min-h-[calc(100vh-14rem)] bg-surface-container-lowest">
+<!-- ========================================================= -->
+<!-- LEFT PANEL: SLIDE NAVIGATOR (approx 19% -> 2 cols on 12-col / or flex-based) -->
+<!-- ========================================================= -->
+<aside class="lg:col-span-2 xl:col-span-2 bg-surface-container-low border-r border-outline-variant/50 flex flex-col h-auto lg:h-[calc(100vh-14rem)] overflow-hidden">
+<!-- Navigator Header -->
+<div class="h-10 px-3 bg-surface-container border-b border-outline-variant/50 flex items-center justify-between shrink-0">
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface font-semibold tracking-wider">
+<span class="material-symbols-outlined text-[16px] text-primary-container">view_sidebar</span>
+<span>PRESENTATION STRUCTURE</span>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-primary-container font-mono text-[10px] border border-primary-container/30">10 SLIDES</span>
+</div>
+<!-- Slide List Items -->
+<div class="flex-1 overflow-y-auto p-2 space-y-2 scrollbar-none" id="slide-thumb-list"><div class="slide-nav-item group cursor-pointer p-2.5 rounded bg-[#0d2238] border border-primary-container shadow-[0_0_10px_rgba(121,215,255,0.25)] transition-all" data-slide="1"><div class="flex items-center justify-between mb-1.5"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-primary-container shadow-[0_0_6px_rgba(121,215,255,0.9)]"></span><span class="text-[13px] font-semibold text-primary-container">SLIDE 01</span></div><span class="material-symbols-outlined text-[16px] text-tertiary-fixed">check_circle</span></div><div class="mt-1 flex items-center justify-between"><span class="text-[13px] text-on-surface font-semibold truncate">01 — Title &amp; Vision</span><span class="text-[11px] text-primary-container font-mono px-1 py-0.2 rounded bg-primary-container/10 border border-primary-container/30">ACTIVE</span></div></div><div class="slide-nav-item group cursor-pointer p-2.5 rounded bg-surface-container/60 hover:bg-surface-container border border-outline-variant/40 hover:border-outline-variant transition-all" data-slide="2"><div class="flex items-center justify-between mb-1.5"><span class="text-[13px] font-medium text-on-surface-variant group-hover:text-on-surface">SLIDE 02</span><span class="material-symbols-outlined text-[16px] text-tertiary-fixed">check_circle</span></div><div class="mt-1 flex items-center justify-between"><span class="text-[13px] text-on-surface-variant group-hover:text-on-surface truncate">02 — The Problem</span><span class="font-mono text-[11px] text-error/90">PAIN</span></div></div><div class="slide-nav-item group cursor-pointer p-2.5 rounded bg-surface-container/60 hover:bg-surface-container border border-outline-variant/40 hover:border-outline-variant transition-all" data-slide="3"><div class="flex items-center justify-between mb-1.5"><span class="text-[13px] font-medium text-on-surface-variant group-hover:text-on-surface">SLIDE 03</span><span class="material-symbols-outlined text-[16px] text-tertiary-fixed">check_circle</span></div><div class="mt-1 flex items-center justify-between"><span class="text-[13px] text-on-surface-variant group-hover:text-on-surface truncate">03 — The Solution</span><span class="font-mono text-[11px] text-tertiary-fixed/90">CORE</span></div></div><div class="slide-nav-item group cursor-pointer p-2.5 rounded bg-surface-container/60 hover:bg-surface-container border border-outline-variant/40 hover:border-outline-variant transition-all" data-slide="4"><div class="flex items-center justify-between mb-1.5"><span class="text-[13px] font-medium text-on-surface-variant group-hover:text-on-surface">SLIDE 04</span><span class="material-symbols-outlined text-[16px] text-tertiary-fixed">check_circle</span></div><div class="mt-1 flex items-center justify-between"><span class="text-[13px] text-on-surface-variant group-hover:text-on-surface truncate">04 — Market Opportunity</span><span class="font-mono text-[11px] text-on-surface-variant">TAM</span></div></div><div class="slide-nav-item group cursor-pointer p-2.5 rounded bg-surface-container/60 hover:bg-surface-container border border-outline-variant/40 hover:border-outline-variant transition-all" data-slide="5"><div class="flex items-center justify-between mb-1.5"><span class="text-[13px] font-medium text-on-surface-variant group-hover:text-on-surface">SLIDE 05</span><span class="material-symbols-outlined text-[16px] text-tertiary-fixed">check_circle</span></div><div class="mt-1 flex items-center justify-between"><span class="text-[13px] text-on-surface-variant group-hover:text-on-surface truncate">05 — Target Customers</span><span class="font-mono text-[11px] text-on-surface-variant">ICP</span></div></div><div class="slide-nav-item group cursor-pointer p-2.5 rounded bg-surface-container/60 hover:bg-surface-container border border-outline-variant/40 hover:border-outline-variant transition-all" data-slide="6"><div class="flex items-center justify-between mb-1.5"><span class="text-[13px] font-medium text-on-surface-variant group-hover:text-on-surface">SLIDE 06</span><span class="material-symbols-outlined text-[16px] text-tertiary-fixed">check_circle</span></div><div class="mt-1 flex items-center justify-between"><span class="text-[13px] text-on-surface-variant group-hover:text-on-surface truncate">06 — Competitor Landscape</span><span class="font-mono text-[11px] text-on-surface-variant">MATRIX</span></div></div><div class="slide-nav-item group cursor-pointer p-2.5 rounded bg-surface-container/60 hover:bg-surface-container border border-outline-variant/40 hover:border-outline-variant transition-all" data-slide="7"><div class="flex items-center justify-between mb-1.5"><span class="text-[13px] font-medium text-on-surface-variant group-hover:text-on-surface">SLIDE 07</span><span class="material-symbols-outlined text-[16px] text-tertiary-fixed">check_circle</span></div><div class="mt-1 flex items-center justify-between"><span class="text-[13px] text-on-surface-variant group-hover:text-on-surface truncate">07 — Business Model</span><span class="font-mono text-[11px] text-tertiary-fixed/90">UNIT EC</span></div></div><div class="slide-nav-item group cursor-pointer p-2.5 rounded bg-surface-container/60 hover:bg-surface-container border border-outline-variant/40 hover:border-outline-variant transition-all" data-slide="8"><div class="flex items-center justify-between mb-1.5"><span class="text-[13px] font-medium text-on-surface-variant group-hover:text-on-surface">SLIDE 08</span><span class="material-symbols-outlined text-[16px] text-tertiary-fixed">check_circle</span></div><div class="mt-1 flex items-center justify-between"><span class="text-[13px] text-on-surface-variant group-hover:text-on-surface truncate">08 — Financial Projections</span><span class="font-mono text-[11px] text-on-surface-variant">MODEL</span></div></div><div class="slide-nav-item group cursor-pointer p-2.5 rounded bg-surface-container/60 hover:bg-surface-container border border-outline-variant/40 hover:border-outline-variant transition-all" data-slide="9"><div class="flex items-center justify-between mb-1.5"><span class="text-[13px] font-medium text-on-surface-variant group-hover:text-on-surface">SLIDE 09</span><span class="material-symbols-outlined text-[16px] text-tertiary-fixed">check_circle</span></div><div class="mt-1 flex items-center justify-between"><span class="text-[13px] text-on-surface-variant group-hover:text-on-surface truncate">09 — Risks &amp; Mitigation</span><span class="font-mono text-[11px] text-on-surface-variant">RISKS</span></div></div><div class="slide-nav-item group cursor-pointer p-2.5 rounded bg-surface-container/60 hover:bg-surface-container border border-outline-variant/40 hover:border-outline-variant transition-all" data-slide="10"><div class="flex items-center justify-between mb-1.5"><span class="text-[13px] font-medium text-on-surface-variant group-hover:text-on-surface">SLIDE 10</span><span class="material-symbols-outlined text-[16px] text-tertiary-fixed">check_circle</span></div><div class="mt-1 flex items-center justify-between"><span class="text-[13px] text-on-surface-variant group-hover:text-on-surface truncate">10 — Next Steps &amp; Ask</span><span class="font-mono text-[11px] text-primary-container font-semibold">ROUND</span></div></div></div>
+</aside>
+<!-- ========================================================= -->
+<!-- CENTER PANEL: PRESENTATION PREVIEW (approx 57% -> 7 cols) -->
+<!-- ========================================================= -->
+<main class="lg:col-span-7 xl:col-span-7 bg-surface-container-lowest flex flex-col border-r border-outline-variant/50 overflow-hidden pt-16">
+<!-- Top Slide Controls Toolbar -->
+<div class="h-10 px-4 bg-surface-container-low border-b border-outline-variant/50 flex items-center justify-between shrink-0">
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-2 font-label-md text-label-md text-on-surface">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="font-semibold tracking-wider">SLIDE 01 OF 10:</span>
+<span class="text-primary font-medium">TITLE &amp; VISION</span>
+</div>
+<span class="text-outline-variant hidden sm:inline">|</span>
+<div class="hidden sm:flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">history</span>
+<span>Autosaved: 18s ago</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center bg-surface-container rounded border border-outline-variant/50 p-0.5">
+<button class="px-2 py-0.5 font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface">80%</button>
+<button class="px-2 py-0.5 font-label-sm text-label-sm bg-surface-container-high text-primary-container rounded font-semibold">100%</button>
+<button class="px-2 py-0.5 font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface">Fit</button>
+</div>
+<div class="h-4 w-px bg-outline-variant/50"></div>
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Toggle Fullscreen">
+<span class="material-symbols-outlined text-[18px]">fullscreen</span>
+</button>
+</div>
+</div>
+<!-- Slide Canvas Area -->
+<div class="flex-1 p-space-md flex items-center justify-center overflow-auto bg-[#040c16] relative p-4"><div class="w-full max-w-5xl aspect-video rounded-lg border border-[#23465E] shadow-[0_12px_48px_rgba(0,0,0,0.85)] flex flex-col justify-between p-6 sm:p-8 lg:p-9 relative overflow-hidden transition-all duration-300 bg-gradient-to-br from-[#06111e] via-[#081729] to-[#0a1c30]" id="main-slide-viewport"><div class="absolute inset-0 opacity-[0.035] pointer-events-none" style="background-image: radial-gradient(circle at 1px 1px, #caedff 1px, transparent 0); background-size: 24px 24px;"></div><div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-primary-container/5 blur-3xl pointer-events-none"></div><div class="flex items-center justify-between relative z-10 border-b border-outline-variant/30 pb-3"><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-tertiary-fixed shadow-[0_0_8px_rgba(115,249,211,0.9)]"></span><span class="text-[12px] text-primary-container font-mono tracking-widest uppercase font-semibold">CAMPUSBITE INVESTOR PRESENTATION // SEED DILIGENCE</span></div><div class="flex items-center gap-3"><span class="text-[12px] text-on-surface-variant font-mono tracking-wider">CONFIDENTIAL</span><span class="px-2.5 py-0.5 rounded bg-surface-container border border-outline-variant/40 font-mono text-[12px] text-on-surface tracking-wider font-medium">SERIES SEED ROUND 2025</span></div></div><div class="my-auto py-4 relative z-10 flex flex-col justify-center"><div class="flex items-center gap-3 mb-4"><div class="w-12 h-12 rounded bg-[#0d2238] border border-primary-container flex items-center justify-center shadow-[0_0_16px_rgba(121,215,255,0.3)]"><span class="material-symbols-outlined text-primary-container text-[26px]">bento</span></div><div class="flex flex-col"><span class="text-[24px] font-bold tracking-[0.2em] text-primary font-mono leading-none">CAMPUSBITE</span><span class="text-[12px] text-tertiary-fixed tracking-widest uppercase mt-1 font-mono font-medium">Collegiate Food Infrastructure</span></div></div><h2 class="text-[32px] sm:text-[38px] lg:text-[44px] font-bold text-on-surface leading-[1.12] tracking-tight mb-3 max-w-3xl font-headline-xl">Healthy Meals. <br class="hidden sm:inline"><span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-container via-secondary to-tertiary">Smarter Student Living.</span></h2><p class="text-[15px] sm:text-[16px] text-on-surface-variant max-w-3xl leading-relaxed mb-6 font-normal">India's first collegiate cloud-kitchen subscription delivering nutritionist-curated daily meals directly to campus locker hubs with <span class="text-on-surface font-semibold underline decoration-primary-container/50">zero gate delivery fees</span>.</p><div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 w-full"><div class="p-4 rounded bg-surface-container-low/80 border border-outline-variant/50 hover:border-primary-container/50 transition-colors backdrop-blur-sm group"><div class="flex items-center justify-between mb-2"><div class="w-7 h-7 rounded bg-primary-container/10 flex items-center justify-center text-primary-container"><span class="material-symbols-outlined text-[17px]">electric_bolt</span></div><span class="font-mono text-[12px] text-tertiary-fixed font-semibold tracking-wider">UNIT ECONOMICS</span></div><div class="text-[16px] text-on-surface font-semibold mb-1 group-hover:text-primary transition-colors font-headline-md">Dominant Unit Moat</div><p class="text-[13px] text-on-surface-variant leading-snug">₹0 courier surcharge via collegiate batch gate drops vs ₹35–₹50 per delivery on consumer aggregators.</p></div><div class="p-4 rounded bg-surface-container-low/80 border border-outline-variant/50 hover:border-primary-container/50 transition-colors backdrop-blur-sm group"><div class="flex items-center justify-between mb-2"><div class="w-7 h-7 rounded bg-tertiary/10 flex items-center justify-center text-tertiary"><span class="material-symbols-outlined text-[17px]">lock_clock</span></div><span class="font-mono text-[12px] text-tertiary-fixed font-semibold tracking-wider">STICKINESS</span></div><div class="text-[16px] text-on-surface font-semibold mb-1 group-hover:text-primary transition-colors font-headline-md">Inelastic Demand</div><p class="text-[13px] text-on-surface-variant leading-snug">8-month academic retention lock-in with prepaid monthly billing cycles yielding negative working capital.</p></div><div class="p-4 rounded bg-surface-container-low/80 border border-outline-variant/50 hover:border-primary-container/50 transition-colors backdrop-blur-sm group"><div class="flex items-center justify-between mb-2"><div class="w-7 h-7 rounded bg-secondary/10 flex items-center justify-center text-secondary"><span class="material-symbols-outlined text-[17px]">hub</span></div><span class="font-mono text-[12px] text-tertiary-fixed font-semibold tracking-wider">CAPEX LIGHT</span></div><div class="text-[16px] text-on-surface font-semibold mb-1 group-hover:text-primary transition-colors font-headline-md">51.6% Gross Margin</div><p class="text-[13px] text-on-surface-variant leading-snug">Co-op model leveraging off-peak commercial hotel kitchens on revenue share without heavy equipment CapEx.</p></div></div></div><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-outline-variant/30 text-[12px] font-mono relative z-10"><div class="flex items-center gap-2 text-on-surface-variant"><span class="text-tertiary-fixed font-semibold">TARGET RAISE:</span><span class="text-on-surface font-bold text-[13px]">₹50 LAKHS ($60,000 USD)</span><span class="text-outline-variant">|</span><span>18-MONTH RUNWAY</span></div><div class="flex items-center gap-2 text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-primary-container"></span><span>Validated Pilot: 500 Students across Pune &amp; Bengaluru Hubs</span></div></div></div></div>
+<!-- BELOW SLIDE EDITING TOOLBAR DOCK -->
+<div class="h-12 px-4 bg-surface-container border-t border-outline-variant/50 flex items-center justify-between shrink-0">
+<!-- Navigation Prev / Next -->
+<div class="flex items-center gap-1.5">
+<button class="flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container-high border border-outline-variant/50 text-on-surface-variant hover:text-on-surface hover:border-primary-container/40 transition-colors font-label-sm text-label-sm" id="btn-prev-slide">
+<span class="material-symbols-outlined text-[16px]">arrow_back</span>
+<span>Prev</span>
+</button>
+<button class="flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container-high border border-outline-variant/50 text-on-surface-variant hover:text-on-surface hover:border-primary-container/40 transition-colors font-label-sm text-label-sm" id="btn-next-slide">
+<span>Next</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+<!-- Center Indicator -->
+<div class="flex items-center gap-2 font-label-sm text-label-sm">
+<span class="text-primary-container font-mono font-medium">Slide 01 of 10</span>
+<span class="text-outline-variant">—</span>
+<span class="text-on-surface font-medium">Title &amp; Vision</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary/10 text-tertiary text-[9px] font-mono">ARBITER VERIFIED</span>
+</div>
+<!-- Right Quick Editing Actions -->
+<div class="flex items-center gap-2">
+<button class="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container-high border border-outline-variant/50 hover:border-primary-container/50 text-on-surface font-label-sm text-label-sm transition-colors" title="Edit content fields">
+<span class="material-symbols-outlined text-[14px] text-primary-container">edit_note</span>
+<span>Edit In-Place</span>
+</button>
+<button class="flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container-high border border-outline-variant/50 hover:border-primary-container/50 text-on-surface font-label-sm text-label-sm transition-colors" id="btn-regen-slide">
+<span class="material-symbols-outlined text-[14px] text-tertiary-fixed">bolt</span>
+<span>Regenerate Slide</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1 rounded bg-secondary-container text-on-secondary-container hover:bg-primary-container hover:text-on-primary-container font-label-sm text-label-sm font-semibold transition-all">
+<span class="material-symbols-outlined text-[15px]">play_arrow</span>
+<span>Present (F5)</span>
+</button>
+</div>
+</div>
+</main>
+<!-- ========================================================= -->
+<!-- RIGHT PANEL: AI PRESENTATION ASSISTANT (approx 24% -> 3 cols) -->
+<!-- ========================================================= -->
+<aside class="lg:col-span-3 xl:col-span-3 bg-surface-container-low flex flex-col h-auto lg:h-[calc(100vh-14rem)] overflow-y-auto">
+<!-- Assistant Header -->
+<div class="h-10 px-3 bg-surface-container border-b border-outline-variant/50 flex items-center justify-between shrink-0">
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface font-semibold tracking-wider">
+<span class="material-symbols-outlined text-[16px] text-tertiary-fixed">smart_toy</span>
+<span>AI SLIDE ASSISTANT</span>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-tertiary-fixed font-mono text-[10px] border border-tertiary-fixed/30 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed animate-ping"></span>
+          OPUS-PITCH-v2
+        </span>
+</div>
+<div class="p-3 space-y-4"><div class="p-3 rounded bg-surface-container border border-outline-variant/50 space-y-2"><div class="flex items-center justify-between"><span class="text-[12px] text-on-surface-variant uppercase tracking-wider font-semibold">Target Node</span><span class="font-mono text-[11px] text-tertiary-fixed bg-tertiary-fixed/10 px-2 py-0.5 rounded border border-tertiary-fixed/30 font-medium">100% SYNCED</span></div><div class="text-[18px] font-semibold text-on-surface font-headline-md">Slide 01: Title &amp; Vision</div><div class="flex items-start gap-1.5 text-on-surface-variant text-[13px] pt-1.5 border-t border-outline-variant/30"><span class="material-symbols-outlined text-[16px] text-primary-container shrink-0 mt-0.5">verified_user</span><span>Grounding: <strong class="text-on-surface">Startup Validation Report &amp; Arbiter Consensus</strong></span></div></div><div class="space-y-2"><div class="flex items-center justify-between"><span class="text-[12px] text-on-surface-variant uppercase tracking-wider font-semibold">Quick Actions</span><span class="font-mono text-[11px] text-outline font-medium">LLM DIRECT</span></div><div class="grid grid-cols-2 gap-2"><button class="flex items-center gap-1.5 p-2.5 rounded bg-surface-container border border-outline-variant/40 hover:border-primary-container hover:bg-surface-container-high text-left text-on-surface transition-all group"><span class="material-symbols-outlined text-[16px] text-primary-container group-hover:scale-110 transition-transform">auto_awesome</span><span class="text-[13px] font-medium">Improve Copy</span></button><button class="flex items-center gap-1.5 p-2.5 rounded bg-surface-container border border-outline-variant/40 hover:border-primary-container hover:bg-surface-container-high text-left text-on-surface transition-all group"><span class="material-symbols-outlined text-[16px] text-secondary group-hover:scale-110 transition-transform">content_cut</span><span class="text-[13px] font-medium">Make Concise</span></button><button class="flex items-center gap-1.5 p-2.5 rounded bg-surface-container border border-outline-variant/40 hover:border-primary-container hover:bg-surface-container-high text-left text-on-surface transition-all group"><span class="material-symbols-outlined text-[16px] text-tertiary-fixed group-hover:scale-110 transition-transform">monitoring</span><span class="text-[13px] font-medium">Add Supporting Data</span></button><button class="flex items-center gap-1.5 p-2.5 rounded bg-surface-container border border-outline-variant/40 hover:border-primary-container hover:bg-surface-container-high text-left text-on-surface transition-all group"><span class="material-symbols-outlined text-[16px] text-primary-container group-hover:scale-110 transition-transform">work</span><span class="text-[13px] font-medium">Investor Tone</span></button></div><button class="w-full flex items-center justify-center gap-2 py-2 rounded bg-surface-container border border-outline-variant/40 hover:border-primary-container hover:bg-surface-container-high text-on-surface text-[13px] font-medium transition-all"><span class="material-symbols-outlined text-[16px] text-tertiary-fixed">replay</span><span>Regenerate Slide Content</span></button></div><div class="space-y-2 pt-1"><div class="flex items-center justify-between"><span class="text-[12px] text-on-surface-variant uppercase tracking-wider font-semibold">Slide Content Editor</span><span class="font-mono text-[11px] text-primary-container">LIVE BINDING</span></div><div class="space-y-3"><div><label class="block text-[13px] text-on-surface-variant mb-1 font-medium">Headline Text</label><input class="w-full px-3 py-2 rounded bg-surface-container-lowest border border-outline-variant/60 focus:border-primary-container text-on-surface text-[14px] focus:outline-none transition-colors" type="text" value="Healthy Meals. Smarter Student Living."></div><div><label class="block text-[13px] text-on-surface-variant mb-1 font-medium">Subtitle Pitch</label><textarea class="w-full p-3 rounded bg-surface-container-lowest border border-outline-variant/60 focus:border-primary-container text-on-surface text-[14px] focus:outline-none transition-colors leading-relaxed" rows="3">India's first collegiate cloud-kitchen subscription delivering nutritionist-curated daily meals with zero gate delivery fees.</textarea></div><div class="space-y-2 pt-1"><label class="block text-[13px] text-on-surface-variant font-medium">Core Highlights (3 Cards)</label><div class="flex items-center gap-2"><span class="w-6 h-6 rounded bg-surface-container flex items-center justify-center font-mono text-[11px] text-primary-container shrink-0 border border-outline-variant/50 font-bold">1</span><input class="w-full px-2.5 py-1.5 rounded bg-surface-container-lowest border border-outline-variant/50 focus:border-primary-container text-on-surface text-[13px] focus:outline-none" type="text" value="Unit Economics Dominance (₹0 batch drops)"></div><div class="flex items-center gap-2"><span class="w-6 h-6 rounded bg-surface-container flex items-center justify-center font-mono text-[11px] text-primary-container shrink-0 border border-outline-variant/50 font-bold">2</span><input class="w-full px-2.5 py-1.5 rounded bg-surface-container-lowest border border-outline-variant/50 focus:border-primary-container text-on-surface text-[13px] focus:outline-none" type="text" value="Inelastic Demand (8-mo prepay academic lock)"></div><div class="flex items-center gap-2"><span class="w-6 h-6 rounded bg-surface-container flex items-center justify-center font-mono text-[11px] text-primary-container shrink-0 border border-outline-variant/50 font-bold">3</span><input class="w-full px-2.5 py-1.5 rounded bg-surface-container-lowest border border-outline-variant/50 focus:border-primary-container text-on-surface text-[13px] focus:outline-none" type="text" value="Asset-Light Kitchen Co-Op (51.6% Gross Margin)"></div></div></div></div><details class="p-3 rounded bg-surface-container border border-outline-variant/40 space-y-2.5"><summary class="cursor-pointer text-[13px] font-semibold text-on-surface-variant hover:text-on-surface flex items-center justify-between select-none"><span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-primary-container">tune</span>Advanced Design Controls</span><span class="material-symbols-outlined text-[16px] text-outline">expand_more</span></summary><div class="pt-2.5 space-y-3"><div class="grid grid-cols-2 gap-2 text-[12px]"><div><label class="text-on-surface-variant/80 block mb-1 font-medium">Theme Palette</label><div class="flex gap-1"><button class="flex-1 py-1.5 rounded bg-surface-container-high border border-primary-container text-primary-container font-semibold text-center text-[12px]">DARK</button><button class="flex-1 py-1.5 rounded bg-surface-container border border-outline-variant/40 text-on-surface-variant text-center text-[12px] hover:text-on-surface">LIGHT</button></div></div><div><label class="text-on-surface-variant/80 block mb-1 font-medium">Accent Hue</label><div class="flex items-center gap-2 pt-1.5"><span class="w-5 h-5 rounded-full bg-primary-container ring-2 ring-primary-container/40 cursor-pointer" title="Cyan (Active)"></span><span class="w-5 h-5 rounded-full bg-tertiary-fixed cursor-pointer opacity-70 hover:opacity-100" title="Emerald"></span><span class="w-5 h-5 rounded-full bg-secondary cursor-pointer opacity-70 hover:opacity-100" title="Sky Blue"></span></div></div></div><div><label class="text-on-surface-variant/80 block mb-1 text-[12px] font-medium">Layout Architecture</label><div class="grid grid-cols-3 gap-1.5 text-[12px]"><button class="py-1.5 rounded bg-surface-container-high border border-primary-container text-primary-container font-medium text-center">STANDARD</button><button class="py-1.5 rounded bg-surface-container border border-outline-variant/40 text-on-surface-variant text-center hover:text-on-surface">MINIMAL</button><button class="py-1.5 rounded bg-surface-container border border-outline-variant/40 text-on-surface-variant text-center hover:text-on-surface">METRIC</button></div></div></div></details><div class="p-3 rounded bg-surface-container border border-outline-variant/40 space-y-1.5 text-[12px]"><div class="flex items-center justify-between text-tertiary-fixed font-semibold"><span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px]">verified</span><span>DILIGENCE INTEGRITY</span></span><span class="font-mono text-[11px] bg-tertiary-fixed/10 px-1.5 py-0.5 rounded">VERIFIED</span></div><div class="text-[13px] text-on-surface space-y-1 pt-1"><div class="flex items-center justify-between"><span class="text-on-surface-variant">• Grounded Survey Evidence:</span><strong class="font-mono text-tertiary-fixed font-semibold">4/4 Claims (100%)</strong></div><div class="flex items-center justify-between"><span class="text-on-surface-variant">• Financial Model Link:</span><strong class="font-mono text-primary-container font-semibold">Synced #V2.14</strong></div></div></div></div>
+</aside>
+</div>
+<!-- ========================================================= -->
+<!-- DOCK BAR / TELEMETRY STATUS BAR -->
+<!-- ========================================================= -->
+<div class="w-full bg-surface-container px-margin-desktop py-2 border-t border-outline-variant/50 flex flex-col sm:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm text-on-surface-variant"><div class="flex items-center gap-space-md flex-wrap text-[13px]"><div class="flex items-center gap-1.5 text-on-surface"><span class="w-2 h-2 rounded-full bg-tertiary-fixed shadow-[0_0_6px_rgba(115,249,211,0.8)]"></span><span class="font-semibold text-primary">10 Slides Generated</span></div><span class="text-outline-variant">|</span><div class="flex items-center gap-1.5 text-tertiary-fixed font-medium"><span class="material-symbols-outlined text-[16px]">check_circle</span><span>Validation Report Connected</span></div><span class="text-outline-variant hidden md:inline">|</span><div class="hidden md:flex items-center gap-1.5 text-on-surface font-medium"><span class="material-symbols-outlined text-[16px] text-primary-container">sync</span><span>Financial Model Synced</span></div></div><div class="flex items-center gap-space-md shrink-0"><div class="flex items-center gap-1.5 text-on-surface-variant text-[12px] font-mono"><span class="material-symbols-outlined text-[15px] text-tertiary-fixed">cloud_done</span><span>AUTO-SAVE ARMED</span></div><button class="flex items-center gap-2 px-5 py-2 rounded bg-primary-container text-on-primary-container hover:bg-secondary-container hover:text-on-primary text-[13px] font-semibold transition-all shadow-[0_0_10px_rgba(121,215,255,0.25)] active:scale-[0.98]"><span class="material-symbols-outlined text-[17px]">save</span><span>Save Deck Changes</span></button></div></div>
+</div>
+<script>
+  // Interactive slide thumbnail selection
+  document.querySelectorAll('.slide-nav-item').forEach(item => {
+    item.addEventListener('click', function() {
+      // Remove active states from all
+      document.querySelectorAll('.slide-nav-item').forEach(i => {
+        i.classList.remove('bg-[#0d2238]', 'border-primary-container/80', 'shadow-[0_0_10px_rgba(121,215,255,0.2)]');
+        i.classList.add('bg-surface-container/60', 'border-outline-variant/40');
+      });
+      // Add active state to clicked
+      this.classList.remove('bg-surface-container/60', 'border-outline-variant/40');
+      this.classList.add('bg-[#0d2238]', 'border-primary-container/80', 'shadow-[0_0_10px_rgba(121,215,255,0.2)]');
+    });
+  });
+
+  // Regenerate slide micro-feedback
+  const regenBtn = document.getElementById('btn-regen-slide');
+  if (regenBtn) {
+    regenBtn.addEventListener('click', () => {
+      const originalText = regenBtn.innerHTML;
+      regenBtn.innerHTML = '<span class="material-symbols-outlined text-[14px] animate-spin">refresh</span><span>Compiling...</span>';
+      setTimeout(() => {
+        regenBtn.innerHTML = originalText;
+      }, 700);
+    });
+  }
+</script></main><footer class="w-full bg-surface-container-low border-t border-outline-variant/40 py-space-sm px-margin-desktop"><div class="flex flex-col md:flex-row items-center justify-between gap-space-sm text-[12px] text-on-surface-variant"><div class="flex items-center gap-space-md"><span class="text-primary-container font-medium">MISSION TELEMETRY SECURE</span><span class="text-outline-variant">•</span><span>Pitch Deck Diligence Studio</span></div><div class="text-on-surface-variant/80 tracking-wider">© 2025 PITCHFORGE AUTONOMOUS VALIDATION SUITE</div></div></footer>
+
+</body></html>

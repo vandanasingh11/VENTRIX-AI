@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=JetBrains+Mono:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-error":"#690005","tertiary-fixed":"#73f9d3","on-secondary":"#003350","secondary-fixed":"#cce5ff","tertiary-container":"#59e2bc","on-surface":"#d8e3f6","on-background":"#d8e3f6","outline":"#889298","on-tertiary":"#00382b","primary-container":"#79d7ff","surface-dim":"#081421","inverse-surface":"#d8e3f6","surface":"#081421","surface-bright":"#2f3a48","on-primary-container":"#005d78","surface-container-highest":"#2a3644","on-secondary-container":"#002c46","surface-tint":"#74d2fa","on-surface-variant":"#bec8ce","inverse-on-surface":"#26313f","primary-fixed-dim":"#74d2fa","inverse-primary":"#006684","secondary":"#90cdff","on-primary-fixed-variant":"#004d64","background":"#081421","on-secondary-fixed-variant":"#004b72","on-tertiary-fixed-variant":"#005140","surface-container-high":"#1f2b39","on-tertiary-fixed":"#002018","surface-container-low":"#111c2a","secondary-container":"#3898d7","on-secondary-fixed":"#001e31","surface-variant":"#2a3644","on-primary-fixed":"#001f2a","on-primary":"#003546","outline-variant":"#3e484d","primary":"#caedff","primary-fixed":"#bde9ff","tertiary":"#78ffd8","on-error-container":"#ffdad6","surface-container-lowest":"#040f1c","surface-container":"#15202e","error":"#ffb4ab","tertiary-fixed-dim":"#52ddb7","error-container":"#93000a","on-tertiary-container":"#00624e","secondary-fixed-dim":"#90cdff"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"margin-desktop":"1.5rem","space-xl":"1.5rem",margin:"1rem",gutter:"0.75rem","space-sm":"0.5rem","space-xs":"0.25rem","space-lg":"1rem","space-md":"0.75rem","gutter-desktop":"1rem"},fontFamily:{"label-lg":["JetBrains Mono"],"headline-xl-mobile":["Space Grotesk"],"headline-xl":["Space Grotesk"],"body-lg":["Geist"],"data-mono-md":["JetBrains Mono"],"label-md":["JetBrains Mono"],"body-md":["Geist"],"label-sm":["JetBrains Mono"],"body-sm":["Geist"],"headline-md":["Space Grotesk"],"data-mono-lg":["JetBrains Mono"],"headline-lg":["Space Grotesk"]},fontSize:{"label-lg":["12px",{lineHeight:"16px",letterSpacing:"0.04em",fontWeight:"500"}],"headline-xl-mobile":["28px",{lineHeight:"36px",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-xl":["36px",{lineHeight:"44px",letterSpacing:"-0.02em",fontWeight:"600"}],"body-lg":["15px",{lineHeight:"22px",letterSpacing:"0em",fontWeight:"400"}],"data-mono-md":["13px",{lineHeight:"18px",letterSpacing:"0em",fontWeight:"400"}],"label-md":["11px",{lineHeight:"14px",letterSpacing:"0.05em",fontWeight:"400"}],"body-md":["13px",{lineHeight:"18px",letterSpacing:"0em",fontWeight:"400"}],"label-sm":["10px",{lineHeight:"12px",letterSpacing:"0.06em",fontWeight:"400"}],"body-sm":["11px",{lineHeight:"16px",letterSpacing:"0.01em",fontWeight:"400"}],"headline-md":["18px",{lineHeight:"26px",letterSpacing:"0em",fontWeight:"500"}],"data-mono-lg":["18px",{lineHeight:"24px",letterSpacing:"-0.01em",fontWeight:"500"}],"headline-lg":["24px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}]}}}};</script></head><body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-md"><div class="h-14 w-full px-gutter-desktop flex items-center justify-between"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-sm"><div class="w-7 h-7 bg-surface-container-high flex items-center justify-center"><span class="material-symbols-outlined text-primary-container text-[18px]">radar</span></div><div class="flex flex-col"><span class="font-headline-md text-headline-md tracking-tight text-primary leading-none">PITCHFORGE</span><span class="font-label-sm text-label-sm text-tertiary leading-none tracking-widest">v2.4 // TELEMETRY</span></div></div><nav class="hidden lg:flex items-center gap-space-xs" data-active-classes="bg-surface-container-high text-primary-container font-medium"><a class="px-space-md py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors uppercase" data-path="dashboard" href="#">Dashboard</a><a class="px-space-md py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors uppercase" data-path="ai-workspace" href="#">AI Workspace</a><a aria-current="page" class="px-space-md py-space-xs transition-colors uppercase bg-surface-container-high text-primary-container font-medium" data-path="intelligence-report" href="#">Intelligence Report</a><a class="px-space-md py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors uppercase" data-path="decision-lab" href="#">Decision Lab</a><a class="px-space-md py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors uppercase" data-path="pitch-studio" href="#">Pitch Studio</a></nav></div><div class="flex items-center gap-space-md"><button class="flex items-center gap-space-md bg-surface-container-low px-space-md py-space-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" type="button"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px]">search</span><span class="font-label-sm text-label-sm uppercase">Search Telemetry</span></div><kbd class="font-label-sm text-label-sm bg-surface-container-high text-primary px-space-xs">CTRL+K</kbd></button><div class="flex items-center gap-space-xs"><button aria-label="Notifications" class="w-8 h-8 flex items-center justify-center bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors relative" type="button"><span class="material-symbols-outlined text-[18px]">notifications</span><span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-tertiary"></span></button><button aria-label="System Settings" class="w-8 h-8 flex items-center justify-center bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">tune</span></button></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><main class="w-full pt-14 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- SHARED REPORT TELEMETRY HEADER -->
+<section class="w-full bg-surface-container-lowest px-gutter-desktop py-space-md">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<!-- Title & Target Details -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="font-headline-lg text-headline-lg text-primary tracking-tight">Startup Intelligence Report</span>
+<span class="px-space-sm py-0.5 bg-tertiary-container/10 text-tertiary font-label-sm text-label-sm uppercase tracking-wider">
+            SYNTH_AUDIT_PASS // CONF: 94.2%
+          </span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">REF: PITCHFORGE-CB-8492</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+          Comprehensive AI-powered startup feasibility assessment & multi-agent validation synthesis.
+        </p>
+<!-- Dynamic Target Context Strip -->
+<div class="flex items-center gap-space-xs flex-wrap mt-space-xs">
+<div class="flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-low text-on-surface">
+<span class="font-label-sm text-label-sm text-outline uppercase">Startup:</span>
+<span class="font-data-mono-md text-data-mono-md text-primary font-medium">CampusBite</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-low text-on-surface">
+<span class="font-label-sm text-label-sm text-outline uppercase">Industry:</span>
+<span class="font-label-md text-label-md text-secondary">FoodTech / Micro-Logistics</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-low text-on-surface">
+<span class="font-label-sm text-label-sm text-outline uppercase">Market:</span>
+<span class="font-label-md text-label-md text-on-surface">India (Tier 1/2 Clusters)</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-low text-on-surface">
+<span class="font-label-sm text-label-sm text-outline uppercase">Validation:</span>
+<span class="font-label-sm text-label-sm text-tertiary flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>Analysis Complete
+            </span>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-high text-primary">
+<span class="font-label-sm text-label-sm text-outline uppercase">Viability Score:</span>
+<span class="font-data-mono-md text-data-mono-md text-tertiary font-bold">78 / 100</span>
+<span class="font-label-sm text-label-sm text-tertiary-fixed">[Strong Proceed]</span>
+</div>
+</div>
+</div>
+<!-- Header Action Controls -->
+<div class="flex items-center gap-space-sm self-start lg:self-center shrink-0">
+<button class="px-space-md py-space-xs bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors flex items-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[16px]">compare_arrows</span>
+<span>COMPARE SCENARIOS</span>
+</button>
+<button class="px-space-md py-space-xs bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors flex items-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+<span>EXPORT [PDF]</span>
+</button>
+<button class="px-space-md py-space-xs bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold hover:bg-secondary transition-colors flex items-center gap-space-xs shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">bolt</span>
+<span>GENERATE PITCH DECK [v2.4]</span>
+</button>
+</div>
+</div>
+</section>
+<!-- SHARED SUB-NAVIGATION HORIZONTAL TAB BAR -->
+<nav aria-label="Intelligence Modules" class="w-full bg-surface-container-low px-gutter-desktop sticky top-14 z-40">
+<div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar">
+<button class="report-tab-btn active px-space-md py-space-sm font-label-md text-label-md uppercase tracking-wider flex items-center gap-space-xs transition-colors bg-surface-container-high text-primary-container font-semibold" onclick="switchReportTab('tab-overview', this)" type="button">
+<span class="font-data-mono-md text-data-mono-md text-tertiary">01</span>
+<span>Overview</span>
+</button>
+<button class="report-tab-btn px-space-md py-space-sm font-label-md text-label-md uppercase tracking-wider flex items-center gap-space-xs transition-colors text-on-surface-variant hover:text-on-surface hover:bg-surface-container" onclick="switchReportTab('tab-market', this)" type="button">
+<span class="font-data-mono-md text-data-mono-md text-outline">02</span>
+<span>Market Intelligence</span>
+</button>
+<button class="report-tab-btn px-space-md py-space-sm font-label-md text-label-md uppercase tracking-wider flex items-center gap-space-xs transition-colors text-on-surface-variant hover:text-on-surface hover:bg-surface-container" onclick="switchReportTab('tab-competitors', this)" type="button">
+<span class="font-data-mono-md text-data-mono-md text-outline">03</span>
+<span>Competitor Analysis</span>
+</button>
+<button class="report-tab-btn px-space-md py-space-sm font-label-md text-label-md uppercase tracking-wider flex items-center gap-space-xs transition-colors text-on-surface-variant hover:text-on-surface hover:bg-surface-container" onclick="switchReportTab('tab-swot', this)" type="button">
+<span class="font-data-mono-md text-data-mono-md text-outline">04</span>
+<span>SWOT & Risk</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+</button>
+<button class="report-tab-btn px-space-md py-space-sm font-label-md text-label-md uppercase tracking-wider flex items-center gap-space-xs transition-colors text-on-surface-variant hover:text-on-surface hover:bg-surface-container" onclick="switchReportTab('tab-evidence', this)" type="button">
+<span class="font-data-mono-md text-data-mono-md text-outline">05</span>
+<span>Evidence Audit</span>
+</button>
+</div>
+</nav>
+<!-- TAB PANES CONTAINER -->
+<div class="w-full px-gutter-desktop py-space-lg flex flex-col gap-space-lg">
+<!-- ========================================================================= -->
+<!-- TAB 01: OVERVIEW PANE -->
+<!-- ========================================================================= -->
+<div class="report-tab-pane flex flex-col gap-space-lg" id="tab-overview">
+<!-- TOP KPI SUMMARY ROW -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-space-sm">
+<!-- KPI 1 -->
+<div class="bg-surface-container-low p-space-md flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Overall Viability</span>
+<span class="material-symbols-outlined text-[16px] text-tertiary">speed</span>
+</div>
+<div class="flex items-center gap-space-md my-space-sm">
+<div class="relative w-12 h-12 shrink-0">
+<svg class="w-12 h-12 -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-container-highest" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3"></path>
+<path class="text-tertiary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="78, 100" stroke-linecap="round" stroke-width="3"></path>
+</svg>
+<span class="absolute inset-0 flex items-center justify-center font-data-mono-md text-data-mono-md text-primary font-bold">78</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-tertiary uppercase">Strong Proceed</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Pilot ready (Cohort: 500)</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Confidence: High (94.2%)</span>
+</div>
+<!-- KPI 2 -->
+<div class="bg-surface-container-low p-space-md flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Evidence Score</span>
+<span class="material-symbols-outlined text-[16px] text-primary">fact_check</span>
+</div>
+<div class="my-space-sm">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-data-mono-lg text-headline-lg text-primary font-bold">86</span>
+<span class="font-data-mono-md text-data-mono-md text-outline">/100</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1.5 mt-space-xs">
+<div class="bg-primary h-1.5 w-[86%]"></div>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary">42 Claims Audited // 0 Hallucinations</span>
+</div>
+<!-- KPI 3 -->
+<div class="bg-surface-container-low p-space-md flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Market Opportunity</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">trending_up</span>
+</div>
+<div class="my-space-sm">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-data-mono-lg text-data-mono-lg text-secondary font-bold">Promising</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1 block">Tier-1 uni-cluster focus</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary">CAGR: +18.4% (2024-2029)</span>
+</div>
+<!-- KPI 4 -->
+<div class="bg-surface-container-low p-space-md flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Competition Level</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">shield</span>
+</div>
+<div class="my-space-sm">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-data-mono-lg text-data-mono-lg text-primary font-bold">Moderate</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1 block">Unorganized tiffins vs apps</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">4 High-Moat Uncontested Spaces</span>
+</div>
+<!-- KPI 5 -->
+<div class="bg-surface-container-low p-space-md flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Financial Risk</span>
+<span class="material-symbols-outlined text-[16px] text-error">warning</span>
+</div>
+<div class="my-space-sm">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-data-mono-lg text-data-mono-lg text-error font-bold">Medium</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1 block">Sensitivity: Summer Recess</span>
+</div>
+<span class="font-label-sm text-label-sm text-error">Capex Payback: 6.8 Months</span>
+</div>
+</div>
+<!-- MAIN OVERVIEW SPLIT LAYOUT -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Left 8 Cols (68% Equivalent) -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg">
+<!-- Executive Synthesis Panel -->
+<div class="bg-surface-container-low p-space-lg">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">terminal</span>
+<span class="font-headline-md text-headline-md text-on-surface">Executive Synthesis</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary">SYNTH_ID: AGENT_ORCH_V3</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md mt-space-md">
+<div class="bg-surface-container p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block mb-1">Business Concept</span>
+<p class="font-body-md text-body-md text-on-surface">
+                  Batch-delivered, subscription meal plan targeting university & private student hostel clusters at ₹120/meal flat.
+                </p>
+</div>
+<div class="bg-surface-container p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block mb-1">Target Audience</span>
+<p class="font-body-md text-body-md text-on-surface">
+                  PBSA & private hostel residents (18-24 yrs) chronically dissatisfied with college mess quality and high delivery surcharges.
+                </p>
+</div>
+<div class="bg-surface-container p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block mb-1">Monetization</span>
+<p class="font-body-md text-body-md text-on-surface">
+                  Pre-paid monthly & semester dining passes (₹3,200 - ₹4,800/mo) with automated rollover tokens and zero delivery fees.
+                </p>
+</div>
+</div>
+<!-- Validated Opportunities -->
+<div class="mt-space-lg">
+<span class="font-label-md text-label-md text-primary uppercase tracking-wider block mb-space-sm">
+                Key Validated Opportunities
+              </span>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-sm">
+<div class="bg-surface-container p-space-md flex flex-col justify-between">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm text-tertiary font-bold">OPP_01</span>
+<span class="font-label-sm text-label-sm text-tertiary">92% CONF</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface font-medium">Chronic Mess Dissatisfaction</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                    78% of surveyed hostelers report skipping mess meals 3+ times weekly due to hygiene and monotony.
+                  </p>
+</div>
+<div class="bg-surface-container p-space-md flex flex-col justify-between">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm text-tertiary font-bold">OPP_02</span>
+<span class="font-label-sm text-label-sm text-tertiary">88% CONF</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface font-medium">Dense Term Retention</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                    Fixed academic semester calendars allow predictable 90-day subscription lock-ins with negligible CAC after day 14.
+                  </p>
+</div>
+<div class="bg-surface-container p-space-md flex flex-col justify-between">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm text-tertiary font-bold">OPP_03</span>
+<span class="font-label-sm text-label-sm text-tertiary">84% CONF</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface font-medium">Micro-Kitchen Proximity Hubs</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                    Hub-and-spoke drop locations within 400m of campus gates bypass aggregator delivery fee inflation (₹35-₹50 saved/drop).
+                  </p>
+</div>
+</div>
+</div>
+<!-- Critical Risk Matrices -->
+<div class="mt-space-lg">
+<span class="font-label-md text-label-md text-error uppercase tracking-wider block mb-space-sm">
+                Critical Vulnerability Matrix
+              </span>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-sm">
+<div class="bg-surface-container p-space-md">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm text-error font-bold">RISK_HIGH</span>
+<span class="material-symbols-outlined text-error text-[16px]">priority_high</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface font-medium">Semester Break Inactivity</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                    90-day summer vacation drops hostel occupancy by 85%, creating severe cash burn if kitchen overhead is fixed.
+                  </p>
+</div>
+<div class="bg-surface-container p-space-md">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold">RISK_MED</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]">remove</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface font-medium">Hyper-Price Elasticity</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                    Student willingness-to-pay drops 62% if per-meal price exceeds ₹135, restricting ingredient margin ceiling.
+                  </p>
+</div>
+<div class="bg-surface-container p-space-md">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold">RISK_MED</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[16px]">schedule</span>
+</div>
+<span class="font-body-md text-body-md text-on-surface font-medium">Batch Delivery Peak Spike</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs">
+                    80% of demand surges within a 45-minute lunch window (12:45 PM - 1:30 PM), straining campus gate drop operations.
+                  </p>
+</div>
+</div>
+</div>
+<!-- Consensus Directive Box -->
+<div class="mt-space-lg p-space-md bg-surface-container-high flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<span class="material-symbols-outlined text-tertiary text-[24px]">verified</span>
+<div>
+<span class="font-label-sm text-label-sm text-tertiary uppercase tracking-wider block">CONSENSUS DIRECTIVE</span>
+<p class="font-body-md text-body-md text-on-surface font-medium">
+                    "Proceed with controlled 500-student pilot in Bangalore South student cluster. Prioritize institutional gate-drop logistics before scaling kitchen capacity."
+                  </p>
+</div>
+</div>
+<button class="px-space-md py-space-xs bg-surface text-primary font-label-md text-label-md hover:bg-surface-container transition-colors shrink-0" onclick="switchReportTab('tab-swot', document.querySelectorAll('.report-tab-btn')[3])" type="button">
+                VIEW RISK MITIGATION
+              </button>
+</div>
+</div>
+<!-- Deep-Dive Quick Jump Links -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-space-sm">
+<button class="p-space-md bg-surface-container-low text-left hover:bg-surface-container transition-colors flex flex-col justify-between h-24" onclick="switchReportTab('tab-market', document.querySelectorAll('.report-tab-btn')[1])" type="button">
+<span class="font-label-sm text-label-sm text-outline uppercase">Module 02</span>
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-headline-md text-primary">Market Intel</span>
+<span class="material-symbols-outlined text-[16px] text-primary">arrow_forward</span>
+</div>
+</button>
+<button class="p-space-md bg-surface-container-low text-left hover:bg-surface-container transition-colors flex flex-col justify-between h-24" onclick="switchReportTab('tab-competitors', document.querySelectorAll('.report-tab-btn')[2])" type="button">
+<span class="font-label-sm text-label-sm text-outline uppercase">Module 03</span>
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-headline-md text-primary">Competitors</span>
+<span class="material-symbols-outlined text-[16px] text-primary">arrow_forward</span>
+</div>
+</button>
+<button class="p-space-md bg-surface-container-low text-left hover:bg-surface-container transition-colors flex flex-col justify-between h-24" onclick="switchReportTab('tab-swot', document.querySelectorAll('.report-tab-btn')[3])" type="button">
+<span class="font-label-sm text-label-sm text-outline uppercase">Module 04</span>
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-headline-md text-primary">SWOT & Risk</span>
+<span class="material-symbols-outlined text-[16px] text-primary">arrow_forward</span>
+</div>
+</button>
+<button class="p-space-md bg-surface-container-low text-left hover:bg-surface-container transition-colors flex flex-col justify-between h-24" onclick="switchReportTab('tab-evidence', document.querySelectorAll('.report-tab-btn')[4])" type="button">
+<span class="font-label-sm text-label-sm text-outline uppercase">Module 05</span>
+<div class="flex items-center justify-between">
+<span class="font-headline-md text-headline-md text-primary">Audit Log</span>
+<span class="material-symbols-outlined text-[16px] text-primary">arrow_forward</span>
+</div>
+</button>
+</div>
+</div>
+<!-- Right 4 Cols (32% Equivalent) -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- Validation Breakdown Stacked Bars -->
+<div class="bg-surface-container-low p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface">Sub-System Scoring</span>
+<span class="font-label-sm text-label-sm text-tertiary">WEIGHTED</span>
+</div>
+<div class="flex flex-col gap-space-md">
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface">Market Demand</span>
+<span class="font-data-mono-md text-data-mono-md text-tertiary">82 / 100</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2">
+<div class="bg-tertiary h-2 w-[82%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface">Operational Feasibility</span>
+<span class="font-data-mono-md text-data-mono-md text-primary">77 / 100</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2">
+<div class="bg-primary h-2 w-[77%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface">Financial Feasibility</span>
+<span class="font-data-mono-md text-data-mono-md text-secondary">73 / 100</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2">
+<div class="bg-secondary h-2 w-[73%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface">Risk Resilience</span>
+<span class="font-data-mono-md text-data-mono-md text-secondary">72 / 100</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2">
+<div class="bg-secondary h-2 w-[72%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface">Competition Moat</span>
+<span class="font-data-mono-md text-data-mono-md text-outline">68 / 100</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2">
+<div class="bg-outline h-2 w-[68%]"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Recommended Actions Checklist -->
+<div class="bg-surface-container-low p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface">Recommended Actions</span>
+<span class="font-label-sm text-label-sm text-primary">4 PENDING</span>
+</div>
+<div class="flex flex-col gap-space-sm font-body-sm text-body-sm">
+<div class="p-space-sm bg-surface-container flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-tertiary text-[18px] shrink-0 mt-0.5">check_circle</span>
+<div>
+<span class="font-medium text-on-surface block">Pre-sell 100 Founder Meal Passes</span>
+<span class="text-on-surface-variant text-label-sm">Validate deposit willingness at ₹2,999 lock-in.</span>
+</div>
+</div>
+<div class="p-space-sm bg-surface-container flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">radio_button_unchecked</span>
+<div>
+<span class="font-medium text-on-surface block">Establish Campus Warden Clearance</span>
+<span class="text-on-surface-variant text-label-sm">Secure approved drop table access inside security gates.</span>
+</div>
+</div>
+<div class="p-space-sm bg-surface-container flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">radio_button_unchecked</span>
+<div>
+<span class="font-medium text-on-surface block">Stress-Test Summer Kitchen Subletting</span>
+<span class="text-on-surface-variant text-label-sm">Confirm backup B2B corporate catering contracts for May-July.</span>
+</div>
+</div>
+<div class="p-space-sm bg-surface-container flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">radio_button_unchecked</span>
+<div>
+<span class="font-medium text-on-surface block">Pilot Daily 2-Hour Batch Delivery Window</span>
+<span class="text-on-surface-variant text-label-sm">Test temperature integrity in insulated tote-racks.</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 14-Day Action Plan Milestone Timeline -->
+<div class="bg-surface-container-low p-space-lg flex flex-col gap-space-sm">
+<span class="font-headline-md text-headline-md text-on-surface">14-Day Validation Roadmap</span>
+<div class="flex flex-col gap-space-xs mt-space-xs font-label-sm text-label-sm">
+<div class="flex items-center gap-space-sm py-1">
+<span class="font-data-mono-md text-tertiary">DAYS 01-03</span>
+<span class="text-on-surface">50 In-Depth Mess Dissatisfaction Audits</span>
+</div>
+<div class="flex items-center gap-space-sm py-1">
+<span class="font-data-mono-md text-tertiary">DAYS 04-07</span>
+<span class="text-on-surface">Launch ₹99 Smoke Test Landing Page</span>
+</div>
+<div class="flex items-center gap-space-sm py-1">
+<span class="font-data-mono-md text-primary">DAYS 08-11</span>
+<span class="text-on-surface">Live Campus Gate Tasting Booth (200 portions)</span>
+</div>
+<div class="flex items-center gap-space-sm py-1">
+<span class="font-data-mono-md text-outline">DAYS 12-14</span>
+<span class="text-on-surface">Finalize 3-Hub Cloud Kitchen SLA</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ========================================================================= -->
+<!-- TAB 02: MARKET INTELLIGENCE PANE -->
+<!-- ========================================================================= -->
+<div class="report-tab-pane hidden flex flex-col gap-space-lg" id="tab-market">
+<!-- Top Metrics -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<div class="bg-surface-container-low p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Opportunity CAGR</span>
+<span class="font-data-mono-lg text-headline-lg text-primary font-bold mt-1 block">+18.4%</span>
+<span class="font-body-sm text-body-sm text-tertiary">FY24-FY29 Student Micro-Logistics</span>
+</div>
+<div class="bg-surface-container-low p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Hostelers Target Pool</span>
+<span class="font-data-mono-lg text-headline-lg text-secondary font-bold mt-1 block">3.8M</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tier-1 & Tier-2 Education Hubs</span>
+</div>
+<div class="bg-surface-container-low p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Demand Pulse Index</span>
+<span class="font-data-mono-lg text-headline-lg text-tertiary font-bold mt-1 block">82 / 100</span>
+<span class="font-body-sm text-body-sm text-tertiary">High Structural Propensity</span>
+</div>
+<div class="bg-surface-container-low p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Research Confidence</span>
+<span class="font-data-mono-lg text-headline-lg text-primary font-bold mt-1 block">94.2%</span>
+<span class="font-body-sm text-body-sm text-outline">NRAI + AISHE Data Correlated</span>
+</div>
+</div>
+<!-- Macro Shifts & Consumer Trends -->
+<div class="bg-surface-container-low p-space-lg">
+<div class="flex items-center justify-between pb-space-sm mb-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">public</span>
+<span class="font-headline-md text-headline-md text-on-surface">Section A: Macro Shifts & Consumer Trends</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">SOURCE: AISHE 2023 & KNIGHT FRANK PBSA</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="bg-surface-container p-space-md">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-md text-label-md text-secondary font-semibold">Higher Ed Enrollment Surge</span>
+<span class="material-symbols-outlined text-secondary text-[16px]">school</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              India's gross enrollment ratio reached 28.4% with 43.3M students in higher education. Out-of-state migration to private education hubs (Bangalore, Pune, Manipal, Vellore) grew 24% YoY.
+            </p>
+</div>
+<div class="bg-surface-container p-space-md">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-md text-label-md text-tertiary font-semibold">PBSA Housing Deficit (68%)</span>
+<span class="material-symbols-outlined text-tertiary text-[16px]">apartment</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Institutional hostel beds cover only 32% of migrated students. Remaining 68% live in off-campus private PGs and PBSA developments devoid of standardized nutritional dining services.
+            </p>
+</div>
+<div class="bg-surface-container p-space-md">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-md text-label-md text-error font-semibold">Dabba/Tiffin Churn (79%)</span>
+<span class="material-symbols-outlined text-error text-[16px]">repeat</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Traditional mom-and-pop dabba services suffer 79% quarterly churn due to oily menus, missing dietary macro tracking, and zero digital cancellation or pause flexibility.
+            </p>
+</div>
+</div>
+</div>
+<!-- Market Size Funnel & 12-Month Demand Chart -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- TAM SAM SOM Funnel (6 Cols) -->
+<div class="lg:col-span-6 bg-surface-container-low p-space-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-space-sm mb-space-md">
+<span class="font-headline-md text-headline-md text-on-surface">Section B: Market Size Sizing (India)</span>
+<span class="font-label-sm text-label-sm text-tertiary">USD EQUIVALENT</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<div class="p-space-md bg-surface-container">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-primary font-bold">TAM: $2.40 Billion</span>
+<span class="font-label-sm text-label-sm text-outline">PAN-INDIA</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                  12.8M urban college students spending an average of ₹14,000 annually on outside hostel meals and tiffin subscriptions.
+                </p>
+</div>
+<div class="p-space-md bg-surface-container">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-secondary font-bold">SAM: $620 Million</span>
+<span class="font-label-sm text-label-sm text-secondary">TIER 1/2 HUBS</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                  3.8M student hostelers residing in concentrated clusters (Bangalore, Pune, Delhi-NCR, Hyderabad, Chennai, Kota, Manipal).
+                </p>
+</div>
+<div class="p-space-md bg-surface-container">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-tertiary font-bold">SOM: $18.5 Million</span>
+<span class="font-label-sm text-label-sm text-tertiary">YEAR 3 TARGET</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                  Capturing 35,000 active daily subscribers across 12 targeted university micro-clusters at ₹3,800/month blended ARPU.
+                </p>
+</div>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-outline block mt-space-md">Assumptions: 10-month operational run-rate with 2-month summer slowdown adjustment.</span>
+</div>
+<!-- 12-Month Demand Index Wave (6 Cols) -->
+<div class="lg:col-span-6 bg-surface-container-low p-space-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-space-sm mb-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface">Section C: 12-Month Demand Index</span>
+<span class="font-label-sm text-label-sm text-primary">NORMALIZED INDEX</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
+              Seasonal demand fluctuates heavily with the collegiate calendar: high peaks in Oct (Midterms) and severe trough in Jun (Summer Recess).
+            </p>
+<!-- Vector Line Graph -->
+<div class="w-full bg-surface-container p-space-md">
+<svg class="w-full h-44" fill="none" viewbox="0 0 500 150">
+<!-- Grid Lines -->
+<line stroke="#23465E" stroke-dasharray="2 2" x1="0" x2="500" y1="30" y2="30"></line>
+<line stroke="#23465E" stroke-dasharray="2 2" x1="0" x2="500" y1="75" y2="75"></line>
+<line stroke="#23465E" stroke-dasharray="2 2" x1="0" x2="500" y1="120" y2="120"></line>
+<!-- Demand Wave Curve -->
+<path d="M 0 100 Q 40 70 80 60 T 160 50 T 240 135 T 320 60 T 400 25 T 500 45" fill="none" stroke="#79D7FF" stroke-width="2.5"></path>
+<!-- Area Fill -->
+<path d="M 0 100 Q 40 70 80 60 T 160 50 T 240 135 T 320 60 T 400 25 T 500 45 L 500 150 L 0 150 Z" fill="rgba(121, 215, 255, 0.08)"></path>
+<!-- Peak marker -->
+<circle cx="400" cy="25" fill="#78FFD8" r="4"></circle>
+<text class="font-label-sm" fill="#78FFD8" font-size="10" x="410" y="24">OCT PEAK (148.2)</text>
+<!-- Trough marker -->
+<circle cx="240" cy="135" fill="#FFB4AB" r="4"></circle>
+<text class="font-label-sm" fill="#FFB4AB" font-size="10" x="250" y="138">JUN RECESS (38.4)</text>
+</svg>
+<!-- Month ticks -->
+<div class="flex justify-between font-label-sm text-label-sm text-outline mt-2 pt-1 border-t border-surface-container-highest">
+<span>JAN</span><span>MAR</span><span>MAY</span><span class="text-error">JUN</span><span>AUG</span><span class="text-tertiary">OCT</span><span>DEC</span>
+</div>
+</div>
+</div>
+<div class="p-space-sm bg-surface-container mt-space-md flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase">Seasonal Hedging Strategy:</span>
+<span class="font-label-md text-label-md text-tertiary">B2B Corporate Intern Catering (Q2 Activation)</span>
+</div>
+</div>
+</div>
+<!-- Cohorts & Validation Experiments -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Customer Cohorts (5 Cols) -->
+<div class="lg:col-span-5 bg-surface-container-low p-space-lg">
+<div class="flex items-center justify-between pb-space-sm mb-space-md">
+<span class="font-headline-md text-headline-md text-on-surface">Section D: Target Cohorts</span>
+<span class="font-label-sm text-label-sm text-tertiary">SURVEY N=480</span>
+</div>
+<div class="flex flex-col gap-space-sm font-body-sm text-body-sm">
+<div class="p-space-sm bg-surface-container flex items-center justify-between">
+<div>
+<span class="font-medium text-on-surface block">Hostel Residents (Compulsory Mess)</span>
+<span class="text-outline text-label-sm">High dissatisfaction, looking for replacement</span>
+</div>
+<span class="font-data-mono-md text-primary font-bold">42%</span>
+</div>
+<div class="p-space-sm bg-surface-container flex items-center justify-between">
+<div>
+<span class="font-medium text-on-surface block">Off-Campus Flat Sharers</span>
+<span class="text-outline text-label-sm">Cook fatigue, erratic maid attendance</span>
+</div>
+<span class="font-data-mono-md text-secondary font-bold">28%</span>
+</div>
+<div class="p-space-sm bg-surface-container flex items-center justify-between">
+<div>
+<span class="font-medium text-on-surface block">Health & Gym Focused Students</span>
+<span class="text-outline text-label-sm">Require high protein (30g+) & calorie logs</span>
+</div>
+<span class="font-data-mono-md text-tertiary font-bold">18%</span>
+</div>
+<div class="p-space-sm bg-surface-container flex items-center justify-between">
+<div>
+<span class="font-medium text-on-surface block">Exam Crammers / Nocturnal</span>
+<span class="text-outline text-label-sm">Midnight nutrition without delivery markup</span>
+</div>
+<span class="font-data-mono-md text-outline font-bold">12%</span>
+</div>
+</div>
+</div>
+<!-- Recommended Validation Experiments (7 Cols) -->
+<div class="lg:col-span-7 bg-surface-container-low p-space-lg">
+<div class="flex items-center justify-between pb-space-sm mb-space-md">
+<span class="font-headline-md text-headline-md text-on-surface">Section E: Recommended Experiments</span>
+<span class="font-label-sm text-label-sm text-primary">FIELD PROTOCOLS</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+<div class="p-space-md bg-surface-container">
+<span class="font-label-sm text-label-sm text-tertiary font-bold uppercase block mb-1">EXP-01 // SURVEY</span>
+<span class="font-body-md text-body-md text-on-surface font-medium block">50-Student Diet Friction Audit</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                Conduct 15-minute structured interviews across 3 hostel types to rank dissatisfaction with mess food vs tiffin vs Swiggy.
+              </p>
+</div>
+<div class="p-space-md bg-surface-container">
+<span class="font-label-sm text-label-sm text-secondary font-bold uppercase block mb-1">EXP-02 // SMOKE TEST</span>
+<span class="font-body-md text-body-md text-on-surface font-medium block">₹99 Meal Pass Waitlist Landing</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                Run hyper-targeted Instagram Story ads to South Bangalore campuses measuring deposit intent and WhatsApp signups.
+              </p>
+</div>
+<div class="p-space-md bg-surface-container">
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase block mb-1">EXP-03 // POP-UP</span>
+<span class="font-body-md text-body-md text-on-surface font-medium block">Campus Tasting Blind Test</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                Distribute 200 sample lunch bento boxes against local college mess menu; gather NPS and blind taste comparison metrics.
+              </p>
+</div>
+<div class="p-space-md bg-surface-container">
+<span class="font-label-sm text-label-sm text-outline font-bold uppercase block mb-1">EXP-04 // LOGISTICS</span>
+<span class="font-body-md text-body-md text-on-surface font-medium block">Gate-Drop Speed Simulation</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                Test QR-code parcel collection at campus main gate during 1:15 PM peak rush to benchmark handover times under 12 seconds.
+              </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ========================================================================= -->
+<!-- TAB 03: COMPETITOR ANALYSIS PANE -->
+<!-- ========================================================================= -->
+<div class="report-tab-pane hidden flex flex-col gap-space-lg" id="tab-competitors">
+<!-- Top Metrics -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<div class="bg-surface-container-low p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Identified Competitors</span>
+<span class="font-data-mono-lg text-headline-lg text-primary font-bold mt-1 block">6 Rivals</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">3 Aggregators + 3 Offline Dabbas</span>
+</div>
+<div class="bg-surface-container-low p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Direct Substitutes</span>
+<span class="font-data-mono-lg text-headline-lg text-secondary font-bold mt-1 block">Swiggy Everyday</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Closest Digital Benchmark</span>
+</div>
+<div class="bg-surface-container-low p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Uncontested Moat Gaps</span>
+<span class="font-data-mono-lg text-headline-lg text-tertiary font-bold mt-1 block">4 Gaps</span>
+<span class="font-body-sm text-body-sm text-tertiary">Zero Surcharge + Macro Tracking</span>
+</div>
+<div class="bg-surface-container-low p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Threat Index</span>
+<span class="font-data-mono-lg text-headline-lg text-secondary font-bold mt-1 block">Moderate</span>
+<span class="font-body-sm text-body-sm text-outline">Aggregators struggle with $1.50 AOV</span>
+</div>
+</div>
+<!-- Competitor Benchmark Matrix Table -->
+<div class="bg-surface-container-low p-space-lg">
+<div class="flex items-center justify-between pb-space-sm mb-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">table_chart</span>
+<span class="font-headline-md text-headline-md text-on-surface">Competitor Benchmark Matrix</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary">UPDATED: OCTOBER 2024</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="bg-surface-container font-label-sm text-label-sm text-outline uppercase">
+<th class="p-space-sm">Competitor</th>
+<th class="p-space-sm">Category</th>
+<th class="p-space-sm">Avg Price/Meal</th>
+<th class="p-space-sm">Delivery Surcharge</th>
+<th class="p-space-sm">Key Strength</th>
+<th class="p-space-sm">Fatal Weakness</th>
+<th class="p-space-sm text-right">Threat Level</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-highest">
+<!-- CampusBite -->
+<tr class="bg-surface-container-high/40">
+<td class="p-space-sm font-data-mono-md text-primary font-bold flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>CampusBite (Target)
+                </td>
+<td class="p-space-sm text-on-surface">Campus Batch Subs</td>
+<td class="p-space-sm font-data-mono-md text-tertiary font-semibold">₹110 - ₹130</td>
+<td class="p-space-sm font-data-mono-md text-tertiary">₹0 (Batch Drop)</td>
+<td class="p-space-sm text-on-surface">Tailored macro options, semester rollover</td>
+<td class="p-space-sm text-on-surface-variant">Limited delivery slots (Lunch/Dinner only)</td>
+<td class="p-space-sm text-right"><span class="px-2 py-0.5 bg-surface text-tertiary font-label-sm">PRIMARY</span></td>
+</tr>
+<!-- Swiggy Everyday -->
+<tr class="hover:bg-surface-container/50">
+<td class="p-space-sm font-medium text-on-surface">Swiggy Everyday</td>
+<td class="p-space-sm text-on-surface-variant">Homestyle On-Demand</td>
+<td class="p-space-sm font-data-mono-md text-on-surface">₹140 - ₹190</td>
+<td class="p-space-sm font-data-mono-md text-error">₹35 - ₹50/order</td>
+<td class="p-space-sm text-on-surface-variant">Massive home chef supply, brand trust</td>
+<td class="p-space-sm text-error">Delivery fee ruins value for daily student use</td>
+<td class="p-space-sm text-right"><span class="px-2 py-0.5 bg-surface-container text-error font-label-sm">HIGH</span></td>
+</tr>
+<!-- Local Campus Mess -->
+<tr class="hover:bg-surface-container/50">
+<td class="p-space-sm font-medium text-on-surface">Institutional Mess</td>
+<td class="p-space-sm text-on-surface-variant">In-House Dining</td>
+<td class="p-space-sm font-data-mono-md text-tertiary">₹70 - ₹90</td>
+<td class="p-space-sm font-data-mono-md text-tertiary">₹0 (Included in fee)</td>
+<td class="p-space-sm text-on-surface-variant">Zero frictionless walking distance, prepaid</td>
+<td class="p-space-sm text-error">Extremely low quality, hygiene scandals</td>
+<td class="p-space-sm text-right"><span class="px-2 py-0.5 bg-surface-container text-on-surface font-label-sm">MEDIUM</span></td>
+</tr>
+<!-- Unorganized Tiffins -->
+<tr class="hover:bg-surface-container/50">
+<td class="p-space-sm font-medium text-on-surface">Unorganized Dabbas</td>
+<td class="p-space-sm text-on-surface-variant">Offline Dabba Tiffin</td>
+<td class="p-space-sm font-data-mono-md text-on-surface">₹90 - ₹120</td>
+<td class="p-space-sm font-data-mono-md text-tertiary">₹0</td>
+<td class="p-space-sm text-on-surface-variant">Familiar taste, monthly cash collection</td>
+<td class="p-space-sm text-error">Zero tech, no skip options, hygiene doubts</td>
+<td class="p-space-sm text-right"><span class="px-2 py-0.5 bg-surface-container text-outline font-label-sm">LOW</span></td>
+</tr>
+<!-- Box8 / EatClub -->
+<tr class="hover:bg-surface-container/50">
+<td class="p-space-sm font-medium text-on-surface">Box8 (EatClub)</td>
+<td class="p-space-sm text-on-surface-variant">Cloud Kitchen Meals</td>
+<td class="p-space-sm font-data-mono-md text-on-surface">₹180 - ₹260</td>
+<td class="p-space-sm font-data-mono-md text-on-surface">₹0 (EatClub Pass)</td>
+<td class="p-space-sm text-on-surface-variant">Packaging quality, speed of delivery</td>
+<td class="p-space-sm text-error">Price too high for continuous daily recurring dining</td>
+<td class="p-space-sm text-right"><span class="px-2 py-0.5 bg-surface-container text-outline font-label-sm">LOW</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- 2D Radar Positioning & Head-to-Head Vector -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- SVG 2D Scatter Positioning Plot -->
+<div class="lg:col-span-6 bg-surface-container-low p-space-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-space-sm mb-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface">Strategic Positioning Radar</span>
+<span class="font-label-sm text-label-sm text-primary">PRICE vs SPECIALIZATION</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">
+              CampusBite claims the uncontested quadrant: high collegiate tailoring with affordable mass-market unit pricing.
+            </p>
+<div class="w-full bg-surface-container p-space-md relative">
+<svg class="w-full h-56" viewbox="0 0 400 220">
+<!-- Axes -->
+<line stroke="#23465E" stroke-width="1.5" x1="40" x2="380" y1="180" y2="180"></line>
+<line stroke="#23465E" stroke-width="1.5" x1="40" x2="40" y1="20" y2="180"></line>
+<!-- Grid dividers -->
+<line stroke="#23465E" stroke-dasharray="2 2" x1="210" x2="210" y1="20" y2="180"></line>
+<line stroke="#23465E" stroke-dasharray="2 2" x1="40" x2="380" y1="100" y2="100"></line>
+<!-- Axis Labels -->
+<text class="font-label-sm" fill="#889298" font-size="10" x="320" y="200">HIGH PRICE →</text>
+<text class="font-label-sm" fill="#889298" font-size="10" x="45" y="32">COLLEGIATE SPECIALIZATION ↑</text>
+<!-- Competitor Dots -->
+<!-- Campus Mess (Low price, high specialization) -->
+<circle cx="90" cy="130" fill="#889298" r="5"></circle>
+<text class="font-label-sm" fill="#bec8ce" font-size="9" x="100" y="134">Campus Mess</text>
+<!-- Unorganized Dabbas (Low price, low specialization) -->
+<circle cx="110" cy="155" fill="#889298" r="5"></circle>
+<text class="font-label-sm" fill="#bec8ce" font-size="9" x="120" y="159">Local Dabbas</text>
+<!-- Swiggy Everyday (Med price, general) -->
+<circle cx="260" cy="115" fill="#ffb4ab" r="6"></circle>
+<text class="font-label-sm" fill="#ffb4ab" font-size="9" x="270" y="119">Swiggy Everyday</text>
+<!-- Box8 / Cloud Kitchens (High price, generic) -->
+<circle cx="330" cy="140" fill="#889298" r="5"></circle>
+<text class="font-label-sm" fill="#bec8ce" font-size="9" x="280" y="155">Box8 / EatClub</text>
+<!-- CampusBite (Sweet spot: low price, ultra-high specialization) -->
+<circle cx="140" cy="50" fill="#79D7FF" r="8"></circle>
+<circle cx="140" cy="50" fill="none" r="14" stroke="#78FFD8" stroke-dasharray="3 2" stroke-width="1.5"></circle>
+<text class="font-data-mono-md" fill="#79D7FF" font-size="11" font-weight="bold" x="160" y="52">★ CampusBite (Sweet Spot)</text>
+</svg>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary block mt-space-md">Uncontested White Space: ₹110-₹130 with Campus Batch Lock-ins.</span>
+</div>
+<!-- Head-to-Head Inspector vs Swiggy Everyday -->
+<div class="lg:col-span-6 bg-surface-container-low p-space-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-space-sm mb-space-md">
+<span class="font-headline-md text-headline-md text-on-surface">Head-to-Head: Swiggy vs CampusBite</span>
+<span class="font-label-sm text-label-sm text-secondary">DIRECT COMPARISON</span>
+</div>
+<div class="flex flex-col gap-space-sm font-body-sm text-body-sm">
+<div class="grid grid-cols-3 p-space-sm bg-surface-container items-center">
+<span class="font-label-sm text-outline uppercase">Metric</span>
+<span class="text-error font-medium text-center">Swiggy Everyday</span>
+<span class="text-tertiary font-medium text-right">CampusBite</span>
+</div>
+<div class="grid grid-cols-3 p-space-sm bg-surface-container items-center">
+<span class="text-on-surface">Unit Meal Cost</span>
+<span class="font-data-mono-md text-center text-on-surface-variant">₹155 avg</span>
+<span class="font-data-mono-md text-right text-tertiary font-bold">₹120 flat</span>
+</div>
+<div class="grid grid-cols-3 p-space-sm bg-surface-container items-center">
+<span class="text-on-surface">Delivery Surcharge</span>
+<span class="font-data-mono-md text-center text-error">₹35 - ₹50</span>
+<span class="font-data-mono-md text-right text-tertiary font-bold">₹0 (Batch Drop)</span>
+</div>
+<div class="grid grid-cols-3 p-space-sm bg-surface-container items-center">
+<span class="text-on-surface">Cancellation Lockout</span>
+<span class="text-center text-on-surface-variant">No Refund / Rigid</span>
+<span class="text-right text-tertiary font-bold">2-Hr Wallet Token</span>
+</div>
+<div class="grid grid-cols-3 p-space-sm bg-surface-container items-center">
+<span class="text-on-surface">PBSA Gate Delivery</span>
+<span class="text-center text-on-surface-variant">Guards Block Entry</span>
+<span class="text-right text-tertiary font-bold">Designated Locker Hub</span>
+</div>
+</div>
+</div>
+<div class="p-space-sm bg-surface-container mt-space-md">
+<span class="font-label-sm text-label-sm text-tertiary font-bold uppercase block mb-1">Defensive Moat Vector:</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Swiggy's unit economics fail under ₹140 because per-order rider payouts (₹35) eat 25% of basket value. CampusBite consolidates 60 meals per delivery van, collapsing delivery cost to ₹3.80/meal.
+            </p>
+</div>
+</div>
+</div>
+</div>
+<!-- ========================================================================= -->
+<!-- TAB 04: SWOT & RISK PANE (NEW MODULE) -->
+<!-- ========================================================================= -->
+<div class="report-tab-pane hidden flex flex-col gap-space-lg" id="tab-swot">
+<!-- Top Metrics -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<div class="bg-surface-container-low p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Composite Risk Grade</span>
+<span class="font-data-mono-lg text-headline-lg text-secondary font-bold mt-1 block">B+ (Moderate)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Well mitigated by operational batching</span>
+</div>
+<div class="bg-surface-container-low p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Seasonal Sensitivity</span>
+<span class="font-data-mono-lg text-headline-lg text-error font-bold mt-1 block">High (Jun-Jul)</span>
+<span class="font-body-sm text-body-sm text-error">Requires Summer Hedging Protocol</span>
+</div>
+<div class="bg-surface-container-low p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Regulatory Risk</span>
+<span class="font-data-mono-lg text-headline-lg text-tertiary font-bold mt-1 block">Low</span>
+<span class="font-body-sm text-body-sm text-tertiary">FSSAI Cloud Kitchen Registered</span>
+</div>
+<div class="bg-surface-container-low p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Moat Durability</span>
+<span class="font-data-mono-lg text-headline-lg text-primary font-bold mt-1 block">3.4 Years</span>
+<span class="font-body-sm text-body-sm text-outline">Collegiate lock-in barriers</span>
+</div>
+</div>
+<!-- 2x2 SWOT MATRIX -->
+<div class="bg-surface-container-low p-space-lg">
+<div class="flex items-center justify-between pb-space-sm mb-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">grid_view</span>
+<span class="font-headline-md text-headline-md text-on-surface">Strategic SWOT Architecture</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary">SYNTHETIC MATRIX V2</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- STRENGTHS -->
+<div class="bg-surface-container p-space-md border-l-2 border-tertiary">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-headline-md text-headline-md text-tertiary flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">verified</span> Strengths (Internal)
+              </span>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">4 PILLARS</span>
+</div>
+<ul class="flex flex-col gap-space-xs font-body-sm text-body-sm text-on-surface mt-space-sm">
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-tertiary text-[14px] mt-1 shrink-0">check</span>
+<span><strong>Batch Route Economics:</strong> Zero per-order rider payouts; drops 50-80 meals per stop at fixed gates.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-tertiary text-[14px] mt-1 shrink-0">check</span>
+<span><strong>Pre-Paid Lock-In:</strong> 8-month semester subscription upfront cash flow eliminates debtor collection friction.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-tertiary text-[14px] mt-1 shrink-0">check</span>
+<span><strong>Digital Pause Tokens:</strong> Students cancel via WhatsApp/App up to 2 hours before meal, retaining wallet credits.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-tertiary text-[14px] mt-1 shrink-0">check</span>
+<span><strong>Standardized Macro Menus:</strong> High-protein, clean cooking oil options directly solving hostel mess fatigue.</span>
+</li>
+</ul>
+</div>
+<!-- WEAKNESSES -->
+<div class="bg-surface-container p-space-md border-l-2 border-secondary">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-headline-md text-headline-md text-secondary flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">report</span> Weaknesses (Internal)
+              </span>
+<span class="font-label-sm text-label-sm text-secondary font-bold">3 PILLARS</span>
+</div>
+<ul class="flex flex-col gap-space-xs font-body-sm text-body-sm text-on-surface mt-space-sm">
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-secondary text-[14px] mt-1 shrink-0">priority_high</span>
+<span><strong>Summer Revenue Freeze:</strong> 85% student migration during 90-day academic recess causes fixed overhead bleed.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-secondary text-[14px] mt-1 shrink-0">priority_high</span>
+<span><strong>Early Brand Fragility:</strong> A single food safety or delayed meal incident can instantly derail campus referral loops.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-secondary text-[14px] mt-1 shrink-0">priority_high</span>
+<span><strong>Rigid Time Windows:</strong> Batch drops only support 12:30-1:30 PM and 7:30-8:30 PM dining schedules.</span>
+</li>
+</ul>
+</div>
+<!-- OPPORTUNITIES -->
+<div class="bg-surface-container p-space-md border-l-2 border-primary">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-headline-md text-headline-md text-primary flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">lightbulb</span> Opportunities (External)
+              </span>
+<span class="font-label-sm text-label-sm text-primary font-bold">3 VECTORS</span>
+</div>
+<ul class="flex flex-col gap-space-xs font-body-sm text-body-sm text-on-surface mt-space-sm">
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-primary text-[14px] mt-1 shrink-0">arrow_outward</span>
+<span><strong>Off-Season Subletting:</strong> Repurpose cloud kitchen space for B2B corporate summer intern catering.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-primary text-[14px] mt-1 shrink-0">arrow_outward</span>
+<span><strong>Campus Gate Partnerships:</strong> Secure official university vendor status with heated drop locker installations.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-primary text-[14px] mt-1 shrink-0">arrow_outward</span>
+<span><strong>Corporate Tier-2 Tech Parks:</strong> Replicate university batch delivery for industrial tech park employees.</span>
+</li>
+</ul>
+</div>
+<!-- THREATS -->
+<div class="bg-surface-container p-space-md border-l-2 border-error">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-headline-md text-headline-md text-error flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">warning</span> Threats (External)
+              </span>
+<span class="font-label-sm text-label-sm text-error font-bold">3 VECTORS</span>
+</div>
+<ul class="flex flex-col gap-space-xs font-body-sm text-body-sm text-on-surface mt-space-sm">
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-error text-[14px] mt-1 shrink-0">close</span>
+<span><strong>Predatory Aggregator Pricing:</strong> Swiggy/Zomato temporarily waiving delivery fees in key campus postcodes.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-error text-[14px] mt-1 shrink-0">close</span>
+<span><strong>Hostel Warden Gate Bans:</strong> Institutional politics or protectionist canteen contractors banning drop access.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="material-symbols-outlined text-error text-[14px] mt-1 shrink-0">close</span>
+<span><strong>Vegetable Price Volatility:</strong> Sudden tomato/onion price surges impacting gross meal production costs.</span>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<!-- Risk Severity & Mitigation Register Table -->
+<div class="bg-surface-container-low p-space-lg">
+<div class="flex items-center justify-between pb-space-sm mb-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">security</span>
+<span class="font-headline-md text-headline-md text-on-surface">Risk Severity & Mitigation Register</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary">ISO-31000 CRITERIA</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="bg-surface-container font-label-sm text-label-sm text-outline uppercase">
+<th class="p-space-sm">Risk Vector</th>
+<th class="p-space-sm">Category</th>
+<th class="p-space-sm">Severity</th>
+<th class="p-space-sm">Probability</th>
+<th class="p-space-sm">Mitigation Strategy</th>
+<th class="p-space-sm">Contingency Protocol</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-highest">
+<tr class="hover:bg-surface-container/50">
+<td class="p-space-sm font-medium text-on-surface">Summer Recess Vacancy</td>
+<td class="p-space-sm text-on-surface-variant">Financial</td>
+<td class="p-space-sm"><span class="px-2 py-0.5 bg-error/15 text-error font-label-sm">CRITICAL</span></td>
+<td class="p-space-sm font-data-mono-md text-error">95% (Guaranteed)</td>
+<td class="p-space-sm text-on-surface">Pre-sign 3 summer corporate tech park B2B lunch catering contracts.</td>
+<td class="p-space-sm text-on-surface-variant">Switch cloud kitchen leases to variable 9-month clauses.</td>
+</tr>
+<tr class="hover:bg-surface-container/50">
+<td class="p-space-sm font-medium text-on-surface">Price Elasticity Shock</td>
+<td class="p-space-sm text-on-surface-variant">Commercial</td>
+<td class="p-space-sm"><span class="px-2 py-0.5 bg-secondary/15 text-secondary font-label-sm">HIGH</span></td>
+<td class="p-space-sm font-data-mono-md text-secondary">60%</td>
+<td class="p-space-sm text-on-surface">Cap base meal at ₹115 with optional ₹30 protein/dessert add-on tokens.</td>
+<td class="p-space-sm text-on-surface-variant">Subsidize meals via collegiate sponsor coupon inserts.</td>
+</tr>
+<tr class="hover:bg-surface-container/50">
+<td class="p-space-sm font-medium text-on-surface">Campus Gate Drop Blockade</td>
+<td class="p-space-sm text-on-surface-variant">Operations</td>
+<td class="p-space-sm"><span class="px-2 py-0.5 bg-secondary/15 text-secondary font-label-sm">HIGH</span></td>
+<td class="p-space-sm font-data-mono-md text-secondary">40%</td>
+<td class="p-space-sm text-on-surface">Partner with student council; deploy branded solar-powered mobile vans.</td>
+<td class="p-space-sm text-on-surface-variant">Establish off-campus 150m perimeter pickup lockers.</td>
+</tr>
+<tr class="hover:bg-surface-container/50">
+<td class="p-space-sm font-medium text-on-surface">Ingredient Inflation Spike</td>
+<td class="p-space-sm text-on-surface-variant">Supply Chain</td>
+<td class="p-space-sm"><span class="px-2 py-0.5 bg-surface-container text-on-surface font-label-sm">MEDIUM</span></td>
+<td class="p-space-sm font-data-mono-md text-outline">50%</td>
+<td class="p-space-sm text-on-surface">Long-term wholesale forward contracts for grain, pulses, and spices.</td>
+<td class="p-space-sm text-on-surface-variant">Dynamic seasonal vegetable substitution algorithm.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- ========================================================================= -->
+<!-- TAB 05: EVIDENCE AUDIT PANE -->
+<!-- ========================================================================= -->
+<div class="report-tab-pane hidden flex flex-col gap-space-lg" id="tab-evidence">
+<!-- Top Metrics -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<div class="bg-surface-container-low p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Composite Rigor Score</span>
+<span class="font-data-mono-lg text-headline-lg text-primary font-bold mt-1 block">86 / 100</span>
+<span class="font-body-sm text-body-sm text-tertiary">Empirically Grounded</span>
+</div>
+<div class="bg-surface-container-low p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Audited Claims</span>
+<span class="font-data-mono-lg text-headline-lg text-on-surface font-bold mt-1 block">42 Verified</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Across Deck & Pitch Model</span>
+</div>
+<div class="bg-surface-container-low p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Verified Truth Rate</span>
+<span class="font-data-mono-lg text-headline-lg text-tertiary font-bold mt-1 block">69.0%</span>
+<span class="font-body-sm text-body-sm text-tertiary">29 Fully Backed Claims</span>
+</div>
+<div class="bg-surface-container-low p-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase block">Unsupported Hypotheses</span>
+<span class="font-data-mono-lg text-headline-lg text-error font-bold mt-1 block">4 Claims</span>
+<span class="font-body-sm text-body-sm text-error">Requires Pilot Field Trial</span>
+</div>
+</div>
+<!-- Claim Verification Table & Deep Inspector Panel -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Claims Table (7 Cols) -->
+<div class="lg:col-span-7 bg-surface-container-low p-space-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-space-sm mb-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">verified_user</span>
+<span class="font-headline-md text-headline-md text-on-surface">Claim Verification Registry</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">AUTO-AUDITED BY AGENT_04</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="bg-surface-container font-label-sm text-label-sm text-outline uppercase">
+<th class="p-space-sm">Claim ID</th>
+<th class="p-space-sm">Statement</th>
+<th class="p-space-sm">Source Type</th>
+<th class="p-space-sm">Status</th>
+<th class="p-space-sm text-right">Rigor</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-highest">
+<tr class="hover:bg-surface-container/50 cursor-pointer bg-surface-container-high/20">
+<td class="p-space-sm font-data-mono-md text-primary font-bold">CLM-01</td>
+<td class="p-space-sm text-on-surface">43.3M Indian Higher Ed Students</td>
+<td class="p-space-sm text-on-surface-variant">Govt AISHE 2023</td>
+<td class="p-space-sm"><span class="px-2 py-0.5 bg-tertiary/15 text-tertiary font-label-sm">VERIFIED</span></td>
+<td class="p-space-sm font-data-mono-md text-right text-tertiary">98%</td>
+</tr>
+<tr class="hover:bg-surface-container/50 cursor-pointer">
+<td class="p-space-sm font-data-mono-md text-primary font-bold">CLM-02</td>
+<td class="p-space-sm text-on-surface">68% Private PBSA Hostel Deficit</td>
+<td class="p-space-sm text-on-surface-variant">Knight Frank 2024</td>
+<td class="p-space-sm"><span class="px-2 py-0.5 bg-tertiary/15 text-tertiary font-label-sm">VERIFIED</span></td>
+<td class="p-space-sm font-data-mono-md text-right text-tertiary">92%</td>
+</tr>
+<tr class="hover:bg-surface-container/50 cursor-pointer">
+<td class="p-space-sm font-data-mono-md text-primary font-bold">CLM-03</td>
+<td class="p-space-sm text-on-surface">₹120/meal Max Budget Willingness</td>
+<td class="p-space-sm text-on-surface-variant">Primary Field Survey</td>
+<td class="p-space-sm"><span class="px-2 py-0.5 bg-secondary/15 text-secondary font-label-sm">PARTIAL</span></td>
+<td class="p-space-sm font-data-mono-md text-right text-secondary">74%</td>
+</tr>
+<tr class="hover:bg-surface-container/50 cursor-pointer bg-error/5">
+<td class="p-space-sm font-data-mono-md text-error font-bold">CLM-04</td>
+<td class="p-space-sm text-on-surface">Summer Sublease Fully Offsets Rent</td>
+<td class="p-space-sm text-error">Founder Assumption</td>
+<td class="p-space-sm"><span class="px-2 py-0.5 bg-error/15 text-error font-label-sm">UNSUPPORTED</span></td>
+<td class="p-space-sm font-data-mono-md text-right text-error">28%</td>
+</tr>
+<tr class="hover:bg-surface-container/50 cursor-pointer">
+<td class="p-space-sm font-data-mono-md text-primary font-bold">CLM-05</td>
+<td class="p-space-sm text-on-surface">32% Gross Contribution Margin</td>
+<td class="p-space-sm text-on-surface-variant">Cloud Kitchen Benchmark</td>
+<td class="p-space-sm"><span class="px-2 py-0.5 bg-tertiary/15 text-tertiary font-label-sm">VERIFIED</span></td>
+<td class="p-space-sm font-data-mono-md text-right text-tertiary">89%</td>
+</tr>
+<tr class="hover:bg-surface-container/50 cursor-pointer">
+<td class="p-space-sm font-data-mono-md text-primary font-bold">CLM-06</td>
+<td class="p-space-sm text-on-surface">12-sec Campus Gate Handover Time</td>
+<td class="p-space-sm text-on-surface-variant">Simulated Batch Trial</td>
+<td class="p-space-sm"><span class="px-2 py-0.5 bg-secondary/15 text-secondary font-label-sm">PARTIAL</span></td>
+<td class="p-space-sm font-data-mono-md text-right text-secondary">68%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-outline block mt-space-md">Showing 6 of 42 Claims // Click row to inspect underlying empirical trace.</span>
+</div>
+<!-- Citation Deep Inspector (5 Cols) -->
+<div class="lg:col-span-5 bg-surface-container-low p-space-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-space-sm mb-space-md">
+<span class="font-headline-md text-headline-md text-on-surface">Citation Deep Inspector</span>
+<span class="font-label-sm text-label-sm text-error">CRITICAL ATTENTION</span>
+</div>
+<div class="bg-surface-container p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-data-mono-md text-error font-bold">CLM-04 // UNTESTED HYPOTHESIS</span>
+<span class="px-2 py-0.5 bg-error/15 text-error font-label-sm">FLAGGED</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium">
+                "Summer kitchen capacity will be 100% absorbed by corporate intern catering contracts."
+              </p>
+<div class="p-space-sm bg-surface-container-high font-body-sm text-body-sm text-on-surface-variant">
+<span class="font-label-sm text-outline uppercase block mb-1">Agent Audit Verdict:</span>
+                Founder has no pre-signed letters of intent (LOIs) from B2B employers. Competitors (HungerBox, Sodexo) hold multi-year exclusivity over corporate cafeterias.
+              </div>
+<div class="flex items-center justify-between font-label-sm text-label-sm pt-space-xs">
+<span class="text-outline">Impact on Burn:</span>
+<span class="text-error font-bold">+₹4,20,000 deficit in Q2</span>
+</div>
+</div>
+<!-- Source Quality Distribution -->
+<div class="mt-space-md">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider block mb-space-xs">Source Rigor Hierarchy</span>
+<div class="flex flex-col gap-1.5 font-label-sm text-label-sm">
+<div class="flex justify-between">
+<span class="text-on-surface">Tier-1 Institutional (AISHE, NRAI, Knight Frank)</span>
+<span class="font-data-mono-md text-tertiary">54%</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface">Tier-2 Primary Field Interviews (N=480)</span>
+<span class="font-data-mono-md text-primary">31%</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface">Tier-3 Founder Modeled Assumptions</span>
+<span class="font-data-mono-md text-error">15%</span>
+</div>
+</div>
+</div>
+</div>
+<div class="p-space-sm bg-surface-container mt-space-md">
+<span class="font-label-sm text-label-sm text-tertiary font-bold uppercase block mb-1">Pre-Seed Condition Precedent:</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Convert CLM-04 to tested status by executing at least 2 signed corporate catering LOIs before Series A tranches.</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- CLIENT-SIDE TAB SWITCHING LOGIC -->
+<script>
+  function switchReportTab(tabId, element) {
+    // 1. Hide all tab panes
+    const panes = document.querySelectorAll('.report-tab-pane');
+    panes.forEach(pane => {
+      pane.classList.add('hidden');
+    });
+
+    // 2. Reveal active tab pane
+    const targetPane = document.getElementById(tabId);
+    if (targetPane) {
+      targetPane.classList.remove('hidden');
+    }
+
+    // 3. Reset all tab button styles
+    const buttons = document.querySelectorAll('.report-tab-btn');
+    buttons.forEach(btn => {
+      btn.classList.remove('bg-surface-container-high', 'text-primary-container', 'font-semibold');
+      btn.classList.add('text-on-surface-variant');
+      // Reset number color
+      const num = btn.querySelector('span:first-child');
+      if (num) {
+        num.classList.remove('text-tertiary');
+        num.classList.add('text-outline');
+      }
+    });
+
+    // 4. Highlight current tab button
+    if (element) {
+      element.classList.remove('text-on-surface-variant');
+      element.classList.add('bg-surface-container-high', 'text-primary-container', 'font-semibold');
+      const activeNum = element.querySelector('span:first-child');
+      if (activeNum) {
+        activeNum.classList.remove('text-outline');
+        activeNum.classList.add('text-tertiary');
+      }
+    }
+  }
+</script></main><footer class="w-full bg-surface-container-lowest"><div class="w-full px-gutter-desktop h-8 flex items-center justify-between font-label-sm text-label-sm"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span><span class="text-tertiary tracking-wider uppercase">SIM_ENGINE: ONLINE</span></div><span class="text-outline-variant">|</span><span class="text-on-surface-variant uppercase tracking-wider">PITCHFORGE INTELLIGENCE PLATFORM // SYNTHETIC AUDIT SECURE</span></div><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-xs text-on-surface-variant"><span class="text-outline">NODES:</span><span class="font-data-mono-md text-data-mono-md text-primary">32/32 ACTIVE</span></div><div class="flex items-center gap-space-xs text-on-surface-variant"><span class="text-outline">LATENCY:</span><span class="font-data-mono-md text-data-mono-md text-tertiary">14ms</span></div><span class="text-outline-variant">|</span><span class="text-on-surface-variant uppercase tracking-widest">SEC_CLEARANCE: L5_EXEC</span></div></div></footer></body></html>

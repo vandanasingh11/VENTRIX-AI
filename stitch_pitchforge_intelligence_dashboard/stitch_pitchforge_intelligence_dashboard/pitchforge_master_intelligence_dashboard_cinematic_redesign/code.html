@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_standard" name="shell-type"/>
+<title>PitchForge // AI Startup Validation Mission Control</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #050D17;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+    /* Seamless blend mask for transparent crystal cube centerpiece */
+    .cube-blend {
+      mix-blend-mode: screen;
+      mask-image: radial-gradient(circle at center, black 62%, transparent 88%);
+      -webkit-mask-image: radial-gradient(circle at center, black 62%, transparent 88%);
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-container-lowest": "#030810",
+            "surface-container-low": "#07121F",
+            "surface-container": "#0B1928",
+            "surface-container-high": "#122538",
+            "surface-container-highest": "#1A324A",
+            "background": "#050D17",
+            "surface": "#091522",
+            "primary": "#79D7FF",
+            "primary-container": "#2490C9",
+            "on-primary": "#002030",
+            "on-surface": "#E8F3FA",
+            "on-surface-variant": "#91A9BC",
+            "outline": "#23465E",
+            "outline-variant": "#1A364B",
+            "tertiary": "#36C7A3",
+            "tertiary-container": "#1B6351",
+            "warning": "#E3B66B",
+            "error": "#FF5C5C"
+          },
+          fontFamily: {
+            "space": ["Space Grotesk", "sans-serif"],
+            "geist": ["Geist", "sans-serif"],
+            "mono": ["JetBrains Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#050D17] font-geist text-[#E8F3FA] antialiased selection:bg-[#79D7FF] selection:text-[#050D17] min-h-screen flex flex-col justify-between">
+<!-- ==================== TOP NAVIGATION BAR ==================== -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-[#050D17]/95 backdrop-blur-md border-b border-[#23465E]">
+<div class="w-full max-w-[1600px] mx-auto px-6 h-14 flex items-center justify-between gap-4">
+<!-- PitchForge Brand -->
+<div class="flex items-center gap-3 shrink-0">
+<div class="w-8 h-8 bg-[#0B1928] border border-[#23465E] flex items-center justify-center">
+<span class="material-symbols-outlined text-[#79D7FF] text-[19px]">radar</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-space text-[15px] font-bold tracking-tight uppercase text-[#E8F3FA]">PitchForge</span>
+<span class="font-mono text-[9px] text-[#79D7FF] bg-[#122538] px-1 py-0.2 border border-[#23465E] uppercase font-semibold">V2.4</span>
+</div>
+<span class="font-mono text-[9px] text-[#91A9BC] uppercase tracking-widest leading-none">AI Startup Validation Platform</span>
+</div>
+</div>
+<!-- Navigation Tabs with cyan active underline for Dashboard -->
+<nav class="hidden lg:flex items-center gap-1 font-mono text-[11px] tracking-wider uppercase">
+<a class="relative px-3 py-4 text-[#79D7FF] font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#79D7FF]" href="#">
+          Dashboard
+        </a>
+<a class="px-3 py-4 text-[#91A9BC] hover:text-[#E8F3FA] transition-colors" href="#">
+          Validations
+        </a>
+<a class="px-3 py-4 text-[#91A9BC] hover:text-[#E8F3FA] transition-colors" href="#">
+          AI Agents
+        </a>
+<a class="px-3 py-4 text-[#91A9BC] hover:text-[#E8F3FA] transition-colors" href="#">
+          Reports
+        </a>
+<a class="px-3 py-4 text-[#91A9BC] hover:text-[#E8F3FA] transition-colors" href="#">
+          Financial Lab
+        </a>
+<a class="px-3 py-4 text-[#91A9BC] hover:text-[#E8F3FA] transition-colors" href="#">
+          AI Debate
+        </a>
+<a class="px-3 py-4 text-[#91A9BC] hover:text-[#E8F3FA] transition-colors" href="#">
+          Pitch Deck
+        </a>
+</nav>
+<!-- Right Controls & User Profile -->
+<div class="flex items-center gap-3 shrink-0">
+<div class="hidden sm:flex items-center gap-2 bg-[#0B1928] border border-[#23465E] px-2.5 py-1">
+<span class="material-symbols-outlined text-[#91A9BC] text-[15px]">search</span>
+<input class="bg-transparent text-[#E8F3FA] font-mono text-[10px] placeholder:text-[#91A9BC]/70 focus:outline-none w-36 uppercase tracking-wider" placeholder="SEARCH RUNS &amp; NODES..." readonly="" type="text"/>
+<span class="font-mono text-[8px] text-[#91A9BC] bg-[#122538] px-1 py-0.5 border border-[#23465E]/60">CTRL+K</span>
+</div>
+<div class="relative flex items-center justify-center w-7 h-7 bg-[#0B1928] border border-[#23465E] text-[#91A9BC] hover:text-[#79D7FF] transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[16px]">notifications</span>
+<span class="absolute top-1 right-1 w-1.5 h-1.5 bg-[#79D7FF] rounded-full"></span>
+</div>
+<div class="flex items-center gap-2 pl-1 border-l border-[#23465E]">
+<div class="w-7 h-7 rounded-full bg-[#79D7FF] text-[#050D17] font-mono font-bold flex items-center justify-center text-[11px]">
+            PF
+          </div>
+</div>
+</div>
+</div>
+</header>
+<!-- ==================== MAIN MISSION CONTROL VIEWPORT ==================== -->
+<main class="w-full max-w-[1600px] mx-auto px-6 pt-14 flex-1 flex flex-col justify-start">
+<!-- System Telemetry Ticker Ribbon -->
+<div class="w-full h-7 border-b border-[#23465E]/70 flex items-center justify-between font-mono text-[9px] tracking-widest text-[#91A9BC] uppercase">
+<div class="flex items-center gap-3">
+<span class="flex items-center gap-1.5 text-[#79D7FF]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#79D7FF] animate-pulse"></span>
+          CORE_KERNEL: v4.88-PROD
+        </span>
+<span class="text-[#23465E]">|</span>
+<span class="hidden sm:inline-block">CLUSTER // US-EAST-ORBIT-09</span>
+<span class="text-[#23465E]">|</span>
+<span class="text-[#36C7A3]">SYNTHETIC RUNTIME: 99.98% SYNC</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="text-[#91A9BC]">SIM_CYCLE: #8849-01</span>
+<span class="bg-[#122538] px-2 py-0.5 text-[#79D7FF] border border-[#23465E] text-[8px] font-semibold">LIVE TELEMETRY FEED</span>
+</div>
+</div>
+<!-- 3-Column Layout: Exactly 20% | 60% | 20% -->
+<div class="w-full flex flex-col xl:flex-row gap-5 my-4 items-stretch flex-1">
+<!-- ==================== LEFT COLUMN (20%) ==================== -->
+<aside class="w-full xl:w-[20%] flex flex-col gap-3 shrink-0">
+<!-- Panel 1: Startup Intelligence -->
+<div class="bg-[#0B1928] border border-[#23465E] flex flex-col">
+<div class="h-8 bg-[#07121F] border-b border-[#23465E] px-3 flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-[#79D7FF]"></span>
+<span class="font-mono text-[10px] uppercase tracking-wider text-[#E8F3FA] font-semibold">Startup Intelligence</span>
+</div>
+<span class="font-mono text-[9px] text-[#79D7FF]">SYS.01</span>
+</div>
+<div class="p-3 flex flex-col gap-2.5">
+<div class="flex items-baseline justify-between">
+<span class="font-mono text-[10px] text-[#91A9BC] uppercase">Ideas Analyzed</span>
+<div class="flex items-baseline gap-1">
+<span class="font-space text-[20px] font-bold text-[#E8F3FA] font-mono leading-none">142</span>
+<span class="font-mono text-[9px] text-[#36C7A3] font-semibold">+12% wk</span>
+</div>
+</div>
+<div class="flex flex-col gap-1 bg-[#050D17] p-2 border border-[#23465E]">
+<div class="flex justify-between items-center font-mono text-[10px]">
+<span class="text-[#91A9BC] uppercase">Avg Viability Index</span>
+<span class="text-[#79D7FF] font-bold">74 / 100</span>
+</div>
+<div class="w-full h-1.5 bg-[#07121F] flex gap-0.5">
+<div class="w-[30%] bg-[#36C7A3]"></div>
+<div class="w-[44%] bg-[#79D7FF]"></div>
+<div class="w-[18%] bg-[#E3B66B]"></div>
+<div class="w-[8%] bg-[#FF5C5C]/70"></div>
+</div>
+</div>
+<div class="p-2 bg-[#050D17] border border-[#23465E] flex items-center justify-between">
+<span class="font-mono text-[10px] text-[#91A9BC] uppercase">Active Pipelines</span>
+<span class="font-mono text-[11px] text-[#36C7A3] font-bold flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-[#36C7A3] animate-pulse"></span>
+                8 Agents
+              </span>
+</div>
+</div>
+</div>
+<!-- Panel 2: AI Agent Status -->
+<div class="bg-[#0B1928] border border-[#23465E] flex flex-col">
+<div class="h-8 bg-[#07121F] border-b border-[#23465E] px-3 flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[13px] text-[#79D7FF]">smart_toy</span>
+<span class="font-mono text-[10px] uppercase tracking-wider text-[#E8F3FA] font-semibold">AI Agent Status</span>
+</div>
+<span class="font-mono text-[8px] text-[#36C7A3] bg-[#36C7A3]/10 px-1 border border-[#36C7A3]/30">4 RUNNING</span>
+</div>
+<div class="divide-y divide-[#23465E]/50 font-mono">
+<!-- Agent 1 -->
+<div class="p-2 px-3 flex items-center justify-between gap-1 hover:bg-[#07121F]/60 transition-colors">
+<div class="flex flex-col min-w-0">
+<span class="text-[11px] font-semibold text-[#E8F3FA] truncate">Market Research</span>
+<span class="text-[9px] text-[#91A9BC] truncate">TAM &amp; Competitor Scan</span>
+</div>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 border border-[#36C7A3] text-[#36C7A3] bg-[#36C7A3]/10 text-[8px] uppercase tracking-wider">
+<span class="w-1 h-1 rounded-full bg-[#36C7A3]"></span> ACTIVE
+              </span>
+</div>
+<!-- Agent 2 -->
+<div class="p-2 px-3 flex items-center justify-between gap-1 hover:bg-[#07121F]/60 transition-colors">
+<div class="flex flex-col min-w-0">
+<span class="text-[11px] font-semibold text-[#E8F3FA] truncate">Financial Modeling</span>
+<span class="text-[9px] text-[#91A9BC] truncate">DCF &amp; Unit Economics</span>
+</div>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 border border-[#36C7A3] text-[#36C7A3] bg-[#36C7A3]/10 text-[8px] uppercase tracking-wider">
+<span class="w-1 h-1 rounded-full bg-[#36C7A3]"></span> ACTIVE
+              </span>
+</div>
+<!-- Agent 3 -->
+<div class="p-2 px-3 flex items-center justify-between gap-1 hover:bg-[#07121F]/60 transition-colors">
+<div class="flex flex-col min-w-0">
+<span class="text-[11px] font-semibold text-[#E8F3FA] truncate">Evidence Auditor</span>
+<span class="text-[9px] text-[#91A9BC] truncate">Citation Verification</span>
+</div>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 border border-[#E3B66B] text-[#E3B66B] bg-[#E3B66B]/10 text-[8px] uppercase tracking-wider">
+<span class="w-1 h-1 rounded-full bg-[#E3B66B]"></span> SYNCING
+              </span>
+</div>
+<!-- Agent 4 -->
+<div class="p-2 px-3 flex items-center justify-between gap-1 hover:bg-[#07121F]/60 transition-colors">
+<div class="flex flex-col min-w-0">
+<span class="text-[11px] font-semibold text-[#E8F3FA] truncate">Adversarial Persona</span>
+<span class="text-[9px] text-[#91A9BC] truncate">Bear Stress-Testing</span>
+</div>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 border border-[#23465E] text-[#91A9BC] bg-[#050D17] text-[8px] uppercase tracking-wider">
+                IDLE
+              </span>
+</div>
+</div>
+</div>
+<!-- Panel 3: Recent Validations -->
+<div class="bg-[#0B1928] border border-[#23465E] flex flex-col flex-1">
+<div class="h-8 bg-[#07121F] border-b border-[#23465E] px-3 flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[13px] text-[#79D7FF]">history</span>
+<span class="font-mono text-[10px] uppercase tracking-wider text-[#E8F3FA] font-semibold">Recent Validations</span>
+</div>
+<span class="font-mono text-[9px] text-[#91A9BC]">INDEX</span>
+</div>
+<div class="divide-y divide-[#23465E]/50 font-mono p-1">
+<div class="p-2 flex items-center justify-between bg-[#122538]/60 border-l-2 border-[#79D7FF]">
+<div class="flex flex-col min-w-0">
+<span class="text-[11px] text-[#E8F3FA] font-semibold truncate">NovaScale</span>
+<span class="text-[9px] text-[#79D7FF] uppercase">ACTIVE // NV-990</span>
+</div>
+<div class="text-right">
+<span class="text-[13px] font-bold text-[#79D7FF]">88.4</span>
+<span class="block text-[8px] text-[#36C7A3]">PASS</span>
+</div>
+</div>
+<div class="p-2 flex items-center justify-between hover:bg-[#07121F]/60 transition-colors">
+<div class="flex flex-col min-w-0">
+<span class="text-[11px] text-[#E8F3FA] font-medium truncate">HyperVector</span>
+<span class="text-[9px] text-[#91A9BC] uppercase">SERIES-SEED // HV-204</span>
+</div>
+<div class="text-right">
+<span class="text-[13px] font-bold text-[#36C7A3]">91.2</span>
+<span class="block text-[8px] text-[#36C7A3]">STRONG</span>
+</div>
+</div>
+<div class="p-2 flex items-center justify-between hover:bg-[#07121F]/60 transition-colors">
+<div class="flex flex-col min-w-0">
+<span class="text-[11px] text-[#E8F3FA] font-medium truncate">SynapseAI</span>
+<span class="text-[9px] text-[#91A9BC] uppercase">PRE-SEED // SY-102</span>
+</div>
+<div class="text-right">
+<span class="text-[13px] font-bold text-[#E3B66B]">76.0</span>
+<span class="block text-[8px] text-[#E3B66B]">REVISE</span>
+</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- ==================== CENTER COLUMN (60%) ==================== -->
+<section class="w-full xl:w-[60%] flex flex-col gap-3 shrink-0">
+<!-- Active Validation Header Banner -->
+<div class="bg-[#0B1928] border border-[#23465E] p-3 px-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-mono text-[9px] text-[#79D7FF] bg-[#122538] px-1.5 py-0.5 border border-[#23465E] uppercase font-semibold">TARGET_ID: NV-990</span>
+<span class="w-1.5 h-1.5 rounded-full bg-[#36C7A3]"></span>
+<span class="font-mono text-[10px] text-[#91A9BC] uppercase tracking-wider">Series A Validation Track</span>
+</div>
+<h1 class="font-space text-[17px] font-bold text-[#E8F3FA] mt-0.5 tracking-tight">NovaScale // Autonomous Cloud Optimization Engine</h1>
+</div>
+<div class="flex items-center gap-3 shrink-0 self-start md:self-auto">
+<div class="flex flex-col text-right">
+<span class="font-mono text-[9px] text-[#91A9BC] uppercase tracking-wider">Viability Index</span>
+<span class="font-mono text-[18px] font-bold text-[#79D7FF] leading-none">88.4<span class="text-[11px] text-[#91A9BC] font-normal">/100</span></span>
+</div>
+<div class="px-2.5 py-1 border border-[#36C7A3] bg-[#36C7A3]/10 text-[#36C7A3] font-mono text-[10px] tracking-wider uppercase font-semibold">
+              STRESS TEST PASS
+            </div>
+</div>
+</div>
+<!-- Dominant Floating Intelligence Cube Centerpiece Area -->
+<div class="relative w-full flex-1 min-h-[460px] bg-gradient-to-b from-[#071321] via-[#050D17] to-[#050D17] border border-[#23465E] overflow-hidden flex items-center justify-center">
+<!-- Subtle Aerospace Coordinate Grid & Markings -->
+<div class="absolute inset-0 bg-[radial-gradient(#23465E_1px,transparent_1px)] [background-size:20px_20px] opacity-25 pointer-events-none"></div>
+<!-- Outer HUD Corner Reticles -->
+<div class="absolute top-2.5 left-3 font-mono text-[9px] text-[#79D7FF]/60 tracking-wider">COORD: 37.7749° N, 122.4194° W // CORE-MATRIX</div>
+<div class="absolute top-2.5 right-3 font-mono text-[9px] text-[#79D7FF]/60 tracking-wider">REFRACTIVE_CORE // SPECTRAL_LOCK: TRUE</div>
+<div class="absolute bottom-2.5 left-3 font-mono text-[9px] text-[#91A9BC]/50 tracking-wider">ZONE: ZERO_TRUST_SYNTHESIS</div>
+<div class="absolute bottom-2.5 right-3 font-mono text-[9px] text-[#91A9BC]/50 tracking-wider">CYCLE RATE: 120 FPS // STABLE</div>
+<!-- Ambient Cyan Glow Emitter behind the floating crystal -->
+<div class="absolute w-[440px] h-[440px] bg-[#79D7FF]/15 rounded-full blur-3xl pointer-events-none"></div>
+<!-- DOMINANT SEAMLESSLY BLENDED INTELLIGENCE CUBE (approx 450px) -->
+<div class="relative z-10 flex items-center justify-center">
+<img alt="PitchForge Optical Crystal Intelligence Cube" class="w-[430px] h-[430px] md:w-[460px] md:h-[460px] object-contain cube-blend select-none transition-transform duration-700 hover:scale-[1.02]" src="https://lh3.googleusercontent.com/aida/ALJJyrClaWmNz3j5ZqPeqnHSRKn9XfVNvM8C0wPibnzpu7h7fEWJcFIILvGsC8sv4QmQO7dT47xRyTVYFRfUcBFT5YzYqJuP2r94s6G7ZeJ9qx-lpIjFiBtIQ1o2lhiop_WzgV4sxEKGviaKvIlE0xrlxaLY-FTXoxDELhyMaJ25RZ94F6jymwepvddNt5WPTEjIlasrGOXuodB8pxWWzMYWuc3qognq3y5EaPBl54VFXbU"/>
+</div>
+<!-- OVERLAID TECHNICAL AGENT HUD LABELS WITH CYAN CONNECTOR LINES -->
+<!-- Top Left Annotation -->
+<div class="absolute top-10 left-6 z-20 flex flex-col items-start font-mono pointer-events-none">
+<div class="bg-[#0B1928]/90 border border-[#79D7FF]/60 px-2.5 py-1.5 backdrop-blur-sm shadow-[0_0_15px_rgba(121,215,255,0.15)]">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-[#79D7FF]"></span>
+<span class="text-[10px] text-[#79D7FF] font-semibold uppercase tracking-wider">SYNTHESIS MATRIX // MULTI-MODAL</span>
+</div>
+<div class="text-[9px] text-[#91A9BC] mt-0.5">CONTEXT: 128k vTokens | REASONING: DENSE</div>
+</div>
+<!-- Hairline SVG Connector -->
+<svg class="w-24 h-12 text-[#79D7FF]/70" fill="none" viewbox="0 0 96 48">
+<path d="M 0 0 L 50 0 L 90 40" stroke="currentColor" stroke-dasharray="2 2" stroke-width="1.25"></path>
+<circle cx="90" cy="40" fill="#79D7FF" r="2.5"></circle>
+</svg>
+</div>
+<!-- Bottom Left Annotation -->
+<div class="absolute bottom-12 left-8 z-20 flex flex-col items-start font-mono pointer-events-none">
+<!-- Hairline SVG Connector -->
+<svg class="w-28 h-12 text-[#36C7A3]/70" fill="none" viewbox="0 0 112 48">
+<circle cx="104" cy="4" fill="#36C7A3" r="2.5"></circle>
+<path d="M 104 4 L 60 44 L 0 44" stroke="currentColor" stroke-dasharray="2 2" stroke-width="1.25"></path>
+</svg>
+<div class="bg-[#0B1928]/90 border border-[#36C7A3]/60 px-2.5 py-1.5 backdrop-blur-sm shadow-[0_0_15px_rgba(54,199,163,0.15)]">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 bg-[#36C7A3]"></span>
+<span class="text-[10px] text-[#36C7A3] font-semibold uppercase tracking-wider">LATENCY: 18ms // ULTRA-LOW</span>
+</div>
+<div class="text-[9px] text-[#91A9BC] mt-0.5">THROUGHPUT: 4.2k REQ/SEC ZERO-LOSS</div>
+</div>
+</div>
+<!-- Top Right Annotation -->
+<div class="absolute top-10 right-6 z-20 flex flex-col items-end font-mono pointer-events-none">
+<div class="bg-[#0B1928]/90 border border-[#79D7FF]/60 px-2.5 py-1.5 backdrop-blur-sm text-right shadow-[0_0_15px_rgba(121,215,255,0.15)]">
+<div class="flex items-center justify-end gap-1.5">
+<span class="text-[10px] text-[#79D7FF] font-semibold uppercase tracking-wider">AGENT CONVERGENCE: 98.4%</span>
+<span class="w-1.5 h-1.5 bg-[#79D7FF]"></span>
+</div>
+<div class="text-[9px] text-[#91A9BC] mt-0.5">CONSENSUS PROTOCOL: PBFT-VERIFIED</div>
+</div>
+<!-- Hairline SVG Connector -->
+<svg class="w-24 h-12 text-[#79D7FF]/70" fill="none" viewbox="0 0 96 48">
+<path d="M 96 0 L 46 0 L 6 40" stroke="currentColor" stroke-dasharray="2 2" stroke-width="1.25"></path>
+<circle cx="6" cy="40" fill="#79D7FF" r="2.5"></circle>
+</svg>
+</div>
+<!-- Bottom Right Annotation -->
+<div class="absolute bottom-12 right-8 z-20 flex flex-col items-end font-mono pointer-events-none">
+<!-- Hairline SVG Connector -->
+<svg class="w-28 h-12 text-[#79D7FF]/70" fill="none" viewbox="0 0 112 48">
+<circle cx="8" cy="4" fill="#79D7FF" r="2.5"></circle>
+<path d="M 8 4 L 52 44 L 112 44" stroke="currentColor" stroke-dasharray="2 2" stroke-width="1.25"></path>
+</svg>
+<div class="bg-[#0B1928]/90 border border-[#79D7FF]/60 px-2.5 py-1.5 backdrop-blur-sm text-right shadow-[0_0_15px_rgba(121,215,255,0.15)]">
+<div class="flex items-center justify-end gap-1.5">
+<span class="text-[10px] text-[#79D7FF] font-semibold uppercase tracking-wider">REASONING DEPTH: L3</span>
+<span class="w-1.5 h-1.5 bg-[#79D7FF]"></span>
+</div>
+<div class="text-[9px] text-[#91A9BC] mt-0.5">SWOT VERIFIED // 36 DEBATE LOOPS</div>
+</div>
+</div>
+</div>
+<!-- Validation Command Center: Metrics & Action Bar Strip -->
+<div class="bg-[#0B1928] border border-[#23465E] p-3 flex flex-col md:flex-row items-center justify-between gap-3">
+<!-- Spacious Metrics summary -->
+<div class="flex items-center gap-4 flex-wrap">
+<div class="flex items-center gap-2 border-r border-[#23465E] pr-3 font-mono">
+<span class="text-[9px] text-[#91A9BC] uppercase">Moat Rating:</span>
+<span class="text-[12px] text-[#36C7A3] font-bold">HIGH LOCK (8.6/10)</span>
+</div>
+<div class="flex items-center gap-2 border-r border-[#23465E] pr-3 font-mono">
+<span class="text-[9px] text-[#91A9BC] uppercase">LTV / CAC:</span>
+<span class="text-[12px] text-[#79D7FF] font-bold">4.8x EXPANSION</span>
+</div>
+<div class="flex items-center gap-2 font-mono">
+<span class="text-[9px] text-[#91A9BC] uppercase">Displacement Risk:</span>
+<span class="text-[12px] text-[#36C7A3] font-bold">MINIMAL (12%)</span>
+</div>
+</div>
+<!-- Action Command Buttons -->
+<div class="flex items-center gap-2 shrink-0">
+<button class="px-3.5 py-1.5 bg-[#79D7FF] hover:bg-[#4DA8E8] text-[#050D17] font-mono text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-[0_0_12px_rgba(121,215,255,0.3)] transition-colors">
+<span class="material-symbols-outlined text-[15px]">swords</span>
+              Launch Multi-Agent Debate
+            </button>
+<button class="px-3 py-1.5 bg-[#050D17] hover:bg-[#122538] border border-[#23465E] hover:border-[#79D7FF] text-[#E8F3FA] font-mono text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-[15px]">slideshow</span>
+              Generate Deck v2.4
+            </button>
+<button class="px-3 py-1.5 bg-[#050D17] hover:bg-[#122538] border border-[#23465E] text-[#91A9BC] hover:text-[#E8F3FA] font-mono text-[11px] uppercase tracking-wider flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[15px]">download</span>
+              Export Audit
+            </button>
+</div>
+</div>
+</section>
+<!-- ==================== RIGHT COLUMN (20%) ==================== -->
+<aside class="w-full xl:w-[20%] flex flex-col gap-3 shrink-0">
+<!-- Panel 1: Viability Score Breakdown -->
+<div class="bg-[#0B1928] border border-[#23465E] flex flex-col">
+<div class="h-8 bg-[#07121F] border-b border-[#23465E] px-3 flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[13px] text-[#79D7FF]">analytics</span>
+<span class="font-mono text-[10px] uppercase tracking-wider text-[#E8F3FA] font-semibold">Viability Score</span>
+</div>
+<span class="font-mono text-[9px] text-[#36C7A3] font-bold">NV-990</span>
+</div>
+<div class="p-3 flex flex-col gap-2.5">
+<div class="flex items-baseline justify-between bg-[#050D17] p-2 border border-[#23465E]">
+<div class="flex flex-col">
+<span class="font-mono text-[9px] text-[#91A9BC] uppercase">Composite Viability</span>
+<span class="font-space text-[24px] font-bold text-[#79D7FF] leading-tight font-mono">88.4<span class="text-[12px] text-[#91A9BC] font-normal"> / 100</span></span>
+</div>
+<span class="px-2 py-0.5 border border-[#36C7A3] bg-[#36C7A3]/10 text-[#36C7A3] font-mono text-[9px] uppercase font-semibold">
+                PASS
+              </span>
+</div>
+<!-- Core Pillar Breakdown -->
+<div class="flex flex-col gap-2 font-mono text-[10px]">
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="text-[#E8F3FA]">Market Opportunity</span>
+<span class="text-[#79D7FF] font-semibold">91 / 100</span>
+</div>
+<div class="w-full h-1 bg-[#050D17] overflow-hidden">
+<div class="h-full bg-[#79D7FF] w-[91%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="text-[#E8F3FA]">Tech Moat</span>
+<span class="text-[#36C7A3] font-semibold">86 / 100</span>
+</div>
+<div class="w-full h-1 bg-[#050D17] overflow-hidden">
+<div class="h-full bg-[#36C7A3] w-[86%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="text-[#E8F3FA]">Defensibility</span>
+<span class="text-[#36C7A3] font-semibold">88 / 100</span>
+</div>
+<div class="w-full h-1 bg-[#050D17] overflow-hidden">
+<div class="h-full bg-[#36C7A3] w-[88%]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Panel 2: Financial Projection -->
+<div class="bg-[#0B1928] border border-[#23465E] flex flex-col">
+<div class="h-8 bg-[#07121F] border-b border-[#23465E] px-3 flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[13px] text-[#79D7FF]">ssid_chart</span>
+<span class="font-mono text-[10px] uppercase tracking-wider text-[#E8F3FA] font-semibold">Financial Projection</span>
+</div>
+<span class="font-mono text-[9px] text-[#79D7FF]">CAPEX</span>
+</div>
+<div class="p-3 flex flex-col gap-2">
+<div class="grid grid-cols-2 gap-2 font-mono">
+<div class="p-2 bg-[#050D17] border border-[#23465E]">
+<div class="text-[9px] text-[#91A9BC] uppercase">Breakeven</div>
+<div class="text-[13px] text-[#E8F3FA] font-bold">14 Mos</div>
+</div>
+<div class="p-2 bg-[#050D17] border border-[#23465E]">
+<div class="text-[9px] text-[#91A9BC] uppercase">Peak Need</div>
+<div class="text-[13px] text-[#79D7FF] font-bold">$1.8M</div>
+</div>
+</div>
+<!-- Cash Trajectory SVG Curve -->
+<div class="bg-[#050D17] p-2 border border-[#23465E] flex flex-col gap-1">
+<div class="flex justify-between text-[8px] font-mono text-[#91A9BC] uppercase">
+<span>Cash Trajectory</span>
+<span class="text-[#36C7A3]">Optimal</span>
+</div>
+<svg class="w-full h-12 text-[#79D7FF]" fill="none" viewbox="0 0 200 50">
+<line stroke="#23465E" stroke-dasharray="2 2" stroke-width="0.75" x1="0" x2="200" y1="12" y2="12"></line>
+<line stroke="#23465E" stroke-dasharray="2 2" stroke-width="0.75" x1="0" x2="200" y1="32" y2="32"></line>
+<path d="M 0,16 C 45,22 75,42 110,42 C 145,42 170,14 200,6" fill="none" stroke="#79D7FF" stroke-width="1.75"></path>
+<circle cx="110" cy="42" fill="#E3B66B" r="2.5"></circle>
+</svg>
+<div class="flex justify-between text-[8px] font-mono text-[#91A9BC]">
+<span>M0: $3.2M</span>
+<span class="text-[#E3B66B]">Trough: M14</span>
+<span>M24: Breakeven</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Panel 3: Monte Carlo Simulation -->
+<div class="bg-[#0B1928] border border-[#23465E] flex flex-col flex-1">
+<div class="h-8 bg-[#07121F] border-b border-[#23465E] px-3 flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[13px] text-[#79D7FF]">hub</span>
+<span class="font-mono text-[10px] uppercase tracking-wider text-[#E8F3FA] font-semibold">Monte Carlo Simulation</span>
+</div>
+<span class="font-mono text-[9px] text-[#36C7A3]">PASS</span>
+</div>
+<div class="p-3 flex flex-col gap-2 font-mono flex-1 justify-between">
+<div class="flex items-center justify-between bg-[#050D17] p-2 border border-[#23465E]">
+<span class="text-[9px] text-[#91A9BC] uppercase">Confidence Interval</span>
+<span class="text-[12px] text-[#36C7A3] font-bold">94.2%</span>
+</div>
+<!-- Probabilistic Distribution Curve SVG -->
+<div class="bg-[#050D17] p-2 border border-[#23465E] flex flex-col gap-1">
+<div class="flex justify-between text-[8px] text-[#91A9BC] uppercase">
+<span>Probability Density</span>
+<span>1,000 Iterations</span>
+</div>
+<svg class="w-full h-14 text-[#79D7FF]" fill="none" viewbox="0 0 200 55">
+<!-- Grid vertical center line -->
+<line stroke="#23465E" stroke-dasharray="2 2" stroke-width="0.75" x1="110" x2="110" y1="0" y2="55"></line>
+<!-- Gaussian Bell Curve Area -->
+<path d="M 10 50 C 40 50 65 48 85 28 C 95 16 105 8 115 8 C 125 8 135 18 145 32 C 165 48 185 50 195 50" fill="none" stroke="#79D7FF" stroke-width="1.75"></path>
+<path d="M 10 50 C 40 50 65 48 85 28 C 95 16 105 8 115 8 C 125 8 135 18 145 32 C 165 48 185 50 195 50 L 195 55 L 10 55 Z" fill="#79D7FF" fill-opacity="0.1"></path>
+</svg>
+<div class="flex justify-between text-[8px] text-[#91A9BC]">
+<span>P10: 71.4</span>
+<span class="text-[#79D7FF]">Median: 88.4</span>
+<span>P90: 95.8</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-[9px] text-[#91A9BC] pt-1 border-t border-[#23465E]">
+<span>SAMPLE CONVERGENCE</span>
+<span class="text-[#36C7A3] font-semibold">SIGMA &lt; 0.05</span>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- ==================== FOOTER ==================== -->
+<footer class="w-full bg-[#030810] border-t border-[#23465E]/70 py-2.5">
+<div class="w-full max-w-[1600px] mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-2 font-mono text-[9px] text-[#91A9BC] uppercase tracking-wider">
+<div class="flex items-center gap-4">
+<span class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-[#36C7A3] animate-pulse"></span>
+          TELEMETRY CORE: ONLINE
+        </span>
+<span>LATENCY: 12ms</span>
+<span>CLUSTER: US-EAST-ORBIT-1</span>
+</div>
+<div>
+        © 2025 PITCHFORGE AUTONOMOUS VALIDATION SUITE. CONFIDENTIAL MISSION LOGS.
+      </div>
+</div>
+</footer>
+</body></html>

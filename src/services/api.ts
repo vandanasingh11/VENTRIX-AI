@@ -39,12 +39,39 @@ class VentrixApiService {
         },
       });
       if (!res.ok) {
+        if (res.status === 401 && token) {
+          this.logout();
+        }
         return null;
       }
       return await res.json();
     } catch {
       // Backend offline or unreachable - return null to allow graceful fallback
       return null;
+    }
+  }
+
+  private emitAuthChange(): void {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('ventrix-auth-change'));
+    }
+  }
+
+  private isTokenExpired(token: string): boolean {
+    const parts = token.split('.');
+    if (parts.length !== 3) {
+      return true;
+    }
+    try {
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+      const payload = JSON.parse(atob(padded));
+      if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
+        return true;
+      }
+      return false;
+    } catch {
+      return true;
     }
   }
 
@@ -65,17 +92,11 @@ class VentrixApiService {
         if (data.user) {
           localStorage.setItem('ventrix_user', JSON.stringify(data.user));
         }
+        this.emitAuthChange();
         return { success: true, token: data.access_token, user: data.user };
       }
       return { success: false, error: 'Malformed token received from authentication server.' };
     } catch {
-      // Graceful local demo authentication fallback if backend is unreachable
-      if (email.trim().toLowerCase() === 'operator@ventrix.ai' && password === 'DemoVentrix2026!') {
-        const demoUser = { id: 'usr-demo-01', email, full_name: 'Mission Operator' };
-        localStorage.setItem('ventrix_access_token', 'demo-session-token');
-        localStorage.setItem('ventrix_user', JSON.stringify(demoUser));
-        return { success: true, token: 'demo-session-token', user: demoUser };
-      }
       return { success: false, error: 'Connection to authentication service failed. Ensure backend is running.' };
     }
   }
@@ -109,10 +130,24 @@ class VentrixApiService {
   logout(): void {
     localStorage.removeItem('ventrix_access_token');
     localStorage.removeItem('ventrix_user');
+    this.emitAuthChange();
   }
 
   isAuthenticated(): boolean {
-    return !!localStorage.getItem('ventrix_access_token');
+    const token = localStorage.getItem('ventrix_access_token');
+    if (!token || !token.trim() || token === 'demo-session-token') {
+      if (token) {
+        localStorage.removeItem('ventrix_access_token');
+        localStorage.removeItem('ventrix_user');
+      }
+      return false;
+    }
+    if (this.isTokenExpired(token)) {
+      localStorage.removeItem('ventrix_access_token');
+      localStorage.removeItem('ventrix_user');
+      return false;
+    }
+    return true;
   }
 
   // Dashboard Aggregation

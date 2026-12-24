@@ -2,10 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 
 export const TopNavigation: React.FC = () => {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
+  const { logout } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -294,11 +296,12 @@ export const TopNavigation: React.FC = () => {
                   <button
                     onClick={() => {
                       setShowProfileModal(false);
-                      navigate('/login');
+                      logout();
+                      navigate('/login', { replace: true });
                     }}
                     className="w-full py-1 bg-[#122538] hover:bg-[#1A364B] text-[#CAEDFF] border border-[#23465E] text-[10px] font-semibold uppercase tracking-wider text-center transition-colors cursor-pointer"
                   >
-                    SWITCH OPERATOR / LOGIN
+                    LOG OUT
                   </button>
                 </div>
               </div>

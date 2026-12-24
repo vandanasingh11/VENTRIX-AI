@@ -1,3 +1,5 @@
+import os
+import secrets
 from typing import Optional
 from sqlalchemy.orm import Session
 from app.models.models import User, AuditEvent
@@ -72,10 +74,11 @@ class AuthService:
         demo_email = "operator@ventrix.ai"
         user = AuthService.get_user_by_email(db, demo_email)
         if not user:
+            demo_password = os.getenv("DEMO_USER_PASSWORD") or secrets.token_urlsafe(16)
             user = User(
                 full_name="Mission Operator",
                 email=demo_email,
-                password_hash=hash_password("DemoVentrix2026!"),
+                password_hash=hash_password(demo_password),
                 is_active=True,
             )
             db.add(user)

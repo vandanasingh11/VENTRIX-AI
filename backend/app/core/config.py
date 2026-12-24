@@ -46,8 +46,21 @@ class Settings(BaseModel):
     
     # Environment
     ENVIRONMENT: str = Field(default_factory=lambda: os.getenv("ENVIRONMENT", "development"))
-    DEBUG: bool = True
-    AUTH_DEV_MODE: bool = True  # Allows auto-fallback to demo user if authorization header omitted
+    DEBUG: bool = Field(
+        default_factory=lambda: os.getenv("ENVIRONMENT", "development").lower()
+        in ("development", "dev", "local", "test")
+        and os.getenv("DEBUG", "true").lower() in ("true", "1", "yes")
+    )
+    # Dev auth bypass is strictly disabled outside local/dev/test environments
+    AUTH_DEV_MODE: bool = Field(
+        default_factory=lambda: os.getenv("ENVIRONMENT", "development").lower()
+        in ("development", "dev", "local", "test")
+        and os.getenv("AUTH_DEV_MODE", "true").lower() in ("true", "1", "yes")
+    )
+
+    @property
+    def is_dev_environment(self) -> bool:
+        return self.ENVIRONMENT.lower() in ("development", "dev", "local", "test")
 
 
 settings = Settings()

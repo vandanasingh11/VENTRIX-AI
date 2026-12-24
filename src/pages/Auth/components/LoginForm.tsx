@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, LogIn, Loader2, AlertCircle } from 'lucide-react';
-import { apiService } from '../../../services/api';
+import { useAuth } from '../../../context/AuthContext';
 
 interface LoginFormProps {
   onForgotPassword: () => void;
@@ -9,8 +9,10 @@ interface LoginFormProps {
 
 export const LoginForm: React.FC<LoginFormProps> = ({ onForgotPassword }) => {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('operator@ventrix.ai');
-  const [password, setPassword] = useState('DemoVentrix2026!');
+  const location = useLocation();
+  const { login } = useAuth();
+  const [email, setEmail] = useState(() => localStorage.getItem('ventrix_remembered_email') || '');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -27,14 +29,19 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onForgotPassword }) => {
 
     setLoading(true);
     try {
-      const res = await apiService.login(email, password);
+      const res = await login(email, password);
       if (res.success) {
         if (rememberMe) {
-          localStorage.setItem('ventrix_remembered_email', email);
+          localStorage.setItem('ventrix_remembered_email', email.trim());
         } else {
           localStorage.removeItem('ventrix_remembered_email');
         }
-        navigate('/dashboard');
+        const fromPath = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
+        const target =
+          fromPath && fromPath.startsWith('/') && !fromPath.startsWith('//') && fromPath !== '/login' && fromPath !== '/auth'
+            ? fromPath
+            : '/dashboard';
+        navigate(target, { replace: true });
       } else {
         setErrorMessage(res.error || 'Authentication failed. Please verify credentials.');
       }

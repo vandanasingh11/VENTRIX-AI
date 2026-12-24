@@ -25,7 +25,7 @@ def get_current_user(
             if user and user.is_active:
                 return user
 
-    if settings.AUTH_DEV_MODE:
+    if settings.AUTH_DEV_MODE and settings.is_dev_environment:
         return AuthService.get_or_create_demo_user(db)
 
     raise HTTPException(

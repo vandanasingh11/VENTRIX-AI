@@ -4,7 +4,9 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.core.config import settings
-from app.db.session import SessionLocal, engine
+from app.db.base import Base
+from app.db.session import engine
+from app.models import models
 from app.services.validation_service import ValidationService
 
 # Routers
@@ -24,6 +26,10 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 logger = logging.getLogger("ventrix_ai")
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
 
 # Ensure storage directories on module load
 settings.DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -37,6 +43,7 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
+    lifespan=lifespan,
 )
 
 # Configure CORS

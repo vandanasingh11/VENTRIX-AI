@@ -12,6 +12,17 @@
   body {
     overscroll-behavior: none;
     font-family: 'Geist', sans-serif;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+}
+
+/* Keep tap targets and form text comfortable on Android-sized screens. */
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
   }
 }
 

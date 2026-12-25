@@ -45,12 +45,12 @@ export const AuthPage: React.FC = () => {
       {/* =========================================================================
           MAIN SPLIT VIEW CONTAINER: LEFT (56%) | RIGHT (44%)
           ========================================================================= */}
-      <main className="relative z-10 w-full max-w-[1680px] mx-auto flex-1 flex flex-col lg:flex-row items-center justify-between px-6 sm:px-10 lg:px-14 py-6 lg:py-4 gap-8">
+      <main className="relative z-10 w-full max-w-[1680px] mx-auto flex-1 flex flex-col lg:flex-row items-center justify-between px-4 sm:px-10 lg:px-14 py-4 sm:py-6 lg:py-4 gap-5 sm:gap-8">
         
         {/* =======================================================================
             LEFT SECTION (~56% WIDTH): BRANDING & CRYSTAL INTELLIGENCE CORE
             ======================================================================= */}
-        <section className="w-full lg:w-[56%] flex flex-col justify-between items-center lg:items-start h-full max-h-[860px] py-2">
+        <section className="w-full lg:w-[56%] flex flex-col justify-between items-center lg:items-start h-auto lg:h-full max-h-[860px] py-0 lg:py-2">
           {/* Top Left Branding */}
           <div className="w-full flex justify-center lg:justify-start">
             <BrandIdentity />
@@ -58,7 +58,7 @@ export const AuthPage: React.FC = () => {
 
           {/* Centerpiece: Symmetrical Crystal Cube with 3-Row Module Labels */}
           <div className="w-full flex-1 flex items-center justify-center my-2 lg:my-0">
-            <div className="w-full flex items-center justify-center scale-[0.85] sm:scale-[0.92] xl:scale-100 transition-transform origin-center">
+            <div className="w-full flex items-center justify-center lg:scale-[0.85] xl:scale-100 transition-transform origin-center">
               <IntelligenceCore />
             </div>
           </div>
@@ -74,7 +74,7 @@ export const AuthPage: React.FC = () => {
         {/* =======================================================================
             RIGHT SECTION (~44% WIDTH): AUTHENTICATION PANEL
             ======================================================================= */}
-        <section className="w-full lg:w-[44%] flex items-center justify-center h-full max-h-[860px] py-2">
+        <section className="w-full lg:w-[44%] flex items-center justify-center h-auto lg:h-full max-h-[860px] py-0 lg:py-2">
           <AuthPanel />
         </section>
 
@@ -83,14 +83,14 @@ export const AuthPage: React.FC = () => {
       {/* =========================================================================
           BOTTOM SYSTEM STRIP
           ========================================================================= */}
-      <footer className="relative z-10 w-full border-t border-[#122538] bg-[#020B15]/90 py-2 px-6">
-        <div className="w-full max-w-[1680px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[10px] text-[#557388] uppercase tracking-wider">
-          <div className="flex items-center gap-2">
+      <footer className="relative z-10 w-full border-t border-[#122538] bg-[#020B15]/90 py-3 sm:py-2 px-4 sm:px-6">
+        <div className="w-full max-w-[1680px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-2 font-mono text-[10px] text-[#557388] uppercase tracking-wider text-center sm:text-left">
+          <div className="flex items-center justify-center sm:justify-start gap-2">
             <span>VENTRIX AI PLATFORM</span>
             <span>•</span>
             <span>DECODE YOUR NEXT VENTURE</span>
           </div>
-          <div className="flex items-center gap-4 text-[#446074]">
+          <div className="flex items-center justify-center gap-3 sm:gap-4 text-[#446074] flex-wrap">
             <span className="hover:text-[#00E5FF] cursor-pointer transition-colors">Privacy Notice</span>
             <span className="hover:text-[#00E5FF] cursor-pointer transition-colors">Security Audit</span>
             <span className="hover:text-[#00E5FF] cursor-pointer transition-colors">Operator Helpdesk</span>

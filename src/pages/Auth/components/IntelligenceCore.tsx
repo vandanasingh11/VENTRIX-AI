@@ -11,12 +11,12 @@ import { IntelligenceModuleLabel } from './IntelligenceModuleLabel';
 
 export const IntelligenceCore: React.FC = () => {
   return (
-    <div className="relative w-full max-w-[720px] h-[500px] flex items-center justify-center select-none">
+    <div className="relative w-full max-w-[720px] h-[280px] sm:h-[360px] lg:h-[500px] flex items-center justify-center select-none overflow-hidden lg:overflow-visible">
       {/* =========================================================================
           BACKGROUND HUD FLOOR, CONCENTRIC RINGS & RESTRAINED AMBIENT ILLUMINATION
           ========================================================================= */}
       {/* Concentric Cyan Elliptical Rings on Floor - Elevated spacing below bottom row */}
-      <div className="absolute bottom-1 left-1/2 -translate-x-1/2 w-[420px] h-[85px] pointer-events-none flex items-center justify-center">
+      <div className="absolute bottom-0 lg:bottom-1 left-1/2 -translate-x-1/2 scale-[0.62] sm:scale-[0.78] lg:scale-100 w-[420px] h-[85px] pointer-events-none flex items-center justify-center">
         {/* Soft Blue/Cyan Floor Glow */}
         <div className="absolute w-[300px] h-[50px] bg-[#00F0FF]/15 rounded-full blur-2xl" />
 
@@ -43,13 +43,13 @@ export const IntelligenceCore: React.FC = () => {
       </div>
 
       {/* Restrained Ambient Radial Backlight behind the Cube */}
-      <div className="absolute w-[300px] h-[300px] rounded-full bg-[#00F0FF]/10 blur-3xl pointer-events-none" />
+      <div className="absolute w-[190px] h-[190px] sm:w-[240px] sm:h-[240px] lg:w-[300px] lg:h-[300px] rounded-full bg-[#00F0FF]/10 blur-3xl pointer-events-none" />
 
       {/* =========================================================================
           SVG CONNECTOR LINES (PRECISE VECTOR PATHS FROM LABELS TO CUBE FACES)
           ========================================================================= */}
       <svg
-        className="absolute inset-0 w-full h-full pointer-events-none z-10"
+        className="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-10"
         viewBox="0 0 720 500"
         fill="none"
         preserveAspectRatio="xMidYMid meet"
@@ -122,7 +122,7 @@ export const IntelligenceCore: React.FC = () => {
       {/* =========================================================================
           LEFT COLUMN: 3 BALANCED ROWS
           ========================================================================= */}
-      <div className="absolute left-0 top-0 bottom-0 w-[195px] flex flex-col justify-between py-[75px] z-20 pointer-events-auto">
+      <div className="hidden lg:flex absolute left-0 top-0 bottom-0 w-[195px] flex-col justify-between py-[75px] z-20 pointer-events-auto">
         {/* ROW 1 TOP: Market Analysis */}
         <IntelligenceModuleLabel
           icon={BarChart2}
@@ -150,7 +150,7 @@ export const IntelligenceCore: React.FC = () => {
           (Completely isolated, no rectangular boundary, natural blend)
           ========================================================================= */}
       <div className="relative z-10 flex items-center justify-center pointer-events-none">
-        <div className="relative w-[340px] h-[340px] flex items-center justify-center">
+        <div className="relative w-[220px] h-[220px] sm:w-[280px] sm:h-[280px] lg:w-[340px] lg:h-[340px] flex items-center justify-center">
           <img
             src="/crystal-cube-isolated.png"
             alt="Ventrix AI Crystal Intelligence Cube"
@@ -166,7 +166,7 @@ export const IntelligenceCore: React.FC = () => {
       {/* =========================================================================
           RIGHT COLUMN: 3 BALANCED ROWS
           ========================================================================= */}
-      <div className="absolute right-0 top-0 bottom-0 w-[195px] flex flex-col justify-between py-[75px] z-20 pointer-events-auto items-end">
+      <div className="hidden lg:flex absolute right-0 top-0 bottom-0 w-[195px] flex-col justify-between py-[75px] z-20 pointer-events-auto items-end">
         {/* ROW 1 TOP: Financial Modeling */}
         <IntelligenceModuleLabel
           icon={BarChart3}

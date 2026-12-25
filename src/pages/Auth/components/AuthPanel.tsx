@@ -28,12 +28,12 @@ export const AuthPanel: React.FC = () => {
         {/* Inner Card Container */}
         <div
           style={chamferClipStyle}
-          className="w-full bg-[#04111E]/95 backdrop-blur-xl px-7 py-8 sm:px-9 sm:py-9 flex flex-col items-center"
+          className="w-full bg-[#04111E]/95 backdrop-blur-xl px-5 py-6 sm:px-9 sm:py-9 flex flex-col items-center"
         >
           {/* =====================================================================
               HEADING SECTION WITH 4 CORNER HUD ACCENT BRACKETS
               ===================================================================== */}
-          <div className="relative w-full max-w-[340px] px-6 py-3 flex flex-col items-center justify-center text-center">
+          <div className="relative w-full max-w-[340px] px-4 sm:px-6 py-3 flex flex-col items-center justify-center text-center">
             {/* Top-Left Bracket */}
             <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#00E5FF]/80" />
             {/* Top-Right Bracket */}
@@ -44,7 +44,7 @@ export const AuthPanel: React.FC = () => {
             <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-[#00E5FF]/80" />
 
             {/* Title */}
-            <h1 className="font-space text-[22px] sm:text-[24px] font-bold text-white tracking-tight leading-tight">
+            <h1 className="font-space text-[20px] sm:text-[24px] font-bold text-white tracking-tight leading-tight">
               Welcome to <span className="text-[#00F0FF] drop-shadow-[0_0_10px_rgba(0,240,255,0.5)]">Ventrix AI</span>
             </h1>
 
@@ -58,7 +58,7 @@ export const AuthPanel: React.FC = () => {
               AUTHENTICATION TABS: LOG IN / SIGN UP
               ===================================================================== */}
           {activeTab !== 'forgot_password' ? (
-            <div className="w-full grid grid-cols-2 mt-6 border-b border-[#1C354A]">
+            <div className="w-full grid grid-cols-2 mt-5 sm:mt-6 border-b border-[#1C354A]">
               {/* Log In Tab */}
               <button
                 type="button"

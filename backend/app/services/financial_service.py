@@ -14,12 +14,9 @@ from app.simulations.engine import FinancialEngine, MonteCarloEngine
 class FinancialService:
     @staticmethod
     def get_assumptions(db: Session, validation_id: str) -> Optional[FinancialAssumptions]:
-        res = db.query(FinancialAssumptions).filter(
+        return db.query(FinancialAssumptions).filter(
             FinancialAssumptions.validation_id == validation_id
         ).first()
-        if not res and (validation_id.startswith("demo") or "cb" in validation_id.lower()):
-            res = db.query(FinancialAssumptions).first()
-        return res
 
     @staticmethod
     def update_assumptions(

@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from app.db.session import get_db
-from app.api.deps import get_current_user
-from app.models.models import User, SimulationResult
+from app.api.deps import get_current_user, get_owned_validation, get_owned_simulation
+from app.models.models import User
 from app.schemas.schemas import SimulationCreateRequest, SimulationResultResponse
 from app.services.financial_service import FinancialService
 
@@ -15,6 +15,7 @@ def trigger_monte_carlo(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    get_owned_validation(db, req.validation_id, current_user)
     result = FinancialService.run_monte_carlo(
         db=db,
         validation_id=req.validation_id,
@@ -30,7 +31,4 @@ def get_simulation_result(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    sim = db.query(SimulationResult).filter(SimulationResult.id == simulation_id).first()
-    if not sim:
-        raise HTTPException(status_code=404, detail="Simulation result not found.")
-    return sim
+    return get_owned_simulation(db, simulation_id, current_user)

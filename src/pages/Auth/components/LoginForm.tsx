@@ -16,6 +16,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onForgotPassword }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [slowServer, setSlowServer] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -28,6 +29,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onForgotPassword }) => {
     }
 
     setLoading(true);
+    setSlowServer(false);
+    const wakeTimer = window.setTimeout(() => setSlowServer(true), 4000);
     try {
       const res = await login(email, password);
       if (res.success) {
@@ -48,12 +51,21 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onForgotPassword }) => {
     } catch {
       setErrorMessage('Connection failed. Please ensure the backend server is active.');
     } finally {
+      window.clearTimeout(wakeTimer);
+      setSlowServer(false);
       setLoading(false);
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col w-full gap-4 mt-5">
+      {/* Cold-start notice for sleeping free-tier backend */}
+      {loading && slowServer && (
+        <div className="p-2.5 bg-[#00E5FF]/10 border border-[#00E5FF]/30 text-[#79D7FF] text-[11px] font-mono rounded">
+          Waking up backend server — free-tier hosting may take 30–50 seconds on the first request.
+        </div>
+      )}
+
       {/* Error Alert Banner */}
       {errorMessage && (
         <div className="flex items-center gap-2 p-3 bg-[#FF453A]/10 border border-[#FF453A]/40 text-[#FF857F] text-[12px] font-mono rounded">

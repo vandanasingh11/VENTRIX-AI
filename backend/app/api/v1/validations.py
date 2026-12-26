@@ -1,12 +1,12 @@
 import json
 import asyncio
-from typing import Generator, List
-from fastapi import APIRouter, Depends, HTTPException, status
+from typing import List
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from app.db.session import get_db
-from app.api.deps import get_current_user
-from app.models.models import User, ValidationSession
+from app.api.deps import get_current_user, get_owned_validation
+from app.models.models import User
 from app.schemas.schemas import ValidationSessionResponse, AgentExecutionResponse
 from app.services.validation_service import ValidationService
 
@@ -19,10 +19,7 @@ def get_validation(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    session = ValidationService.get_validation(db, validation_id)
-    if not session:
-        raise HTTPException(status_code=404, detail="Validation session not found.")
-    return session
+    return get_owned_validation(db, validation_id, current_user)
 
 
 @router.get("/{validation_id}/agents", response_model=List[AgentExecutionResponse])
@@ -31,9 +28,7 @@ def get_validation_agents(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    session = ValidationService.get_validation(db, validation_id)
-    if not session:
-        raise HTTPException(status_code=404, detail="Validation session not found.")
+    get_owned_validation(db, validation_id, current_user)
     executions = ValidationService.get_agent_executions(db, validation_id)
     result = []
     for e in executions:
@@ -62,6 +57,7 @@ def cancel_validation(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    get_owned_validation(db, validation_id, current_user)
     session = ValidationService.cancel_validation(db, validation_id)
     if not session:
         raise HTTPException(status_code=404, detail="Validation session not found.")
@@ -72,13 +68,13 @@ def cancel_validation(
 async def stream_validation_events(
     validation_id: str,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """
-    Server-Sent Events (SSE) streaming telemetry for Live AI Agent Command Center.
+    Authenticated Server-Sent Events (SSE) endpoint for Live AI Agent Command Center.
+    Uses standard Authorization: Bearer header (via fetch streaming) — never exposes JWTs in URLs or logs.
     """
-    session = ValidationService.get_validation(db, validation_id)
-    if not session:
-        raise HTTPException(status_code=404, detail="Validation session not found.")
+    get_owned_validation(db, validation_id, current_user)
 
     async def event_generator():
         stages = [
@@ -100,4 +96,8 @@ async def stream_validation_events(
             yield f"data: {json.dumps(payload)}\n\n"
             await asyncio.sleep(1.0)
 
-    return StreamingResponse(event_generator(), media_type="text/event-stream")
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )

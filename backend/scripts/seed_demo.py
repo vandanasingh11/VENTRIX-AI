@@ -35,17 +35,26 @@ from app.simulations.engine import FinancialEngine, MonteCarloEngine
 
 
 def seed_database():
-    print("Initializing Ventrix AI SQLite Seed Process...")
+    if os.getenv("ALLOW_DEMO_SEED", "").lower() not in ("true", "1", "yes"):
+        print("Refusing to seed demo data: set ALLOW_DEMO_SEED=true and DEMO_USER_PASSWORD to run explicitly.")
+        sys.exit(1)
+
+    demo_password = os.getenv("DEMO_USER_PASSWORD", "")
+    demo_email = os.getenv("DEMO_USER_EMAIL", "operator@ventrix.ai")
+
+    print("Initializing Ventrix AI Seed Process...")
     db = SessionLocal()
     try:
         # 1. Seed or fetch Demo Operator User
-        demo_email = "operator@ventrix.ai"
         user = db.query(User).filter(User.email == demo_email).first()
         if not user:
+            if not demo_password:
+                print("Error: DEMO_USER_PASSWORD must be set when creating the demo operator user.")
+                sys.exit(1)
             user = User(
                 full_name="Mission Operator",
                 email=demo_email,
-                password_hash=hash_password("DemoVentrix2026!"),
+                password_hash=hash_password(demo_password),
                 is_active=True,
             )
             db.add(user)

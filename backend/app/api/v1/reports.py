@@ -1,14 +1,10 @@
-from typing import List, Dict, Any
+from typing import List
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.db.session import get_db
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, get_owned_validation
 from app.models.models import User
-from app.schemas.schemas import (
-    ValidationReportResponse,
-    EvidenceClaimResponse,
-    ResearchSourceResponse,
-)
+from app.schemas.schemas import EvidenceClaimResponse
 from app.services.report_service import ReportService
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
@@ -20,6 +16,7 @@ def get_report(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    get_owned_validation(db, validation_id, current_user)
     report = ReportService.get_report(db, validation_id)
     market = ReportService.get_market_analysis(db, validation_id)
     competitor = ReportService.get_competitor_analysis(db, validation_id)
@@ -46,6 +43,7 @@ def get_report_evidence(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    get_owned_validation(db, validation_id, current_user)
     claims = ReportService.get_evidence_claims(db, validation_id)
     result = []
     for c in claims:

@@ -1,9 +1,14 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from app.db.session import get_db
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, get_owned_validation, get_owned_debate
 from app.models.models import User, DebateSession, DebateMessage
-from app.schemas.schemas import DebateCreateRequest, DebateMessageCreate, DebateSessionResponse, DebateMessageResponse
+from app.schemas.schemas import (
+    DebateCreateRequest,
+    DebateMessageCreate,
+    DebateSessionResponse,
+    DebateMessageResponse,
+)
 from app.services.debate_service import DebateService
 
 router = APIRouter(prefix="/debates", tags=["Debates"])
@@ -15,9 +20,9 @@ def get_or_create_debate(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    get_owned_validation(db, req.validation_id, current_user)
     debate = DebateService.get_debate(db, req.validation_id)
     if not debate:
-        # Create a default debate session for this validation
         debate = DebateSession(
             validation_id=req.validation_id,
             status="completed",
@@ -31,7 +36,6 @@ def get_or_create_debate(
         db.commit()
         db.refresh(debate)
 
-        # Seed initial opening argument and counter-argument
         m1 = DebateMessage(
             debate_session_id=debate.id,
             agent_role="optimist",
@@ -51,10 +55,8 @@ def get_or_create_debate(
         db.add_all([m1, m2])
         db.commit()
         db.refresh(debate)
-    
-    messages = [
-        DebateMessageResponse.model_validate(m) for m in debate.messages
-    ]
+
+    messages = [DebateMessageResponse.model_validate(m) for m in debate.messages]
     resp = DebateSessionResponse.model_validate(debate)
     resp.messages = messages
     return resp
@@ -66,16 +68,8 @@ def get_debate_by_id(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    debate = db.query(DebateSession).filter(DebateSession.id == debate_id).first()
-    if not debate:
-        # Also try lookup by validation_id
-        debate = db.query(DebateSession).filter(DebateSession.validation_id == debate_id).first()
-    if not debate:
-        raise HTTPException(status_code=404, detail="Debate session not found.")
-    
-    messages = [
-        DebateMessageResponse.model_validate(m) for m in debate.messages
-    ]
+    debate = get_owned_debate(db, debate_id, current_user)
+    messages = [DebateMessageResponse.model_validate(m) for m in debate.messages]
     resp = DebateSessionResponse.model_validate(debate)
     resp.messages = messages
     return resp
@@ -88,12 +82,7 @@ def add_debate_message(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    debate = db.query(DebateSession).filter(DebateSession.id == debate_id).first()
-    if not debate:
-        # Try finding by validation_id
-        debate = db.query(DebateSession).filter(DebateSession.validation_id == debate_id).first()
-    if not debate:
-        raise HTTPException(status_code=404, detail="Debate session not found.")
+    debate = get_owned_debate(db, debate_id, current_user)
 
     seq = req.sequence_number
     if seq is None:

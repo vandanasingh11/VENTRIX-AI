@@ -1,8 +1,8 @@
-from typing import Dict, Any, List
-from fastapi import APIRouter, Depends, HTTPException
+from typing import List
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from app.db.session import get_db
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, get_owned_validation
 from app.models.models import User
 from app.schemas.schemas import (
     FinancialAssumptionsUpdate,
@@ -20,9 +20,9 @@ def get_financial_model(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    get_owned_validation(db, validation_id, current_user)
     assumptions = FinancialService.get_assumptions(db, validation_id)
     if not assumptions:
-        # Create default assumptions if not present
         assumptions = FinancialService.update_assumptions(db, validation_id, FinancialAssumptionsUpdate())
 
     scenarios = FinancialService.recalculate_scenarios(db, validation_id)
@@ -40,6 +40,7 @@ def update_assumptions(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    get_owned_validation(db, validation_id, current_user)
     return FinancialService.update_assumptions(db, validation_id, updates)
 
 
@@ -49,4 +50,5 @@ def recalculate_model(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    get_owned_validation(db, validation_id, current_user)
     return FinancialService.recalculate_scenarios(db, validation_id)

@@ -3,139 +3,182 @@
 
 **Decode Your Next Venture.**
 
+🌐 **Live Demo:** [https://ventrix-ai.vercel.app](https://ventrix-ai.vercel.app)
+
 ---
 
 ## 📌 Project Overview
 
-**VENTRIX AI** is a full-stack startup idea validation and business decision-support platform designed to help entrepreneurs, students, and aspiring founders evaluate their business ideas before investing time and resources.
+**VENTRIX AI** is a full-stack startup idea validation and business decision-support platform designed to help entrepreneurs, students, and aspiring founders evaluate startup concepts before committing significant time and capital.
 
-The platform combines startup analysis, financial forecasting, risk assessment, business intelligence dashboards, and pitch deck generation into a unified workspace.
-
-VENTRIX AI also introduces a prototype multi-agent AI architecture designed to evaluate business ideas from multiple perspectives, identify potential challenges, and support informed decision-making.
+The platform combines authentication, startup submission, structured validation reports, financial forecasting, Monte Carlo risk simulation, a dialectic AI Debate Arena prototype, and an interactive Pitch Deck Studio with real `python-pptx` / PDF export.
 
 ---
 
-## ✨ Key Features
+## 🖼️ Screenshots
 
-### 📊 1. Startup Intelligence Dashboard
-- Interactive dashboard displaying startup performance indicators.
-- Business viability and confidence score visualization.
-- Financial trends, validation history, and risk indicators.
-- Centralized navigation across analysis modules.
+| Master Intelligence Dashboard | New Startup Validation |
+|---|---|
+| ![Master Intelligence Dashboard](screenshots/01_master_intelligence_dashboard.png) | ![New Startup Validation](screenshots/02_new_startup_validation.png) |
 
-### 🧠 2. Multi-Agent AI Workflow
-- Specialized agent roles for market research, competitor analysis, financial evaluation, and risk assessment.
-- Agent Command Center with workflow visualization, progress tracking, and execution logs.
-- Modular architecture designed for future integration with live AI models.
+| Live AI Agent Command Center | Startup Intelligence Report |
+|---|---|
+| ![Live AI Agent Command Center](screenshots/03_live_ai_agent_command_center.png) | ![Startup Intelligence Report](screenshots/04_startup_intelligence_report_overview.png) |
 
-### 📈 3. Financial Decision Lab
-- Revenue, expense, and profitability forecasting.
-- Adjustable financial assumptions and business scenarios.
-- Conservative, baseline, and aggressive growth projections.
-- Interactive financial charts and performance metrics.
+| Financial Decision Lab | Monte Carlo Risk Simulation |
+|---|---|
+| ![Financial Decision Lab](screenshots/05_financial_decision_lab_forecast.png) | ![Monte Carlo Risk Simulation](screenshots/06_financial_risk_simulation.png) |
 
-### ⚡ 4. Monte Carlo Risk Simulation
-- Statistical simulation of potential financial outcomes.
-- Evaluation of uncertainty in business growth and operating costs.
-- Risk estimation and scenario-based financial analysis.
-- Python and NumPy-based simulation engine.
+| AI Debate Arena | Pitch Deck Studio |
+|---|---|
+| ![AI Debate Arena](screenshots/07_ai_debate_arena.png) | ![Pitch Deck Studio](screenshots/08_pitch_deck_studio.png) |
 
-### ⚖️ 5. AI Debate Arena
-- Optimist and Skeptic agent interfaces for evaluating startup ideas.
-- Structured presentation of business opportunities and potential risks.
-- Prototype debate functionality using predefined arguments, with support for future AI integration.
+---
 
-### 📑 6. Startup Validation Reports
-- Structured business evaluation reports.
-- Market and competitor analysis sections.
-- SWOT analysis and strategic recommendations.
-- Business viability indicators and supporting evidence views.
+## ✨ Main Features
 
-### 🎯 7. Pitch Deck Studio
-- Interactive investor presentation editor.
-- Customizable slide content and presentation themes.
-- PowerPoint generation using `python-pptx`.
-- Presentation preview and export functionality.
+- **Authentication & Route Protection**: JWT + bcrypt registration/login, protected application routes (redirecting unauthenticated users to `/login`), logout, session verification, and production auth-bypass lockout.
+- **Startup Intelligence Dashboard**: Viability scores, confidence indicators, financial trajectory previews, telemetry strip, animated crystal cube centerpiece, and Light/Dark theme toggle.
+- **AI Workspace & Live Command Center**: Startup idea submission form connected to the backend API and a 9-agent orchestration progress view.
+- **Startup Intelligence Report**: Multi-tab report covering Overview, Market (TAM/SAM/SOM), Competitors, SWOT & Risk, and Evidence Audit.
+- **Financial Decision Lab**: Interactive 12-month revenue, cost, profit, and break-even modeling with Conservative, Baseline, and Aggressive presets.
+- **Monte Carlo Risk Simulation**: Deterministic/reproducible NumPy simulation engine generating profitability probability, downside exposure (P10), and histogram distribution data.
+- **AI Debate Arena**: Structured Optimist (Bull) vs. Skeptic (Bear) argument rounds and verdict display.
+- **Pitch Deck Studio**: 10-slide interactive editor with theme controls and real server-side PPTX/PDF export generation.
 
 ---
 
 ## 🛠️ Technology Stack
 
-| Category | Technologies |
+| Layer | Technologies |
 |---|---|
-| Frontend | React.js, TypeScript, Vite |
-| Styling | Tailwind CSS |
-| Animations | Framer Motion |
-| Backend | Python, FastAPI |
-| Database | SQLite |
-| ORM | SQLAlchemy |
-| Authentication | JWT, bcrypt |
-| Financial Modeling | Python, NumPy |
-| Data Visualization | Recharts |
-| Presentation Generation | python-pptx |
+| **Frontend** | React 18, TypeScript, Vite, Tailwind CSS, Recharts, Lucide React, Framer Motion |
+| **Frontend Hosting** | Vercel (with SPA rewrites via `vercel.json`) |
+| **Backend** | Python, FastAPI, Pydantic, SQLAlchemy 2.x, Alembic, NumPy, `python-pptx`, ReportLab |
+| **Backend Hosting** | Render (`render.yaml`) |
+| **Database** | Neon PostgreSQL (production) / SQLite (local development) |
+| **Authentication** | JWT (`PyJWT`) & `bcrypt` password hashing |
 
 ---
 
-## ⚙️ How It Works
+## 🏗️ Architecture Overview
 
-1. **User Authentication:** Users register or log in to access the platform.
-2. **Startup Submission:** Users enter their startup idea, target audience, industry, business model, and estimated budget.
-3. **Validation Workflow:** The system creates a startup validation session and displays the analysis workflow.
-4. **Business Evaluation:** Market, competitor, SWOT, and risk information is organized into structured reports.
-5. **Financial Forecasting:** Financial models estimate revenue, operating expenses, profitability, and growth.
-6. **Risk Simulation:** Monte Carlo simulations estimate potential outcomes under uncertain business conditions.
-7. **Pitch Deck Creation:** Users prepare investor presentations using the Pitch Deck Studio.
-
----
-
-## 🏗️ System Architecture
-
-VENTRIX AI follows a three-tier architecture.
-
-### 1. Frontend — React + TypeScript
-Provides interactive dashboards, startup validation forms, financial visualizations, and presentation editing.
-
-### 2. Backend — Python + FastAPI
-Handles API requests, authentication, business logic, financial calculations, simulations, and report management.
-
-### 3. Database — SQLite + SQLAlchemy
-Stores user accounts, startup information, validation sessions, financial models, and related application records.
+```text
+React + TypeScript (Vercel)
+        │  HTTPS + JWT Bearer Token (VITE_API_URL)
+        ▼
+FastAPI Backend (Render)
+        │  SQLAlchemy 2.x ORM + Alembic
+        ▼
+Neon PostgreSQL (Production) / SQLite (Local Dev)
+```
 
 ---
 
-## 🔮 Future Enhancements
+## 💻 Local Development Setup
 
-- Integration with live Large Language Models (LLMs) for dynamic startup evaluation.
-- Real-time market research and competitor intelligence.
-- Automated, evidence-based business viability scoring.
-- Fully autonomous multi-agent analysis.
-- Dynamic AI-generated debates and recommendations.
-- Improved end-to-end integration of reports and financial simulations.
-- Enhanced investor pitch deck generation.
+### 1. Clone the repository
+```bash
+git clone https://github.com/vandanasingh11/VENTRIX-AI.git
+cd VENTRIX-AI
+```
+
+### 2. Backend Setup (FastAPI)
+```bash
+cd backend
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS/Linux:
+source .venv/bin/activate
+
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Run database migrations (optional for local SQLite dev if using `seed_demo.py`):
+```bash
+alembic upgrade head
+python scripts/seed_demo.py
+```
+
+Start the FastAPI server:
+```bash
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+API docs are available at `http://127.0.0.1:8000/docs`.
+
+### 3. Frontend Setup (React + Vite)
+Open a second terminal at the repository root:
+```bash
+npm install
+npm run dev -- --host 127.0.0.1 --port 3000
+```
+Open `http://127.0.0.1:3000/login`. In local dev, Vite proxies `/api` requests to `http://127.0.0.1:8000`.
 
 ---
 
-## 🎯 Project Objective
+## 🔐 Environment Variables (Placeholders Only)
 
-The primary objective of VENTRIX AI is to simplify startup evaluation by providing a centralized platform for business analysis, financial planning, and risk assessment.
+### Backend (`backend/.env` locally, or **Render Dashboard** in production)
+| Variable | Description | Example / Placeholder |
+|---|---|---|
+| `DATABASE_URL` | Neon PostgreSQL URL (prod) or SQLite URL (local) | `postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require` |
+| `SECRET_KEY` | Strong 256-bit JWT signing key | `replace-with-your-256-bit-secret-key` |
+| `ENVIRONMENT` | Runtime environment (`development` or `production`) | `production` |
+| `AUTH_DEV_MODE` | Dev auth bypass (**must be `false` in production**) | `false` |
+| `DEBUG` | Debug flag | `false` |
+| `CORS_ORIGINS` | Allowed frontend origins (comma-separated or JSON array) | `https://ventrix-ai.vercel.app` |
 
-By combining full-stack development, statistical financial modeling, and an extensible multi-agent architecture, VENTRIX AI aims to make early-stage business decision-making more structured, accessible, and data-driven.
+### Frontend (**Vercel Dashboard** / `.env.local`)
+| Variable | Description | Example / Placeholder |
+|---|---|---|
+| `VITE_API_URL` | Deployed FastAPI backend base URL (no trailing slash) | `https://your-ventrix-backend.onrender.com` |
+
+> **Security Note:** Never commit `.env` files, database credentials, API keys, or `SECRET_KEY` values to GitHub or expose backend secrets in `VITE_*` frontend variables.
 
 ---
 
-## 📌 Project Status
+## ☁️ Deployment Instructions
 
-**Academic Full-Stack Prototype — Under Development**
+### 1. Database — Neon PostgreSQL
+1. Create a Neon PostgreSQL project and copy its pooled connection string (`?sslmode=require`).
+2. Store it **privately** as `DATABASE_URL` in Render.
 
-The project includes implemented frontend interfaces, backend APIs, SQLite database models, and financial simulation functionality.
+### 2. Backend — Render
+1. Connect the GitHub repository to Render (or use the included [`render.yaml`](render.yaml) blueprint).
+2. Root directory: `backend`
+3. Build command: `pip install -r requirements.txt`
+4. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+5. Health check path: `/api/v1/health`
+6. Set `ENVIRONMENT=production`, `AUTH_DEV_MODE=false`, `DEBUG=false`, `DATABASE_URL`, `SECRET_KEY`, and `CORS_ORIGINS=https://ventrix-ai.vercel.app`.
+7. Run migrations against Neon PostgreSQL from Render shell or CI: `alembic upgrade head`.
 
-Certain AI-related features, including automated market research, agent execution visualization, and debate generation, currently use demonstration data or predefined workflows and are intended for further development.
+> *Note:* Render free-tier web services sleep after inactivity. The first request after sleep may take 30–50 seconds; the frontend displays a wake-up notice during slow logins.
+
+### 3. Frontend — Vercel
+1. Import the repository on Vercel (framework preset: **Vite**).
+2. Build command: `npm run build` | Output directory: `dist`.
+3. Set `VITE_API_URL` to your Render backend URL.
+4. [`vercel.json`](vercel.json) handles SPA routing rewrites for `/login`, `/dashboard`, and all other routes.
 
 ---
 
-## 👩‍💻 Project
+## 🧪 Running Tests
+```bash
+# Frontend TypeScript check + production build
+npm run build
 
-**VENTRIX AI — Decode Your Next Venture.**
+# Backend tests
+python -m pytest backend/tests -v
+```
 
-Built with a focus on full-stack development, financial modeling, and AI-driven business decision support.
+---
 
+## ⚠️ Disclaimer — Academic Full-Stack Prototype
+
+**VENTRIX AI** is an **academic full-stack prototype** built for demonstration and evaluation.
+
+- Real working components include JWT/bcrypt authentication, database persistence, deterministic financial modeling, NumPy Monte Carlo risk simulations, and `python-pptx`/PDF export generation.
+- Certain AI-facing features (such as automated multi-agent research feeds, live telemetry logs, and debate arguments) currently use demonstration data or structured prototype workflows rather than live external LLM APIs.
+- Do not rely on demonstration outputs as financial or investment advice.

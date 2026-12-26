@@ -1,10 +1,12 @@
 import os
+from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
+from app.core.config import settings
 from app.db.session import get_db
-from app.api.deps import get_current_user
-from app.models.models import User, PitchDeck, GeneratedExport
+from app.api.deps import get_current_user, get_owned_deck, get_owned_export
+from app.models.models import User
 from app.schemas.schemas import (
     PitchDeckResponse,
     PitchSlideUpdate,
@@ -23,16 +25,8 @@ def get_deck(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    deck = DeckService.get_deck_by_id(db, deck_id)
-    if not deck:
-        # Also attempt lookup by validation_id
-        deck = DeckService.get_deck(db, deck_id)
-    if not deck:
-        raise HTTPException(status_code=404, detail="Pitch deck not found.")
-
-    slides_resp = [
-        PitchSlideResponse.model_validate(s) for s in deck.slides
-    ]
+    deck = get_owned_deck(db, deck_id, current_user)
+    slides_resp = [PitchSlideResponse.model_validate(s) for s in deck.slides]
     resp = PitchDeckResponse.model_validate(deck)
     resp.slides = slides_resp
     return resp
@@ -46,7 +40,8 @@ def update_slide(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    slide = DeckService.update_slide(db, slide_id, updates)
+    deck = get_owned_deck(db, deck_id, current_user)
+    slide = DeckService.update_slide(db, deck.id, slide_id, updates)
     if not slide:
         raise HTTPException(status_code=404, detail="Slide not found.")
     return slide
@@ -59,8 +54,9 @@ def export_presentation(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    deck = get_owned_deck(db, deck_id, current_user)
     try:
-        export_record = DeckService.export_deck(db, deck_id, export_type=req.export_type)
+        export_record = DeckService.export_deck(db, deck.id, export_type=req.export_type)
         return ExportJobResponse(
             id=export_record.id,
             pitch_deck_id=export_record.pitch_deck_id,
@@ -80,9 +76,7 @@ def get_export_status(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    export_record = DeckService.get_export(db, export_id)
-    if not export_record:
-        raise HTTPException(status_code=404, detail="Export job not found.")
+    export_record = get_owned_export(db, export_id, current_user)
     return ExportJobResponse(
         id=export_record.id,
         pitch_deck_id=export_record.pitch_deck_id,
@@ -100,13 +94,23 @@ def download_export_file(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    export_record = DeckService.get_export(db, export_id)
-    if not export_record or not os.path.exists(export_record.file_path):
+    export_record = get_owned_export(db, export_id, current_user)
+    if not export_record.file_path or not os.path.exists(export_record.file_path):
         raise HTTPException(status_code=404, detail="Export artifact file not found on disk.")
 
-    filename = os.path.basename(export_record.file_path)
+    resolved_path = Path(export_record.file_path).resolve()
+    exports_root = settings.EXPORTS_DIR.resolve()
+    if exports_root not in resolved_path.parents and resolved_path != exports_root:
+        raise HTTPException(status_code=403, detail="Invalid export artifact path.")
+
+    filename = resolved_path.name
+    media_type = (
+        "application/pdf"
+        if export_record.export_type.lower() == "pdf"
+        else "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    )
     return FileResponse(
-        path=export_record.file_path,
-        media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        path=str(resolved_path),
+        media_type=media_type,
         filename=filename,
     )

@@ -50,11 +50,11 @@ export const PitchStudioPage: React.FC = () => {
   };
 
   const handleSaveDeck = async () => {
-    showToast('Deck Saved to SQLite Database!');
     try {
       await apiService.updatePitchSlide(currentSlide);
+      showToast('Deck saved.');
     } catch {
-      // Continue seamlessly
+      showToast('Unable to save deck right now.');
     }
   };
 
@@ -110,14 +110,16 @@ export const PitchStudioPage: React.FC = () => {
     try {
       const downloadUrl = await apiService.exportPresentation();
       if (downloadUrl) {
-        window.open(downloadUrl, '_blank');
-        showToast('PPTX Presentation Generated & Downloaded!');
-        return;
+        const downloaded = await apiService.downloadExport(downloadUrl, `Ventrix_AI_Deck.pptx`);
+        if (downloaded) {
+          showToast('PPTX presentation downloaded!');
+          return;
+        }
       }
     } catch {
-      // Fallback below
+      // Handled below
     }
-    showToast('PPTX export completed!');
+    showToast('Export failed: backend server unavailable.');
   };
 
   return (

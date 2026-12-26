@@ -1,8 +1,7 @@
-import os
 import sys
 from logging.config import fileConfig
 from pathlib import Path
-from sqlalchemy import engine_from_config, pool, event
+from sqlalchemy import engine_from_config, pool
 from alembic import context
 
 # Ensure backend root is on sys.path
@@ -13,17 +12,17 @@ from app.core.config import settings
 from app.db.base import Base
 from app.models import *  # Import all models so metadata is populated
 
-# Alembic Config object
 config = context.config
 
-# Interpret the config file for Python logging
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
 
-# Overwrite sqlalchemy.url with dynamic path from settings
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+# Override sqlalchemy.url with normalized URL from settings (supports Neon PostgreSQL & SQLite)
+config.set_main_option("sqlalchemy.url", settings.DATABASE_URL.replace("%", "%%"))
+
+is_sqlite = settings.is_sqlite
 
 
 def run_migrations_offline() -> None:
@@ -34,7 +33,7 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
-        render_as_batch=True,  # Crucial for SQLite table alterations
+        render_as_batch=is_sqlite,
     )
 
     with context.begin_transaction():
@@ -43,23 +42,24 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
+    connect_args = {"check_same_thread": False} if is_sqlite else {}
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
-        connect_args={"check_same_thread": False},
+        connect_args=connect_args,
     )
 
     with connectable.connect() as connection:
-        # Enforce foreign keys during online migration
-        cursor = connection.connection.cursor()
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
+        if is_sqlite:
+            cursor = connection.connection.cursor()
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.close()
 
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
-            render_as_batch=True,  # Crucial for SQLite
+            render_as_batch=is_sqlite,
         )
 
         with context.begin_transaction():

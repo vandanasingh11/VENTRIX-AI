@@ -29,6 +29,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, [syncAuthState]);
 
+  // Silently confirm stored JWT against backend when available (without logging out on cold-start/offline)
+  useEffect(() => {
+    if (!apiService.isAuthenticated()) return;
+    let active = true;
+    apiService.verifySession().then((status) => {
+      if (!active) return;
+      if (status === 'unauthorized') {
+        setIsAuthenticated(false);
+        setUser(null);
+      } else if (status === 'valid') {
+        setUser(apiService.getCurrentUser());
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const login = useCallback(async (email: string, password: string) => {
     const res = await apiService.login(email, password);
     if (res.success) {

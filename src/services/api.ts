@@ -15,22 +15,34 @@ import {
 } from '../data/demoData';
 
 const metaEnv = (import.meta as any).env || {};
-const API_BASE = (metaEnv.VITE_API_URL || '').replace(/\/$/, '') + '/api/v1';
+const API_ORIGIN = (metaEnv.VITE_API_URL || '').replace(/\/$/, '');
+const API_BASE = `${API_ORIGIN}/api/v1`;
+const REQUEST_TIMEOUT_MS = 60000; // Accommodates Render free-tier cold starts
 
 /**
- * Ventrix AI Real SQLite-backed API Client
- * Seamlessly interfaces with the FastAPI backend while providing robust fallback for offline inspection.
+ * Ventrix AI API Client
+ * Interfaces with the FastAPI backend (Neon PostgreSQL / local SQLite).
  */
 class VentrixApiService {
   private currentIdea: StartupIdea = { ...initialStartupIdea };
   private report: ValidationReport = { ...defaultValidationReport };
+
+  private async fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = REQUEST_TIMEOUT_MS): Promise<Response> {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
 
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T | null> {
     try {
       const token = localStorage.getItem('ventrix_access_token');
       const authHeaders: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
-      const res = await fetch(`${API_BASE}${endpoint}`, {
+      const res = await this.fetchWithTimeout(`${API_BASE}${endpoint}`, {
         ...options,
         headers: {
           'Content-Type': 'application/json',
@@ -78,7 +90,7 @@ class VentrixApiService {
   // Authentication Methods
   async login(email: string, password: string): Promise<{ success: boolean; error?: string; user?: any; token?: string }> {
     try {
-      const res = await fetch(`${API_BASE}/auth/login`, {
+      const res = await this.fetchWithTimeout(`${API_BASE}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
@@ -96,14 +108,17 @@ class VentrixApiService {
         return { success: true, token: data.access_token, user: data.user };
       }
       return { success: false, error: 'Malformed token received from authentication server.' };
-    } catch {
-      return { success: false, error: 'Connection to authentication service failed. Ensure backend is running.' };
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        return { success: false, error: 'Server timed out while waking up. Please wait a moment and try again.' };
+      }
+      return { success: false, error: 'Unable to reach the authentication server. It may be starting up or offline.' };
     }
   }
 
   async register(fullName: string, email: string, password: string): Promise<{ success: boolean; error?: string; user?: any }> {
     try {
-      const res = await fetch(`${API_BASE}/auth/register`, {
+      const res = await this.fetchWithTimeout(`${API_BASE}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ full_name: fullName.trim(), email: email.trim().toLowerCase(), password }),
@@ -113,8 +128,33 @@ class VentrixApiService {
         return { success: false, error: data.detail || 'Registration failed. A user with this email may already exist.' };
       }
       return { success: true, user: data };
-    } catch {
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        return { success: false, error: 'Server timed out while waking up. Please try again shortly.' };
+      }
       return { success: false, error: 'Registration service unreachable. Check backend connection.' };
+    }
+  }
+
+  async verifySession(): Promise<'valid' | 'unauthorized' | 'offline'> {
+    const token = localStorage.getItem('ventrix_access_token');
+    if (!token) return 'unauthorized';
+    try {
+      const res = await this.fetchWithTimeout(
+        `${API_BASE}/auth/me`,
+        { headers: { Authorization: `Bearer ${token}` } },
+        15000
+      );
+      if (res.status === 401) {
+        this.logout();
+        return 'unauthorized';
+      }
+      if (!res.ok) return 'offline';
+      const user = await res.json();
+      localStorage.setItem('ventrix_user', JSON.stringify(user));
+      return 'valid';
+    } catch {
+      return 'offline';
     }
   }
 
@@ -283,6 +323,52 @@ class VentrixApiService {
     return defaultAgents;
   }
 
+  // Stream SSE validation events using Authorization header (never exposes JWT in URL)
+  async streamValidationEvents(
+    validationId: string,
+    onEvent: (payload: any) => void,
+    signal?: AbortSignal
+  ): Promise<void> {
+    const token = localStorage.getItem('ventrix_access_token');
+    if (!token) {
+      throw new Error('Authentication required to stream validation events.');
+    }
+    const res = await fetch(`${API_BASE}/validations/${validationId}/events`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'text/event-stream',
+      },
+      signal,
+    });
+    if (res.status === 401) {
+      this.logout();
+      throw new Error('Session expired.');
+    }
+    if (!res.ok || !res.body) {
+      throw new Error(`Failed to open validation event stream (HTTP ${res.status}).`);
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const chunks = buffer.split('\n\n');
+      buffer = chunks.pop() || '';
+      for (const chunk of chunks) {
+        const line = chunk.split('\n').find((l) => l.startsWith('data: '));
+        if (line) {
+          try {
+            onEvent(JSON.parse(line.slice(6)));
+          } catch {
+            // Skip malformed SSE event line
+          }
+        }
+      }
+    }
+  }
+
   // Retrieve comprehensive report from SQLite
   async getValidationReport(validationId?: string): Promise<ValidationReport> {
     const valId = validationId || this.getActiveValidationId();
@@ -416,7 +502,7 @@ class VentrixApiService {
     return [...this.report.pitchDeck];
   }
 
-  // Export presentation to PPTX file
+  // Export presentation to PPTX/PDF file
   async exportPresentation(deckId?: string, exportType: string = 'pptx'): Promise<string | null> {
     const id = deckId || this.getActiveValidationId();
     const res = await this.request<any>(`/decks/${id}/exports`, {
@@ -427,6 +513,31 @@ class VentrixApiService {
       return res.download_url;
     }
     return null;
+  }
+
+  async downloadExport(downloadUrl: string, fallbackFilename: string): Promise<boolean> {
+    try {
+      const fullUrl = downloadUrl.startsWith('http') ? downloadUrl : `${API_ORIGIN}${downloadUrl}`;
+      const token = localStorage.getItem('ventrix_access_token');
+      const res = await this.fetchWithTimeout(fullUrl, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) {
+        return false;
+      }
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objectUrl;
+      a.download = fallbackFilename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(objectUrl);
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
 

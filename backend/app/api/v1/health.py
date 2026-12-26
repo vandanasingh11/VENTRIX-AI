@@ -1,8 +1,7 @@
-import os
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import text
-from app.db.session import get_db
+from app.db.session import get_db, engine
 from app.core.config import settings
 
 router = APIRouter(tags=["Health & Readiness"])
@@ -14,7 +13,7 @@ def health_check():
         "status": "healthy",
         "service": settings.PROJECT_NAME,
         "version": settings.VERSION,
-        "database": "sqlite",
+        "database": engine.dialect.name,
     }
 
 
@@ -26,21 +25,25 @@ def readiness_check(db: Session = Depends(get_db)):
         if result != 1:
             raise Exception("Database query returned unexpected result")
 
-        # Check data directory write access
-        test_file = settings.DATA_DIR / ".ready_check"
-        test_file.touch()
-        if test_file.exists():
-            test_file.unlink()
+        storage_writable = False
+        try:
+            test_file = settings.DATA_DIR / ".ready_check"
+            test_file.touch()
+            if test_file.exists():
+                test_file.unlink()
+            storage_writable = True
+        except OSError:
+            storage_writable = False
 
         return {
             "status": "ready",
             "database_connected": True,
-            "database_type": "sqlite",
+            "database_type": engine.dialect.name,
             "foreign_keys_enforced": True,
-            "storage_writable": True,
+            "storage_writable": storage_writable,
         }
-    except Exception as e:
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"Service not ready: {str(e)}",
+            detail="Service not ready: database connectivity check failed.",
         )

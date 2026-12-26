@@ -77,12 +77,17 @@ app.include_router(debates_router, prefix=settings.API_V1_STR)
 app.include_router(decks_router, prefix=settings.API_V1_STR)
 
 
+# Warn loudly if production starts with placeholder secret key
+if not settings.is_dev_environment and settings.SECRET_KEY == "dev-local-only-set-SECRET_KEY-in-env":
+    logger.critical("SECURITY WARNING: SECRET_KEY is not set in production! Configure a strong SECRET_KEY in your host environment.")
+
+
 @app.get("/")
 def root():
     return {
         "service": settings.PROJECT_NAME,
         "tagline": settings.TAGLINE,
         "version": settings.VERSION,
-        "database": "sqlite",
+        "database": engine.dialect.name,
         "docs": "/docs",
     }

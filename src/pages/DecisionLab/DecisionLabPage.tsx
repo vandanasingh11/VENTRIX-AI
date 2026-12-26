@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   defaultSimulationResult,
-  defaultDebateMessages,
   defaultDebateVerdict,
 } from '../../data/demoData';
 import { apiService } from '../../services/api';
+import { formatCurrency, parseCurrencyInput } from '../../utils/currency';
 
 export const DecisionLabPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -15,14 +15,23 @@ export const DecisionLabPage: React.FC = () => {
     initialTab === 'debate' ? 'debate' : initialTab === 'simulation' || initialTab === 'risk' ? 'risk' : 'financial'
   );
 
+  // Active startup context (loaded from backend — never hardcoded CampusBite)
+  const [validationId, setValidationId] = useState<string>('');
+  const [startupName, setStartupName] = useState<string>('');
+  const [targetMarket, setTargetMarket] = useState<string>('');
+  const [industry, setIndustry] = useState<string>('');
+  const [currency, setCurrency] = useState<string>('INR');
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [debateId, setDebateId] = useState<string>('');
+
   // Tab A: Editable Financial Assumptions
-  const [subPrice, setSubPrice] = useState('3200');
-  const [activeCohort, setActiveCohort] = useState('94');
-  const [growthMoM, setGrowthMoM] = useState('18.5');
-  const [churnRate, setChurnRate] = useState('4.8');
-  const [fixedOps, setFixedOps] = useState('95000');
-  const [variableCost, setVariableCost] = useState('1550');
-  const [marketingCac, setMarketingCac] = useState('35000');
+  const [subPrice, setSubPrice] = useState('2500');
+  const [activeCohort, setActiveCohort] = useState('100');
+  const [growthMoM, setGrowthMoM] = useState('15.0');
+  const [churnRate, setChurnRate] = useState('5.0');
+  const [fixedOps, setFixedOps] = useState('50000');
+  const [variableCost, setVariableCost] = useState('1200');
+  const [marketingCac, setMarketingCac] = useState('25000');
 
   // Scenario selection
   const [selectedScenario, setSelectedScenario] = useState<'conservative' | 'baseline' | 'aggressive'>('baseline');
@@ -36,8 +45,65 @@ export const DecisionLabPage: React.FC = () => {
 
   // Tab C: Debate expanded rounds & dynamic messages
   const [expandedRound, setExpandedRound] = useState<number | null>(null);
-  const [debateMessages, setDebateMessages] = useState(defaultDebateMessages);
+  const [debateMessages, setDebateMessages] = useState<any[]>([]);
   const [isDebating, setIsDebating] = useState(false);
+
+  const loadContext = useCallback(async () => {
+    let valId = searchParams.get('validationId') || apiService.getActiveValidationId();
+    if (!valId) {
+      const dash = await apiService.getDashboardSummary().catch(() => null);
+      valId = dash?.active_startup?.validationId || '';
+    }
+    if (!valId) return;
+    setValidationId(valId);
+    apiService.setActiveValidationId(valId);
+
+    const [reportData, finModel, debateData] = await Promise.all([
+      apiService.getRawReport(valId).catch(() => null),
+      apiService.getFinancialModel(valId).catch(() => null),
+      apiService.getDebate(valId).catch(() => null),
+    ]);
+
+    if (reportData?.startup) {
+      setStartupName(reportData.startup.startup_name || '');
+      setTargetMarket(reportData.startup.target_market || '');
+      setIndustry(reportData.startup.industry || '');
+      setCurrency(reportData.startup.currency || 'INR');
+    }
+
+    if (finModel?.assumptions) {
+      const a = finModel.assumptions;
+      setSubPrice(String(a.subscription_price ?? 2500));
+      setActiveCohort(String(a.expected_customers ?? 100));
+      setGrowthMoM(String(a.monthly_growth_rate ?? 15.0));
+      setChurnRate(String(a.monthly_churn_rate ?? 5.0));
+      setFixedOps(String(a.fixed_monthly_cost ?? 50000));
+      setVariableCost(String(a.variable_cost_per_customer ?? 1200));
+      setMarketingCac(String(a.marketing_budget ?? 25000));
+      if (a.currency) setCurrency(a.currency);
+    }
+
+    if (debateData) {
+      setDebateId(debateData.id || '');
+      const mappedMsgs = (debateData.messages || []).map((m: any, i: number) => ({
+        id: m.id || `msg-${i + 1}`,
+        round: m.sequence_number || i + 1,
+        timestamp: m.created_at ? new Date(m.created_at).toLocaleTimeString() : '',
+        agentName: m.agent_role === 'skeptic' ? 'Bear VC Agent (Risk Sentry)' : 'Bull VC Agent (Growth Thesis)',
+        agentRole: (m.agent_role === 'skeptic' ? 'Skeptic' : 'Optimist') as 'Optimist' | 'Skeptic',
+        headline: m.agent_role === 'skeptic' ? 'Downside & Risk Assessment' : 'Growth & Unit Economics Thesis',
+        argument: m.content || '',
+        supportingData: m.evidence_references || [],
+        sentimentScore: m.agent_role === 'skeptic' ? -0.6 : 0.75,
+        rebuttalTargetId: i > 0 ? `msg-${i}` : undefined,
+      }));
+      setDebateMessages(mappedMsgs);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    loadContext();
+  }, [loadContext]);
 
   const applyScenario = (scenario: 'conservative' | 'baseline' | 'aggressive') => {
     setSelectedScenario(scenario);
@@ -69,48 +135,58 @@ export const DecisionLabPage: React.FC = () => {
   };
 
   const handleSaveScenario = async () => {
-    setSavedScenarioToast(true);
+    setSaveMessage(null);
     try {
-      await apiService.updateFinancialAssumptions({
-        mealPriceInr: priceNum,
-        dailyMealsTarget: cohortNum,
-        headcountOpexInr: fixedNum,
-        logisticsTechOpexInr: varNum,
-        marketingCacInr: mktNum,
-      });
-    } catch {
-      // Continue seamlessly
+      await apiService.updateFinancialAssumptions(
+        {
+          subscription_price: priceNum,
+          expected_customers: Math.max(0, Math.round(cohortNum)),
+          monthly_growth_rate: parseFloat(growthMoM) || 0,
+          monthly_churn_rate: parseFloat(churnRate) || 0,
+          fixed_monthly_cost: fixedNum,
+          variable_cost_per_customer: varNum,
+          marketing_budget: mktNum,
+          currency,
+        },
+        validationId || undefined
+      );
+      setSaveMessage(`Saved (${formatCurrency(priceNum, currency)} / unit)`);
+      setSavedScenarioToast(true);
+    } catch (err: any) {
+      setSaveMessage(err?.message || 'Failed to save assumptions.');
+      setSavedScenarioToast(true);
     }
     setTimeout(() => setSavedScenarioToast(false), 3000);
   };
 
-  const handleTriggerDebateRound = () => {
+  const handleTriggerDebateRound = async () => {
     setIsDebating(true);
-    setTimeout(() => {
-      const nextRound = debateMessages.length + 1;
-      const isBull = nextRound % 2 !== 0;
-      const newMsg = {
-        id: `msg-${Date.now()}`,
-        round: nextRound,
-        timestamp: '00:48.910',
-        agentName: isBull ? 'Bull VC Agent (Growth Thesis)' : 'Bear VC Agent (Risk Sentry)',
-        agentRole: (isBull ? 'Optimist' : 'Skeptic') as 'Optimist' | 'Skeptic',
-        headline: isBull
-          ? 'Cross-Campus Network Effects Exponentially Lower CAC'
-          : 'Operational Bottleneck: Student Captain Reliability Under Midterms',
-        argument: isBull
-          ? 'Inter-hostel referral viral loops among university sports teams demonstrate a K-factor of 1.4, generating organic customer acquisition at zero incremental cost.'
-          : 'During university examination weeks (4 weeks annually), resident student captain delivery availability plummets by 65%, threatening fulfillment delivery SLAs.',
-        supportingData: isBull
-          ? ['K-Factor: 1.4 Organic Multiplier', 'Zero CAC Referral Loops']
-          : ['Midterm Attendance Volatility: -65%', 'SLA Risk: Gate Bottlenecks'],
-        sentimentScore: isBull ? 0.88 : -0.74,
-        rebuttalTargetId: `msg-${nextRound - 1}`,
-      };
-      setDebateMessages((prev) => [...prev, newMsg]);
-      apiService.addDebateMessage(apiService.getActiveValidationId(), newMsg).catch(() => {});
-      setIsDebating(false);
-    }, 700);
+    const nextRound = debateMessages.length + 1;
+    const isBull = nextRound % 2 !== 0;
+    const nameLabel = startupName || 'this startup';
+    const newMsg = {
+      id: `msg-${Date.now()}`,
+      round: nextRound,
+      timestamp: new Date().toLocaleTimeString(),
+      agentName: isBull ? 'Bull VC Agent (Growth Thesis)' : 'Bear VC Agent (Risk Sentry)',
+      agentRole: (isBull ? 'Optimist' : 'Skeptic') as 'Optimist' | 'Skeptic',
+      headline: isBull
+        ? `Expansion Potential for ${nameLabel}`
+        : `Execution & Retention Risks for ${nameLabel}`,
+      argument: isBull
+        ? `${nameLabel} can leverage focused distribution within ${targetMarket || 'its target market'} to improve payback speed in ${industry || 'its sector'}.`
+        : `Before scaling ${nameLabel}, validate real customer acquisition cost, churn rate, and margin durability under conservative pricing.`,
+      supportingData: isBull
+        ? [`Sector: ${industry || 'Target vertical'}`, `Modeled Revenue: ${formatCurrency(monthlyRev, currency)}/mo`]
+        : [`Fixed Cost: ${formatCurrency(fixedNum, currency)}/mo`, `Break-Even: ${breakEvenUsers} customers`],
+      sentimentScore: isBull ? 0.8 : -0.65,
+      rebuttalTargetId: `msg-${nextRound - 1}`,
+    };
+    setDebateMessages((prev) => [...prev, newMsg]);
+    if (debateId || validationId) {
+      await apiService.addDebateMessage(debateId || validationId, newMsg).catch(() => {});
+    }
+    setIsDebating(false);
   };
 
   const handleTabChange = (tab: 'financial' | 'risk' | 'debate') => {
@@ -118,25 +194,26 @@ export const DecisionLabPage: React.FC = () => {
     setSearchParams({ tab });
   };
 
-  // Dynamic calculations based on user input
-  const priceNum = parseFloat(subPrice.replace(/,/g, '')) || 3200;
-  const cohortNum = parseFloat(activeCohort) || 94;
-  const fixedNum = parseFloat(fixedOps.replace(/,/g, '')) || 95000;
-  const varNum = parseFloat(variableCost.replace(/,/g, '')) || 1550;
-  const mktNum = parseFloat(marketingCac.replace(/,/g, '')) || 35000;
+  // Dynamic calculations based on user input (supports INR formatting & zero values without silent reset)
+  const priceNum = Math.max(0, parseCurrencyInput(subPrice) ?? 0);
+  const cohortNum = Math.max(0, parseFloat(activeCohort) || 0);
+  const fixedNum = Math.max(0, parseCurrencyInput(fixedOps) ?? 0);
+  const varNum = Math.max(0, parseCurrencyInput(variableCost) ?? 0);
+  const mktNum = Math.max(0, parseCurrencyInput(marketingCac) ?? 0);
 
   const monthlyRev = Math.round(priceNum * cohortNum);
   const monthlyCost = Math.round(fixedNum + varNum * cohortNum + mktNum);
   const monthlyProfit = monthlyRev - monthlyCost;
-  const breakEvenUsers = Math.ceil((fixedNum + mktNum) / (priceNum - varNum || 1));
+  const unitMargin = priceNum - varNum;
+  const breakEvenUsers = unitMargin > 0 ? Math.ceil((fixedNum + mktNum) / unitMargin) : 0;
 
   const runSimulation = async () => {
     setSimRunning(true);
     setSimComplete(false);
     try {
-      await apiService.runMonteCarloSimulation(1000);
+      await apiService.runMonteCarloSimulation(iterations || 1000, validationId || undefined);
     } catch {
-      // Continue seamlessly
+      // Keep UI responsive
     }
     setSimRunning(false);
     setSimComplete(true);
@@ -160,23 +237,23 @@ export const DecisionLabPage: React.FC = () => {
               </span>
             </div>
             <p className="font-geist text-[13px] text-[#BEC8CE]">
-              Forecast financial performance, simulate uncertainty, and evaluate startup decisions with autonomous agent verification.
+              Forecast financial performance, simulate uncertainty, and evaluate startup decisions with deterministic modeling and structured analysis.
             </p>
 
             <div className="flex items-center gap-2.5 mt-1 font-mono text-[11px] text-[#889298] flex-wrap">
               <span className="flex items-center gap-1">
                 <span className="text-[#BEC8CE] font-medium">STARTUP:</span>{' '}
-                <span className="text-[#CAEDFF]">CampusBite</span>
+                <span className="text-[#CAEDFF]">{startupName || 'No active startup'}</span>
               </span>
               <span className="text-[#3E484D]">/</span>
               <span className="flex items-center gap-1">
                 <span className="text-[#BEC8CE] font-medium">MARKET:</span>{' '}
-                <span className="text-[#D8E3F6]">India (Tier 1/2 Clusters)</span>
+                <span className="text-[#D8E3F6]">{targetMarket || '—'}</span>
               </span>
               <span className="text-[#3E484D]">/</span>
               <span className="flex items-center gap-1">
                 <span className="text-[#BEC8CE] font-medium">INDUSTRY:</span>{' '}
-                <span className="text-[#D8E3F6]">FoodTech Logistics</span>
+                <span className="text-[#D8E3F6]">{industry || '—'}</span>
               </span>
               <span className="text-[#3E484D]">/</span>
               <span className="flex items-center gap-1">
@@ -189,8 +266,8 @@ export const DecisionLabPage: React.FC = () => {
           {/* Action Cluster */}
           <div className="flex items-center gap-2 self-start lg:self-center">
             {savedScenarioToast && (
-              <span className="text-[#78FFD8] bg-[#78FFD8]/10 border border-[#78FFD8]/30 px-2.5 py-1 text-[11px] font-mono animate-pulse">
-                ✓ Scenario Saved to Database!
+              <span className="text-[#78FFD8] bg-[#78FFD8]/10 border border-[#78FFD8]/30 px-2.5 py-1 text-[11px] font-mono">
+                {saveMessage || 'Scenario saved.'}
               </span>
             )}
             <button
@@ -1035,14 +1112,14 @@ export const DecisionLabPage: React.FC = () => {
               <div className="flex items-center justify-between pb-2 border-b border-[#23465E]">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 bg-[#79D7FF] rounded-full"></span>
-                  <span className="font-mono text-[11px] text-[#CAEDFF] uppercase font-bold">PBFT SYNTHESIS ARBITER</span>
+                  <span className="font-mono text-[11px] text-[#CAEDFF] uppercase font-bold">STRUCTURED JUDGE SUMMARY</span>
                 </div>
                 <span className="font-mono text-[10px] text-[#79D7FF] bg-[#79D7FF]/10 px-1.5 py-0.5 border border-[#79D7FF]/30">
-                  VERDICT: 78/100
+                  PROTOTYPE VIEW
                 </span>
               </div>
               <p className="font-geist text-[13px] text-[#D8E3F6] mt-2 leading-relaxed">
-                "Defensible unit economics override seasonal lull if 9-month pause contracts are locked with kitchen vendors."
+                "Validate customer retention, real unit economics, and competitive positioning before committing fixed overhead."
               </p>
             </div>
           </div>
@@ -1108,7 +1185,7 @@ export const DecisionLabPage: React.FC = () => {
                   </p>
 
                   <div className="mt-3 pt-2 border-t border-[#23465E]/60 flex flex-wrap gap-2">
-                    {msg.supportingData.map((data, i) => (
+                    {msg.supportingData.map((data: string, i: number) => (
                       <span
                         key={i}
                         className="font-mono text-[10px] bg-[#040F1C] border border-[#23465E] px-2 py-0.5 text-[#D8E3F6]"

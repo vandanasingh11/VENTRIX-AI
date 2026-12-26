@@ -1,10 +1,19 @@
-import React, { useState } from 'react';
-import { defaultPitchSlides } from '../../data/demoData';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PitchSlide } from '../../types';
 import { apiService } from '../../services/api';
 
+type LoadedSlide = PitchSlide & { backendId?: string };
+
 export const PitchStudioPage: React.FC = () => {
-  const [slides, setSlides] = useState<PitchSlide[]>(defaultPitchSlides);
+  const [searchParams] = useSearchParams();
+  const [slides, setSlides] = useState<LoadedSlide[]>([]);
+  const [deckId, setDeckId] = useState<string>('');
+  const [deckTitle, setDeckTitle] = useState<string>('Pitch Deck');
+  const [startupName, setStartupName] = useState<string>('');
+  const [industry, setIndustry] = useState<string>('');
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedSlideId, setSelectedSlideId] = useState<number>(1);
   const [zoomLevel, setZoomLevel] = useState<'80%' | '100%' | 'fit'>('100%');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -17,13 +26,71 @@ export const PitchStudioPage: React.FC = () => {
   const [accentColor, setAccentColor] = useState<'cyan' | 'emerald' | 'blue'>('cyan');
   const [layoutArch, setLayoutArch] = useState<'STANDARD' | 'MINIMAL' | 'METRIC'>('STANDARD');
 
-  const currentSlide = slides.find((s) => s.id === selectedSlideId) || slides[0];
-
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setSavedToast(true);
     setTimeout(() => setSavedToast(false), 2500);
   };
+
+  const loadDeck = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      let valId = searchParams.get('validationId') || apiService.getActiveValidationId();
+      if (!valId) {
+        const dash = await apiService.getDashboardSummary();
+        valId = dash?.active_startup?.validationId || '';
+      }
+      if (!valId) {
+        setSlides([]);
+        setLoading(false);
+        return;
+      }
+      apiService.setActiveValidationId(valId);
+      const [deck, reportData] = await Promise.all([
+        apiService.getPitchDeck(valId),
+        apiService.getRawReport(valId).catch(() => null),
+      ]);
+      if (reportData?.startup) {
+        setStartupName(reportData.startup.startup_name || '');
+        setIndustry(reportData.startup.industry || '');
+      }
+      if (deck) {
+        setDeckId(deck.id);
+        setDeckTitle(deck.title || 'Investor Presentation');
+        if (!reportData?.startup?.startup_name && deck.title) {
+          setStartupName(deck.title.split('—')[0].trim());
+        }
+        const mapped: LoadedSlide[] = (deck.slides || []).map((s: any, idx: number) => ({
+          id: idx + 1,
+          backendId: s.id,
+          number: s.slide_number || String(idx + 1).padStart(2, '0'),
+          title: s.title || `Slide ${idx + 1}`,
+          summary: s.subtitle || '',
+          bullets: s.content_json?.bullets || [],
+          metrics: (s.content_json?.metrics || []).map((m: any) => ({
+            label: m.label || '',
+            value: String(m.value ?? ''),
+          })),
+          speakerNotes: s.speaker_notes || '',
+          theme: deck.theme || 'DARK',
+          type: s.slide_type || 'vision',
+        }));
+        setSlides(mapped);
+        setSelectedSlideId(1);
+      }
+    } catch (err: any) {
+      setLoadError(err?.message || 'Unable to load pitch deck.');
+    } finally {
+      setLoading(false);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    loadDeck();
+  }, [loadDeck]);
+
+  const currentSlide = slides.find((s) => s.id === selectedSlideId) || slides[0];
 
   const handleUpdateCurrentSlide = (field: keyof PitchSlide, value: any) => {
     setSlides((prev) =>
@@ -50,11 +117,23 @@ export const PitchStudioPage: React.FC = () => {
   };
 
   const handleSaveDeck = async () => {
+    if (!deckId || !currentSlide?.backendId) {
+      showToast('No active deck loaded to save.');
+      return;
+    }
     try {
-      await apiService.updatePitchSlide(currentSlide);
-      showToast('Deck saved.');
-    } catch {
-      showToast('Unable to save deck right now.');
+      await apiService.updatePitchSlide(deckId, currentSlide.backendId, {
+        title: currentSlide.title,
+        subtitle: currentSlide.summary,
+        content_json: {
+          bullets: currentSlide.bullets,
+          metrics: currentSlide.metrics,
+        },
+        speaker_notes: currentSlide.speakerNotes,
+      });
+      showToast('Slide saved to database!');
+    } catch (err: any) {
+      showToast(err?.message || 'Unable to save slide.');
     }
   };
 
@@ -92,13 +171,14 @@ export const PitchStudioPage: React.FC = () => {
   };
 
   const handleInvestorTone = () => {
+    const label = startupName || 'This venture';
     const institutionalBullets = [
-      'High-velocity capital efficiency driven by zero-CAC campus captain distribution networks.',
-      'Contractually defensible 9-month pause mechanics insulating from seasonal recess exposure.',
-      'Scalable modular dark kitchen mesh generating ₹34.20 net profit contribution per delivered batch.',
+      `${label} focuses on disciplined customer acquisition and repeatable distribution in ${industry || 'its target sector'}.`,
+      'Unit economics and retention milestones should be validated through a focused pilot before scaling fixed costs.',
+      'Capital deployment is tied to measurable conversion, margin contribution, and payback checkpoints.',
     ];
     handleUpdateCurrentSlide('bullets', institutionalBullets);
-    showToast('Recalibrated to Series A institutional tone!');
+    showToast('Updated slide bullets to investor tone.');
   };
 
   const handleExportPDF = () => {
@@ -106,21 +186,48 @@ export const PitchStudioPage: React.FC = () => {
   };
 
   const handleExportPPTX = async () => {
+    if (!deckId) {
+      showToast('No active deck to export.');
+      return;
+    }
     showToast('Generating Presentation PPTX...');
     try {
-      const downloadUrl = await apiService.exportPresentation();
+      const downloadUrl = await apiService.exportPresentation(deckId, 'pptx');
       if (downloadUrl) {
-        const downloaded = await apiService.downloadExport(downloadUrl, `Ventrix_AI_Deck.pptx`);
+        const safeName = (startupName || 'Ventrix_AI').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const downloaded = await apiService.downloadExport(downloadUrl, `${safeName}_Deck.pptx`);
         if (downloaded) {
           showToast('PPTX presentation downloaded!');
           return;
         }
       }
-    } catch {
-      // Handled below
+    } catch (err: any) {
+      showToast(err?.message || 'Export failed.');
+      return;
     }
     showToast('Export failed: backend server unavailable.');
   };
+
+  if (loading) {
+    return (
+      <div className="w-full flex-1 flex items-center justify-center bg-[#040F1C] p-8 font-mono text-[12px] text-[#79D7FF]">
+        Loading pitch deck...
+      </div>
+    );
+  }
+
+  if (loadError || slides.length === 0 || !currentSlide) {
+    return (
+      <div className="w-full flex-1 flex items-center justify-center bg-[#040F1C] p-8">
+        <div className="max-w-lg w-full bg-[#0B1928] border border-[#23465E] p-6 text-center flex flex-col gap-3">
+          <span className="font-mono text-[11px] text-[#79D7FF] uppercase">PITCH DECK STUDIO</span>
+          <p className="font-geist text-[14px] text-[#E8F3FA]">
+            {loadError || 'No pitch deck available yet. Submit a startup idea in AI Workspace first.'}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full flex-1 flex flex-col justify-start bg-[#040F1C] text-[#D8E3F6]">
@@ -132,18 +239,18 @@ export const PitchStudioPage: React.FC = () => {
               Pitch Deck Studio
             </h1>
             <span className="px-2 py-0.5 rounded bg-[#1F2B39] text-[#79D7FF] font-mono text-[11px] border border-[#79D7FF]/30">
-              DECK-CB-884
+              {deckId ? `DECK-${deckId.slice(0, 6).toUpperCase()}` : 'DECK'}
             </span>
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#78FFD8]/10 text-[#78FFD8] text-[11px] border border-[#78FFD8]/30 font-mono">
               <span className="w-1.5 h-1.5 rounded-full bg-[#78FFD8]"></span>
-              10 Slides Ready
+              {slides.length} Slides Ready
             </span>
           </div>
 
           <div className="flex items-center gap-4 text-[12px] text-[#BEC8CE] flex-wrap font-mono">
             <div className="flex items-center gap-1.5">
               <span className="material-symbols-outlined text-[15px] text-[#79D7FF]">apartment</span>
-              <span>Target: <strong className="text-[#D8E3F6] font-medium">CampusBite — Healthy Meal Subscription</strong></span>
+              <span>Target: <strong className="text-[#D8E3F6] font-medium">{deckTitle}</strong></span>
             </div>
             <span className="text-[#3E484D] hidden sm:inline">•</span>
             <div className="flex items-center gap-1.5">
@@ -318,7 +425,7 @@ export const PitchStudioPage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#78FFD8] shadow-[0_0_8px_rgba(115,249,211,0.9)]"></span>
                   <span className="text-[#79D7FF] tracking-widest uppercase font-semibold">
-                    CAMPUSBITE INVESTOR PRESENTATION // SEED DILIGENCE
+                    {(startupName || 'VENTRIX AI').toUpperCase()} INVESTOR PRESENTATION
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
@@ -337,10 +444,10 @@ export const PitchStudioPage: React.FC = () => {
                   </div>
                   <div className="flex flex-col">
                     <span className="text-[20px] font-bold tracking-[0.2em] text-[#CAEDFF] font-mono leading-none">
-                      CAMPUSBITE
+                      {(startupName || 'VENTRIX AI').toUpperCase()}
                     </span>
                     <span className="text-[10px] text-[#78FFD8] tracking-widest uppercase font-mono mt-0.5">
-                      Collegiate Food Infrastructure
+                      {industry || 'Venture Intelligence'}
                     </span>
                   </div>
                 </div>

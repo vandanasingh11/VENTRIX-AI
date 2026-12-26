@@ -23,24 +23,29 @@ class FinancialService:
         db: Session, validation_id: str, updates: FinancialAssumptionsUpdate
     ) -> FinancialAssumptions:
         assumptions = FinancialService.get_assumptions(db, validation_id)
+        update_data = updates.model_dump(exclude_unset=True)
+        if "subscription_price" in update_data and update_data["subscription_price"] is not None:
+            update_data["subscription_price"] = int(round(float(update_data["subscription_price"])))
+
         if not assumptions:
             assumptions = FinancialAssumptions(
                 validation_id=validation_id,
-                subscription_price=updates.subscription_price or 3200,
-                expected_customers=updates.expected_customers or 120,
-                monthly_growth_rate=updates.monthly_growth_rate or 15.0,
-                monthly_churn_rate=updates.monthly_churn_rate or 4.5,
-                customer_acquisition_cost=updates.customer_acquisition_cost or 320.0,
-                fixed_monthly_cost=updates.fixed_monthly_cost or 95000.0,
-                variable_cost_per_customer=updates.variable_cost_per_customer or 1650.0,
-                marketing_budget=updates.marketing_budget or 40000.0,
-                initial_investment=updates.initial_investment or 500000.0,
-                currency=updates.currency or "INR",
+                subscription_price=update_data.get("subscription_price") if update_data.get("subscription_price") is not None else 2500,
+                expected_customers=update_data.get("expected_customers") if update_data.get("expected_customers") is not None else 100,
+                monthly_growth_rate=update_data.get("monthly_growth_rate") if update_data.get("monthly_growth_rate") is not None else 15.0,
+                monthly_churn_rate=update_data.get("monthly_churn_rate") if update_data.get("monthly_churn_rate") is not None else 5.0,
+                customer_acquisition_cost=update_data.get("customer_acquisition_cost") if update_data.get("customer_acquisition_cost") is not None else 300.0,
+                fixed_monthly_cost=update_data.get("fixed_monthly_cost") if update_data.get("fixed_monthly_cost") is not None else 50000.0,
+                variable_cost_per_customer=update_data.get("variable_cost_per_customer") if update_data.get("variable_cost_per_customer") is not None else 1200.0,
+                marketing_budget=update_data.get("marketing_budget") if update_data.get("marketing_budget") is not None else 25000.0,
+                initial_investment=update_data.get("initial_investment") if update_data.get("initial_investment") is not None else 500000.0,
+                currency=update_data.get("currency") or "INR",
             )
             db.add(assumptions)
         else:
-            for field, val in updates.model_dump(exclude_unset=True).items():
-                setattr(assumptions, field, val)
+            for field, val in update_data.items():
+                if val is not None:
+                    setattr(assumptions, field, val)
 
         db.commit()
         db.refresh(assumptions)

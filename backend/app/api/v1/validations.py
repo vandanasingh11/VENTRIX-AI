@@ -74,27 +74,31 @@ async def stream_validation_events(
     Authenticated Server-Sent Events (SSE) endpoint for Live AI Agent Command Center.
     Uses standard Authorization: Bearer header (via fetch streaming) — never exposes JWTs in URLs or logs.
     """
-    get_owned_validation(db, validation_id, current_user)
+    session = get_owned_validation(db, validation_id, current_user)
+    startup = session.startup
+    s_name = startup.startup_name if startup else "Startup"
+    s_industry = startup.industry if startup else "target sector"
+    s_market = startup.target_market if startup else "target market"
 
     async def event_generator():
         stages = [
-            ("01. INGESTION", 15, "Market Research Agent crawling collegiate databases..."),
-            ("02. COMPETITORS", 35, "6 Indian meal subscription competitors indexed & tagged."),
-            ("03. MODELING", 58, "Synthesizing D2C vs. cafeteria unit margins across Mumbai zones."),
-            ("04. AUDIT", 78, "PBFT Consensus arbiter validating evidence claims."),
-            ("05. DEBATE", 92, "Adversarial dialectic stress-testing summer vacation retention."),
-            ("06. REPORT", 100, "Validation complete. 78/100 viability score verified."),
+            ("01. INGESTION", 15, f"Loaded startup context for {s_name} ({s_industry})."),
+            ("02. COMPETITORS", 35, f"Mapping competitive landscape for {s_name} in {s_market}."),
+            ("03. MODELING", 58, f"Calculating deterministic 12-month projections for {s_name}."),
+            ("04. AUDIT", 78, f"Auditing evidence readiness for {s_name} claims."),
+            ("05. DEBATE", 92, f"Synthesizing optimist vs. skeptic arguments for {s_name}."),
+            ("06. REPORT", 100, f"Validation session ready for {s_name}."),
         ]
         for stage_name, pct, msg in stages:
             payload = {
                 "validation_id": validation_id,
+                "startup_name": s_name,
                 "stage": stage_name,
                 "progress": pct,
                 "message": msg,
-                "timestamp": "10:42:18",
             }
             yield f"data: {json.dumps(payload)}\n\n"
-            await asyncio.sleep(1.0)
+            await asyncio.sleep(0.25)
 
     return StreamingResponse(
         event_generator(),

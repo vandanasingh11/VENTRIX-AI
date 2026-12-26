@@ -138,10 +138,10 @@ export const CrystalCubeVisual: React.FC<CrystalCubeVisualProps> = ({
           <div className="hidden sm:flex absolute top-6 sm:top-8 right-4 sm:right-6 z-20 flex-col items-end font-mono pointer-events-none">
             <div className="bg-[#0B1928]/90 border border-[#79D7FF]/60 px-2.5 py-1.5 backdrop-blur-sm text-right shadow-[0_0_15px_rgba(121,215,255,0.15)]">
               <div className="flex items-center justify-end gap-1.5">
-                <span className="text-[10px] text-[#79D7FF] font-semibold uppercase tracking-wider">AGENT CONVERGENCE: 98.4%</span>
+                <span className="text-[10px] text-[#79D7FF] font-semibold uppercase tracking-wider">DETERMINISTIC ENGINE</span>
                 <span className="w-1.5 h-1.5 bg-[#79D7FF]"></span>
               </div>
-              <div className="text-[9px] text-[#91A9BC] mt-0.5">CONSENSUS PROTOCOL: PBFT-VERIFIED</div>
+              <div className="text-[9px] text-[#91A9BC] mt-0.5">STRUCTURED SYNTHESIS // BASELINE</div>
             </div>
             {/* Hairline SVG Connector */}
             <svg className="w-24 h-12 text-[#79D7FF]/70" fill="none" viewBox="0 0 96 48">

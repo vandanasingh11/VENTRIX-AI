@@ -27,9 +27,9 @@ export const TopNavigation: React.FC = () => {
   ];
 
   const searchableItems = [
-    { title: 'CampusBite (Target #CB-884)', desc: 'Active Hyperlocal FoodTech Validation', path: '/dashboard' },
+    { title: 'Active Startup Validation', desc: 'Master Intelligence Dashboard', path: '/dashboard' },
     { title: 'New Startup Validation Form', desc: 'Initialize AI Agent Analysis', path: '/workspace' },
-    { title: 'Live AI Agent Orchestrator', desc: 'Real-time 9-Agent Synthesis Pipeline', path: '/workspace' },
+    { title: 'Validation Workflow', desc: 'Structured 9-Module Analysis Pipeline', path: '/workspace' },
     { title: 'Intelligence Report & Feasibility', desc: 'TAM/SAM/SOM, SWOT, Evidence Audit', path: '/report' },
     { title: 'Financial Forecast & Projections', desc: '12-Month Break-even & Cashflow', path: '/decision-lab?tab=financial' },
     { title: 'Monte Carlo Risk Simulation', desc: '5,000 Iteration Gaussian Dispersion', path: '/decision-lab?tab=risk' },
@@ -279,8 +279,8 @@ export const TopNavigation: React.FC = () => {
                     <span className="text-[#78FFD8]">18ms (Nominal)</span>
                   </div>
                   <div className="flex justify-between py-1">
-                    <span className="text-[#91A9BC]">ACTIVE VENTURE:</span>
-                    <span className="text-[#E8F3FA]">CampusBite</span>
+                    <span className="text-[#91A9BC]">STATUS:</span>
+                    <span className="text-[#36C7A3]">Authenticated</span>
                   </div>
                 </div>
                 <div className="flex flex-col gap-1.5 mt-2">

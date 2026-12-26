@@ -1,13 +1,135 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { defaultValidationReport } from '../../data/demoData';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { apiService } from '../../services/api';
+import { formatCurrency } from '../../utils/currency';
+
+interface ReportApiPayload {
+  startup: {
+    id: string;
+    startup_name: string;
+    description: string;
+    industry: string;
+    target_audience: string;
+    target_market: string;
+    business_model: string;
+    estimated_budget: string;
+    currency: string;
+  } | null;
+  validation_id: string;
+  validation_status: string;
+  report: {
+    id: string;
+    validation_id: string;
+    startup_name?: string;
+    viability_score: number;
+    executive_summary: string;
+    market_summary: string;
+    competitor_summary: string;
+    financial_summary: string;
+    risk_summary: string;
+    evidence_summary: string;
+    recommendations: string[];
+    scoring_breakdown: Record<string, number>;
+    generated_at: string;
+  } | null;
+  market: {
+    market_summary: string;
+    tam_value: string;
+    sam_value: string;
+    som_value: string;
+    currency: string;
+    growth_rate: number;
+    target_segments: string[];
+    market_opportunities: { opportunity: string; impact: string }[];
+    market_challenges: { challenge: string; severity: string }[];
+    recommendations: string[];
+    assumptions: string[];
+  } | null;
+  competitor: {
+    summary: string;
+    competitive_position: string;
+    differentiation_strategy: string;
+    recommendations: string[];
+    competitors?: {
+      id: string;
+      competitor_name: string;
+      website?: string;
+      description: string;
+      pricing_model: string;
+      strengths: string[];
+      weaknesses: string[];
+      market_position: string;
+      source_references: string[];
+    }[];
+  } | null;
+  swot: {
+    strengths: { item: string; category?: string }[];
+    weaknesses: { item: string; category?: string }[];
+    opportunities: { item: string; category?: string }[];
+    threats: { item: string; category?: string }[];
+  } | null;
+  risks: {
+    id: string;
+    risk_name: string;
+    category: string;
+    description: string;
+    likelihood: string;
+    impact: string;
+    priority: string;
+    mitigation_strategy: string;
+  }[];
+  evidence_claims: {
+    id: string;
+    claim_text: string;
+    evidence_status: string;
+    confidence_score: number;
+    verification_notes: string;
+  }[];
+}
 
 export const ReportPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<'overview' | 'market' | 'competitors' | 'swot' | 'evidence'>('overview');
-  const [checkedActions, setCheckedActions] = useState<Record<number, boolean>>({ 0: true });
-  const [copiedHash, setCopiedHash] = useState<string | null>(null);
-  const report = defaultValidationReport;
+  const [checkedActions, setCheckedActions] = useState<Record<number, boolean>>({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [data, setData] = useState<ReportApiPayload | null>(null);
+
+  const requestedValId = searchParams.get('validationId') || apiService.getActiveValidationId();
+
+  const loadReport = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      let targetValId = searchParams.get('validationId') || apiService.getActiveValidationId();
+      if (!targetValId) {
+        // Check if the authenticated user already has a startup/validation
+        const dash = await apiService.getDashboardSummary();
+        targetValId = dash?.active_startup?.validationId || '';
+      }
+      if (!targetValId) {
+        setData(null);
+        setLoading(false);
+        return;
+      }
+      const res = await apiService.getRawReport(targetValId);
+      apiService.setActiveValidationId(targetValId);
+      if (res?.startup?.id) {
+        apiService.setActiveStartupId(res.startup.id);
+      }
+      setData(res);
+    } catch (err: any) {
+      setError(err?.message || 'Unable to load validation report.');
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    loadReport();
+  }, [loadReport]);
 
   const toggleAction = (idx: number) => {
     setCheckedActions((prev) => ({
@@ -16,71 +138,130 @@ export const ReportPage: React.FC = () => {
     }));
   };
 
-  const handleCopyHash = (hash: string) => {
-    navigator.clipboard.writeText(hash);
-    setCopiedHash(hash);
-    setTimeout(() => setCopiedHash(null), 2000);
-  };
+  if (loading) {
+    return (
+      <div className="w-full flex-1 flex items-center justify-center bg-[#081421] p-8">
+        <div className="flex items-center gap-3 font-mono text-[12px] text-[#79D7FF] uppercase tracking-wider">
+          <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>
+          <span>Loading validation report...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="w-full flex-1 flex items-center justify-center bg-[#081421] p-8">
+        <div className="max-w-lg w-full bg-[#0B1928] border border-[#FF5C5C]/50 p-6 flex flex-col gap-3">
+          <span className="font-mono text-[11px] text-[#FFB4AB] uppercase tracking-wider">REPORT LOAD ERROR</span>
+          <p className="font-geist text-[14px] text-[#E8F3FA]">{error}</p>
+          <div className="flex gap-2 mt-2">
+            <button
+              onClick={loadReport}
+              className="px-4 py-2 bg-[#79D7FF] text-[#050D17] font-mono text-[11px] font-bold uppercase cursor-pointer"
+            >
+              Retry
+            </button>
+            <button
+              onClick={() => navigate('/workspace')}
+              className="px-4 py-2 bg-[#15202E] text-[#D8E3F6] border border-[#23465E] font-mono text-[11px] uppercase cursor-pointer"
+            >
+              New Validation
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!data || !data.report) {
+    return (
+      <div className="w-full flex-1 flex items-center justify-center bg-[#081421] p-8">
+        <div className="max-w-lg w-full bg-[#0B1928] border border-[#23465E] p-6 flex flex-col gap-3 text-center">
+          <span className="font-mono text-[11px] text-[#79D7FF] uppercase tracking-wider">NO ACTIVE REPORT</span>
+          <h2 className="font-space text-xl text-[#E8F3FA] font-bold">No Validation Report Found</h2>
+          <p className="font-geist text-[13px] text-[#91A9BC]">
+            Submit a startup idea in the AI Workspace to generate a startup-specific intelligence report.
+          </p>
+          <button
+            onClick={() => navigate('/workspace')}
+            className="mt-2 px-5 py-2.5 bg-[#79D7FF] text-[#050D17] font-mono text-[11px] font-bold uppercase cursor-pointer self-center"
+          >
+            Initialize Startup Validation
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const startup = data.startup;
+  const report = data.report;
+  const startupName = startup?.startup_name || report.startup_name || 'Startup';
+  const currency = startup?.currency || data.market?.currency || 'INR';
+  const viability = Math.round(report.viability_score || 0);
+  const scoreLabel = viability >= 75 ? 'Strong Proceed' : viability >= 55 ? 'Conditional Proceed' : 'Validate Further';
+  const breakdown = report.scoring_breakdown || {};
+  const valQuery = `?validationId=${encodeURIComponent(data.validation_id || requestedValId)}`;
+  const competitors = data.competitor?.competitors || [];
+  const riskCount = data.risks?.length || 0;
+  const evidenceCount = data.evidence_claims?.length || 0;
 
   return (
     <div className="w-full flex-1 flex flex-col justify-start bg-[#081421]">
       {/* SHARED REPORT TELEMETRY HEADER */}
       <section className="w-full bg-[#040F1C] border-b border-[#23465E] px-6 py-4">
         <div className="w-full max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          {/* Title & Target Details */}
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2.5 flex-wrap">
               <span className="font-space text-2xl text-[#CAEDFF] tracking-tight font-bold">
                 Startup Intelligence Report
               </span>
               <span className="px-2 py-0.5 bg-[#59E2BC]/10 text-[#78FFD8] font-mono text-[10px] uppercase tracking-wider border border-[#59E2BC]/30">
-                SYNTH_AUDIT_PASS // CONF: {report.confidenceScore}%
+                {data.validation_status.toUpperCase()}
               </span>
               <span className="font-mono text-[10px] text-[#91A9BC]">
-                REF: {report.refCode}
+                ID: {data.validation_id.slice(0, 8).toUpperCase()}
               </span>
             </div>
             <p className="font-geist text-[13px] text-[#91A9BC]">
-              Comprehensive AI-powered startup feasibility assessment &amp; multi-agent validation synthesis.
+              Structured startup feasibility report grounded in your submitted idea and deterministic financial modeling.
             </p>
 
             {/* Dynamic Target Context Strip */}
             <div className="flex items-center gap-2 flex-wrap mt-1">
               <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#111C2A] text-[#D8E3F6] border border-[#23465E]/60 text-[11px] font-mono">
                 <span className="text-[#889298] uppercase">Startup:</span>
-                <span className="text-[#CAEDFF] font-semibold">{report.startupName}</span>
+                <span className="text-[#CAEDFF] font-semibold">{startupName}</span>
               </div>
               <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#111C2A] text-[#D8E3F6] border border-[#23465E]/60 text-[11px] font-mono">
                 <span className="text-[#889298] uppercase">Industry:</span>
-                <span className="text-[#90CDFF]">{report.industry}</span>
+                <span className="text-[#90CDFF]">{startup?.industry || 'Not specified'}</span>
               </div>
               <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#111C2A] text-[#D8E3F6] border border-[#23465E]/60 text-[11px] font-mono">
                 <span className="text-[#889298] uppercase">Market:</span>
-                <span className="text-[#D8E3F6]">{report.marketCluster}</span>
+                <span className="text-[#D8E3F6]">{startup?.target_market || 'Not specified'}</span>
               </div>
               <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#111C2A] text-[#D8E3F6] border border-[#23465E]/60 text-[11px] font-mono">
-                <span className="text-[#889298] uppercase">Validation:</span>
-                <span className="text-[#78FFD8] flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#78FFD8]"></span>
-                  Analysis Complete
+                <span className="text-[#889298] uppercase">Budget:</span>
+                <span className="text-[#78FFD8]">
+                  {startup?.estimated_budget ? formatCurrency(startup.estimated_budget, currency) : 'Not specified'}
                 </span>
               </div>
               <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#1F2B39] text-[#CAEDFF] border border-[#79D7FF]/40 text-[11px] font-mono">
-                <span className="text-[#889298] uppercase">Viability Score:</span>
-                <span className="text-[#78FFD8] font-bold">{report.viabilityScore} / 100</span>
-                <span className="text-[#73F9D3] font-medium">[Strong Proceed]</span>
+                <span className="text-[#889298] uppercase">Viability:</span>
+                <span className="text-[#78FFD8] font-bold">{report.viability_score} / 100</span>
+                <span className="text-[#73F9D3] font-medium">[{scoreLabel}]</span>
               </div>
             </div>
           </div>
 
-          {/* Header Action Controls */}
-          <div className="flex items-center gap-2 self-start lg:self-center shrink-0">
+          <div className="flex items-center gap-2 self-start lg:self-center shrink-0 flex-wrap">
             <button
-              onClick={() => navigate('/decision-lab')}
+              onClick={() => navigate(`/decision-lab${valQuery}`)}
               className="px-3.5 py-2 bg-[#15202E] text-[#D8E3F6] font-mono text-[11px] hover:bg-[#1F2B39] border border-[#23465E] transition-colors flex items-center gap-1.5 cursor-pointer uppercase"
             >
               <span className="material-symbols-outlined text-[16px]">compare_arrows</span>
-              <span>COMPARE SCENARIOS</span>
+              <span>DECISION LAB</span>
             </button>
             <button
               onClick={() => window.print()}
@@ -90,726 +271,276 @@ export const ReportPage: React.FC = () => {
               <span>EXPORT [PDF]</span>
             </button>
             <button
-              onClick={() => navigate('/pitch-studio')}
+              onClick={() => navigate(`/pitch-studio${valQuery}`)}
               className="px-4 py-2 bg-[#79D7FF] text-[#002030] font-mono text-[11px] font-bold hover:bg-[#90CDFF] transition-colors flex items-center gap-1.5 shadow-[0_0_12px_rgba(121,215,255,0.3)] cursor-pointer uppercase"
             >
               <span className="material-symbols-outlined text-[16px]">bolt</span>
-              <span>GENERATE PITCH DECK [v2.4]</span>
+              <span>PITCH DECK</span>
             </button>
           </div>
         </div>
       </section>
 
-      {/* SHARED SUB-NAVIGATION HORIZONTAL TAB BAR */}
+      {/* SUB-NAVIGATION TABS */}
       <nav aria-label="Intelligence Modules" className="w-full bg-[#111C2A] border-b border-[#23465E] px-6 sticky top-14 z-40">
         <div className="w-full max-w-[1600px] mx-auto flex items-center gap-1 overflow-x-auto no-scrollbar font-mono text-[11px]">
-          <button
-            onClick={() => setActiveTab('overview')}
-            className={`px-4 py-3 uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer ${
-              activeTab === 'overview'
-                ? 'bg-[#1F2B39] text-[#79D7FF] font-semibold border-b-2 border-[#79D7FF]'
-                : 'text-[#BEC8CE] hover:text-[#D8E3F6] hover:bg-[#15202E]'
-            }`}
-          >
-            <span className="text-[#78FFD8] font-bold">01</span>
-            <span>Overview</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('market')}
-            className={`px-4 py-3 uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer ${
-              activeTab === 'market'
-                ? 'bg-[#1F2B39] text-[#79D7FF] font-semibold border-b-2 border-[#79D7FF]'
-                : 'text-[#BEC8CE] hover:text-[#D8E3F6] hover:bg-[#15202E]'
-            }`}
-          >
-            <span className="text-[#889298]">02</span>
-            <span>Market Intelligence</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('competitors')}
-            className={`px-4 py-3 uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer ${
-              activeTab === 'competitors'
-                ? 'bg-[#1F2B39] text-[#79D7FF] font-semibold border-b-2 border-[#79D7FF]'
-                : 'text-[#BEC8CE] hover:text-[#D8E3F6] hover:bg-[#15202E]'
-            }`}
-          >
-            <span className="text-[#889298]">03</span>
-            <span>Competitor Analysis</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('swot')}
-            className={`px-4 py-3 uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer ${
-              activeTab === 'swot'
-                ? 'bg-[#1F2B39] text-[#79D7FF] font-semibold border-b-2 border-[#79D7FF]'
-                : 'text-[#BEC8CE] hover:text-[#D8E3F6] hover:bg-[#15202E]'
-            }`}
-          >
-            <span className="text-[#889298]">04</span>
-            <span>SWOT &amp; Risk</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#3898D7]"></span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('evidence')}
-            className={`px-4 py-3 uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer ${
-              activeTab === 'evidence'
-                ? 'bg-[#1F2B39] text-[#79D7FF] font-semibold border-b-2 border-[#79D7FF]'
-                : 'text-[#BEC8CE] hover:text-[#D8E3F6] hover:bg-[#15202E]'
-            }`}
-          >
-            <span className="text-[#889298]">05</span>
-            <span>Evidence Audit</span>
-          </button>
+          {[
+            { id: 'overview', num: '01', label: 'Overview' },
+            { id: 'market', num: '02', label: 'Market Intelligence' },
+            { id: 'competitors', num: '03', label: 'Competitor Analysis' },
+            { id: 'swot', num: '04', label: 'SWOT & Risk' },
+            { id: 'evidence', num: '05', label: 'Evidence Audit' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id as any)}
+              className={`px-4 py-3 uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+                activeTab === tab.id
+                  ? 'bg-[#1F2B39] text-[#79D7FF] font-semibold border-b-2 border-[#79D7FF]'
+                  : 'text-[#BEC8CE] hover:text-[#D8E3F6] hover:bg-[#15202E]'
+              }`}
+            >
+              <span className={activeTab === tab.id ? 'text-[#78FFD8] font-bold' : 'text-[#889298]'}>{tab.num}</span>
+              <span>{tab.label}</span>
+            </button>
+          ))}
         </div>
       </nav>
 
-      {/* TAB CONTENT VIEWPORT */}
+      {/* TAB CONTENT */}
       <div className="w-full max-w-[1600px] mx-auto px-6 py-6 flex flex-col gap-6">
-        {/* ========================================================================= */}
-        {/* TAB 01: OVERVIEW PANE                                                     */}
-        {/* ========================================================================= */}
         {activeTab === 'overview' && (
           <div className="flex flex-col gap-6">
-            {/* TOP KPI SUMMARY ROW */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              {/* KPI 1 */}
-              <div className="bg-[#111C2A] border border-[#23465E] p-4 flex flex-col justify-between">
-                <div className="flex items-center justify-between font-mono text-[10px] text-[#889298] uppercase">
-                  <span>Overall Viability</span>
-                  <span className="material-symbols-outlined text-[16px] text-[#78FFD8]">speed</span>
-                </div>
-                <div className="flex items-center gap-4 my-2">
-                  <div className="relative w-12 h-12 shrink-0">
-                    <svg className="w-12 h-12 -rotate-90" viewBox="0 0 36 36">
-                      <path className="text-[#2A3644]" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3"></path>
-                      <path className="text-[#78FFD8]" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeDasharray="78, 100" strokeLinecap="round" strokeWidth="3"></path>
-                    </svg>
-                    <span className="absolute inset-0 flex items-center justify-center font-mono text-[14px] text-[#CAEDFF] font-bold">78</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="font-mono text-[11px] text-[#78FFD8] uppercase font-bold">Strong Proceed</span>
-                    <span className="font-geist text-[11px] text-[#BEC8CE]">Pilot ready (Cohort: 500)</span>
-                  </div>
-                </div>
-                <span className="font-mono text-[10px] text-[#889298]">Confidence: High (94.2%)</span>
-              </div>
-
-              {/* KPI 2 */}
-              <div className="bg-[#111C2A] border border-[#23465E] p-4 flex flex-col justify-between">
-                <div className="flex items-center justify-between font-mono text-[10px] text-[#889298] uppercase">
-                  <span>Evidence Score</span>
-                  <span className="material-symbols-outlined text-[16px] text-[#CAEDFF]">fact_check</span>
-                </div>
-                <div className="my-2">
-                  <div className="flex items-baseline gap-1">
-                    <span className="font-space text-2xl text-[#CAEDFF] font-bold">86</span>
-                    <span className="font-mono text-[12px] text-[#889298]">/100</span>
-                  </div>
-                  <div className="w-full bg-[#2A3644] h-1.5 mt-1 rounded-full overflow-hidden">
-                    <div className="bg-[#CAEDFF] h-1.5 w-[86%]"></div>
-                  </div>
-                </div>
-                <span className="font-mono text-[10px] text-[#78FFD8]">42 Claims Audited // 0 Hallucinations</span>
-              </div>
-
-              {/* KPI 3 */}
-              <div className="bg-[#111C2A] border border-[#23465E] p-4 flex flex-col justify-between">
-                <div className="flex items-center justify-between font-mono text-[10px] text-[#889298] uppercase">
-                  <span>Market Opportunity</span>
-                  <span className="material-symbols-outlined text-[16px] text-[#90CDFF]">trending_up</span>
-                </div>
-                <div className="my-2">
-                  <span className="font-space text-2xl text-[#90CDFF] font-bold">Promising</span>
-                  <span className="font-geist text-[11px] text-[#BEC8CE] mt-0.5 block">Tier-1 uni-cluster focus</span>
-                </div>
-                <span className="font-mono text-[10px] text-[#90CDFF]">CAGR: +18.4% (2024-2029)</span>
-              </div>
-
-              {/* KPI 4 */}
-              <div className="bg-[#111C2A] border border-[#23465E] p-4 flex flex-col justify-between">
-                <div className="flex items-center justify-between font-mono text-[10px] text-[#889298] uppercase">
-                  <span>Competition Level</span>
-                  <span className="material-symbols-outlined text-[16px] text-[#BEC8CE]">shield</span>
-                </div>
-                <div className="my-2">
-                  <span className="font-space text-2xl text-[#CAEDFF] font-bold">Moderate</span>
-                  <span className="font-geist text-[11px] text-[#BEC8CE] mt-0.5 block">Unorganized tiffins vs apps</span>
-                </div>
-                <span className="font-mono text-[10px] text-[#889298]">4 High-Moat Spaces</span>
-              </div>
-
-              {/* KPI 5 */}
-              <div className="bg-[#111C2A] border border-[#23465E] p-4 flex flex-col justify-between">
-                <div className="flex items-center justify-between font-mono text-[10px] text-[#889298] uppercase">
-                  <span>Financial Risk</span>
-                  <span className="material-symbols-outlined text-[16px] text-[#FFB4AB]">warning</span>
-                </div>
-                <div className="my-2">
-                  <span className="font-space text-2xl text-[#FFB4AB] font-bold">Medium</span>
-                  <span className="font-geist text-[11px] text-[#BEC8CE] mt-0.5 block">Sensitivity: Summer Recess</span>
-                </div>
-                <span className="font-mono text-[10px] text-[#FFB4AB]">Payback: 14 Months</span>
-              </div>
-            </div>
-
-            {/* MAIN OVERVIEW SPLIT LAYOUT */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              {/* Left 8 Cols (Executive Synthesis, Key Opportunities, Risks) */}
-              <div className="lg:col-span-8 flex flex-col gap-6">
-                {/* Executive Synthesis Panel */}
-                <div className="bg-[#111C2A] border border-[#23465E] p-5">
-                  <div className="flex items-center justify-between pb-3 border-b border-[#23465E]">
-                    <div className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[#CAEDFF] text-[18px]">terminal</span>
-                      <span className="font-space text-[18px] text-[#D8E3F6] font-semibold">Executive Synthesis</span>
-                    </div>
-                    <span className="font-mono text-[10px] text-[#78FFD8]">SYNTH_ID: AGENT_ORCH_V3</span>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
-                    <div className="bg-[#15202E] border border-[#23465E] p-3.5">
-                      <span className="font-mono text-[10px] text-[#889298] uppercase block mb-1">Business Concept</span>
-                      <p className="font-geist text-[13px] text-[#D8E3F6] leading-relaxed">
-                        Batch-delivered, subscription meal plan targeting university hostel clusters at ₹120/meal flat rate.
-                      </p>
-                    </div>
-                    <div className="bg-[#15202E] border border-[#23465E] p-3.5">
-                      <span className="font-mono text-[10px] text-[#889298] uppercase block mb-1">Target Audience</span>
-                      <p className="font-geist text-[13px] text-[#D8E3F6] leading-relaxed">
-                        Hostel residents (18-24 yrs) chronically dissatisfied with college mess quality and high delivery surcharges.
-                      </p>
-                    </div>
-                    <div className="bg-[#15202E] border border-[#23465E] p-3.5">
-                      <span className="font-mono text-[10px] text-[#889298] uppercase block mb-1">Monetization</span>
-                      <p className="font-geist text-[13px] text-[#D8E3F6] leading-relaxed">
-                        Pre-paid monthly &amp; semester dining passes (₹2,499 - ₹4,800/mo) with automated rollover tokens and zero delivery fee.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Validated Opportunities */}
-                  <div className="mt-5">
-                    <span className="font-mono text-[11px] text-[#CAEDFF] uppercase tracking-wider block mb-3 font-semibold">
-                      Key Validated Opportunities
-                    </span>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                      <div className="bg-[#15202E] border border-[#23465E] p-3.5 flex flex-col justify-between">
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="font-mono text-[10px] text-[#78FFD8] font-bold">OPP_01</span>
-                          <span className="font-mono text-[10px] text-[#78FFD8]">92% CONF</span>
-                        </div>
-                        <span className="font-geist text-[13px] text-[#D8E3F6] font-medium">Chronic Mess Dissatisfaction</span>
-                        <p className="font-geist text-[11px] text-[#BEC8CE] mt-1">
-                          78% of surveyed hostelers report skipping mess meals 3+ times weekly due to hygiene and monotony.
-                        </p>
-                      </div>
-                      <div className="bg-[#15202E] border border-[#23465E] p-3.5 flex flex-col justify-between">
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="font-mono text-[10px] text-[#78FFD8] font-bold">OPP_02</span>
-                          <span className="font-mono text-[10px] text-[#78FFD8]">88% CONF</span>
-                        </div>
-                        <span className="font-geist text-[13px] text-[#D8E3F6] font-medium">Dense Term Retention</span>
-                        <p className="font-geist text-[11px] text-[#BEC8CE] mt-1">
-                          Academic semester calendars allow predictable 90-day subscription lock-ins with negligible CAC after day 14.
-                        </p>
-                      </div>
-                      <div className="bg-[#15202E] border border-[#23465E] p-3.5 flex flex-col justify-between">
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="font-mono text-[10px] text-[#78FFD8] font-bold">OPP_03</span>
-                          <span className="font-mono text-[10px] text-[#78FFD8]">84% CONF</span>
-                        </div>
-                        <span className="font-geist text-[13px] text-[#D8E3F6] font-medium">Micro-Kitchen Hubs</span>
-                        <p className="font-geist text-[11px] text-[#BEC8CE] mt-1">
-                          Drop locations within 400m of campus gates bypass aggregator delivery fee inflation (₹35-₹50 saved/drop).
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Critical Failure Risks */}
-                <div className="bg-[#111C2A] border border-[#23465E] p-5">
-                  <div className="flex items-center justify-between pb-3 border-b border-[#23465E]">
-                    <div className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[#FFB4AB] text-[18px]">warning</span>
-                      <span className="font-space text-[18px] text-[#D8E3F6] font-semibold">Critical Failure Risks &amp; Mitigation</span>
-                    </div>
-                    <span className="font-mono text-[10px] text-[#FFB4AB]">ADVERSARIAL STRESS TEST</span>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
-                    <div className="bg-[#15202E] border border-[#23465E] p-3.5 flex flex-col justify-between">
-                      <div className="flex items-center justify-between mb-1 font-mono text-[10px]">
-                        <span className="text-[#FFB4AB] font-bold">RISK_01</span>
-                        <span className="text-[#FFB4AB]">HIGH SEVERITY</span>
-                      </div>
-                      <span className="font-geist text-[13px] text-[#D8E3F6] font-medium">Annual 90-Day Summer Churn</span>
-                      <p className="font-geist text-[11px] text-[#BEC8CE] mt-1">
-                        Campuses completely vacate for June-July, dropping revenue by ~95% while kitchen lease overhead persists.
-                      </p>
-                      <div className="mt-2 pt-2 border-t border-[#23465E] font-mono text-[10px] text-[#78FFD8]">
-                        MITIGATION: Flexible 9-month kitchen contracts + ₹2.2L cash reserve.
-                      </div>
-                    </div>
-                    <div className="bg-[#15202E] border border-[#23465E] p-3.5 flex flex-col justify-between">
-                      <div className="flex items-center justify-between mb-1 font-mono text-[10px]">
-                        <span className="text-[#E3B66B] font-bold">RISK_02</span>
-                        <span className="text-[#E3B66B]">MEDIUM SEVERITY</span>
-                      </div>
-                      <span className="font-geist text-[13px] text-[#D8E3F6] font-medium">Hostel Warden Entry Bans</span>
-                      <p className="font-geist text-[11px] text-[#BEC8CE] mt-1">
-                        Hostel administrations restrict third-party commercial couriers past security gates after 10:00 PM.
-                      </p>
-                      <div className="mt-2 pt-2 border-t border-[#23465E] font-mono text-[10px] text-[#78FFD8]">
-                        MITIGATION: Student resident captains with official hall passes.
-                      </div>
-                    </div>
-                    <div className="bg-[#15202E] border border-[#23465E] p-3.5 flex flex-col justify-between">
-                      <div className="flex items-center justify-between mb-1 font-mono text-[10px]">
-                        <span className="text-[#E3B66B] font-bold">RISK_03</span>
-                        <span className="text-[#E3B66B]">MEDIUM SEVERITY</span>
-                      </div>
-                      <span className="font-geist text-[13px] text-[#D8E3F6] font-medium">Kitchen Partner Hygiene Drift</span>
-                      <p className="font-geist text-[11px] text-[#BEC8CE] mt-1">
-                        Subcontracted cloud kitchens may drift in ingredient consistency or quality during peak volume surges.
-                      </p>
-                      <div className="mt-2 pt-2 border-t border-[#23465E] font-mono text-[10px] text-[#78FFD8]">
-                        MITIGATION: Weekly automated QA spot-checks &amp; FSSAI audits.
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {/* Consensus Directive Box */}
-                <div className="p-4 bg-[#15202E] border border-[#23465E] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined text-[#78FFD8] text-[24px]">verified</span>
-                    <div>
-                      <span className="font-mono text-[10px] text-[#78FFD8] uppercase tracking-wider block">CONSENSUS DIRECTIVE</span>
-                      <p className="font-geist text-[13px] text-[#E8F3FA] font-medium">
-                        "Proceed with controlled 500-student pilot in Bangalore South student cluster. Prioritize institutional gate-drop logistics before scaling kitchen capacity."
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setActiveTab('swot')}
-                    className="px-3.5 py-1.5 bg-[#0B1928] text-[#79D7FF] border border-[#23465E] font-mono text-[11px] hover:bg-[#102235] transition-colors shrink-0 cursor-pointer uppercase font-semibold"
-                    type="button"
-                  >
-                    VIEW RISK MITIGATION
-                  </button>
-                </div>
-
-                {/* Deep-Dive Quick Jump Links */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  <button
-                    onClick={() => setActiveTab('market')}
-                    className="p-3 bg-[#111C2A] border border-[#23465E] text-left hover:border-[#79D7FF] transition-colors flex flex-col justify-between h-20 cursor-pointer"
-                    type="button"
-                  >
-                    <span className="font-mono text-[9px] text-[#889298] uppercase">Module 02</span>
-                    <div className="flex items-center justify-between">
-                      <span className="font-space text-[14px] text-[#79D7FF] font-semibold">Market Intel</span>
-                      <span className="material-symbols-outlined text-[16px] text-[#79D7FF]">arrow_forward</span>
-                    </div>
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('competitors')}
-                    className="p-3 bg-[#111C2A] border border-[#23465E] text-left hover:border-[#79D7FF] transition-colors flex flex-col justify-between h-20 cursor-pointer"
-                    type="button"
-                  >
-                    <span className="font-mono text-[9px] text-[#889298] uppercase">Module 03</span>
-                    <div className="flex items-center justify-between">
-                      <span className="font-space text-[14px] text-[#79D7FF] font-semibold">Competitors</span>
-                      <span className="material-symbols-outlined text-[16px] text-[#79D7FF]">arrow_forward</span>
-                    </div>
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('swot')}
-                    className="p-3 bg-[#111C2A] border border-[#23465E] text-left hover:border-[#79D7FF] transition-colors flex flex-col justify-between h-20 cursor-pointer"
-                    type="button"
-                  >
-                    <span className="font-mono text-[9px] text-[#889298] uppercase">Module 04</span>
-                    <div className="flex items-center justify-between">
-                      <span className="font-space text-[14px] text-[#79D7FF] font-semibold">SWOT &amp; Risk</span>
-                      <span className="material-symbols-outlined text-[16px] text-[#79D7FF]">arrow_forward</span>
-                    </div>
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('evidence')}
-                    className="p-3 bg-[#111C2A] border border-[#23465E] text-left hover:border-[#79D7FF] transition-colors flex flex-col justify-between h-20 cursor-pointer"
-                    type="button"
-                  >
-                    <span className="font-mono text-[9px] text-[#889298] uppercase">Module 05</span>
-                    <div className="flex items-center justify-between">
-                      <span className="font-space text-[14px] text-[#79D7FF] font-semibold">Audit Log</span>
-                      <span className="material-symbols-outlined text-[16px] text-[#79D7FF]">arrow_forward</span>
-                    </div>
-                  </button>
-                </div>
-              </div>
-
-              {/* Right 4 Cols (Sub-System Scoring, Recommended Actions, 14-Day Roadmap) */}
-              <div className="lg:col-span-4 flex flex-col gap-4">
-                {/* Sub-System Scoring */}
-                <div className="bg-[#111C2A] border border-[#23465E] p-4 flex flex-col gap-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#23465E]">
-                    <span className="font-space text-[14px] font-semibold text-[#E8F3FA]">Sub-System Scoring</span>
-                    <span className="font-mono text-[9px] text-[#78FFD8] bg-[#78FFD8]/10 border border-[#78FFD8]/30 px-1.5 py-0.5">
-                      WEIGHTED
-                    </span>
-                  </div>
-                  <div className="flex flex-col gap-2.5 font-mono text-[11px]">
-                    <div>
-                      <div className="flex justify-between mb-1">
-                        <span className="text-[#E8F3FA]">Market Demand</span>
-                        <span className="text-[#78FFD8] font-bold">82 / 100</span>
-                      </div>
-                      <div className="w-full bg-[#1F2B39] h-2 rounded-full overflow-hidden">
-                        <div className="bg-[#78FFD8] h-2 w-[82%]"></div>
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex justify-between mb-1">
-                        <span className="text-[#E8F3FA]">Operational Feasibility</span>
-                        <span className="text-[#79D7FF] font-bold">77 / 100</span>
-                      </div>
-                      <div className="w-full bg-[#1F2B39] h-2 rounded-full overflow-hidden">
-                        <div className="bg-[#79D7FF] h-2 w-[77%]"></div>
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex justify-between mb-1">
-                        <span className="text-[#E8F3FA]">Financial Feasibility</span>
-                        <span className="text-[#90CDFF] font-bold">73 / 100</span>
-                      </div>
-                      <div className="w-full bg-[#1F2B39] h-2 rounded-full overflow-hidden">
-                        <div className="bg-[#90CDFF] h-2 w-[73%]"></div>
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex justify-between mb-1">
-                        <span className="text-[#E8F3FA]">Risk Resilience</span>
-                        <span className="text-[#90CDFF] font-bold">72 / 100</span>
-                      </div>
-                      <div className="w-full bg-[#1F2B39] h-2 rounded-full overflow-hidden">
-                        <div className="bg-[#90CDFF] h-2 w-[72%]"></div>
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex justify-between mb-1">
-                        <span className="text-[#E8F3FA]">Competition Moat</span>
-                        <span className="text-[#889298] font-bold">68 / 100</span>
-                      </div>
-                      <div className="w-full bg-[#1F2B39] h-2 rounded-full overflow-hidden">
-                        <div className="bg-[#889298] h-2 w-[68%]"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Recommended Actions Checklist */}
-                <div className="bg-[#111C2A] border border-[#23465E] p-4 flex flex-col gap-2.5">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#23465E]">
-                    <span className="font-space text-[14px] font-semibold text-[#E8F3FA]">Recommended Actions</span>
-                    <span className="font-mono text-[9px] text-[#79D7FF]">
-                      {4 - Object.values(checkedActions).filter(Boolean).length} PENDING // {Object.values(checkedActions).filter(Boolean).length} DONE
-                    </span>
-                  </div>
-                  <div className="flex flex-col gap-2 font-geist text-[11px]">
-                    {[
-                      { title: 'Pre-sell 100 Founder Meal Passes', desc: 'Validate deposit willingness at ₹2,999 lock-in.' },
-                      { title: 'Establish Campus Warden Clearance', desc: 'Secure approved drop table access inside security gates.' },
-                      { title: 'Stress-Test Summer Kitchen Subletting', desc: 'Confirm backup B2B corporate catering contracts for May-July.' },
-                      { title: 'Pilot Daily 2-Hour Batch Delivery Window', desc: 'Test temperature integrity in insulated tote-racks.' },
-                    ].map((item, idx) => {
-                      const isDone = !!checkedActions[idx];
-                      return (
-                        <div
-                          key={idx}
-                          onClick={() => toggleAction(idx)}
-                          className={`p-2.5 bg-[#15202E] border transition-colors flex items-start gap-2.5 cursor-pointer ${
-                            isDone ? 'border-[#36C7A3]/50' : 'border-[#23465E] hover:border-[#79D7FF]/50'
-                          }`}
-                          title="Click to toggle completion status"
-                        >
-                          <span className={`material-symbols-outlined text-[16px] shrink-0 mt-0.5 ${isDone ? 'text-[#78FFD8]' : 'text-[#889298]'}`}>
-                            {isDone ? 'check_circle' : 'radio_button_unchecked'}
-                          </span>
-                          <div>
-                            <span className={`font-semibold block ${isDone ? 'text-[#78FFD8] line-through' : 'text-[#E8F3FA]'}`}>
-                              {item.title}
-                            </span>
-                            <span className="text-[#889298] text-[10px]">{item.desc}</span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* 14-Day Validation Roadmap */}
-                <div className="bg-[#111C2A] border border-[#23465E] p-4 flex flex-col gap-2">
-                  <div className="flex items-center justify-between pb-1.5 border-b border-[#23465E]">
-                    <span className="font-space text-[14px] font-semibold text-[#E8F3FA]">14-Day Validation Roadmap</span>
-                    <span className="font-mono text-[9px] text-[#79D7FF]">AGILE SPRINT</span>
-                  </div>
-                  <div className="flex flex-col gap-1.5 font-mono text-[10px]">
-                    <div className="flex items-center gap-2 py-1 border-b border-[#23465E]/40">
-                      <span className="text-[#78FFD8] font-bold shrink-0">DAYS 01-03</span>
-                      <span className="text-[#E8F3FA] font-geist text-[11px]">50 In-Depth Mess Dissatisfaction Audits</span>
-                    </div>
-                    <div className="flex items-center gap-2 py-1 border-b border-[#23465E]/40">
-                      <span className="text-[#78FFD8] font-bold shrink-0">DAYS 04-07</span>
-                      <span className="text-[#E8F3FA] font-geist text-[11px]">Launch ₹99 Smoke Test Landing Page</span>
-                    </div>
-                    <div className="flex items-center gap-2 py-1 border-b border-[#23465E]/40">
-                      <span className="text-[#79D7FF] font-bold shrink-0">DAYS 08-11</span>
-                      <span className="text-[#E8F3FA] font-geist text-[11px]">Live Campus Gate Tasting Booth (200 portions)</span>
-                    </div>
-                    <div className="flex items-center gap-2 py-1">
-                      <span className="text-[#889298] font-bold shrink-0">DAYS 12-14</span>
-                      <span className="text-[#E8F3FA] font-geist text-[11px]">Finalize 3-Hub Cloud Kitchen SLA</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================================= */}
-        {/* TAB 02: MARKET INTELLIGENCE                                               */}
-        {/* ========================================================================= */}
-        {activeTab === 'market' && (
-          <div className="flex flex-col gap-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="bg-[#111C2A] border border-[#23465E] p-4">
-                <span className="font-mono text-[10px] text-[#889298] uppercase block">Opportunity CAGR</span>
-                <span className="font-space text-3xl text-[#CAEDFF] font-bold mt-1 block">+18.4%</span>
-                <span className="font-geist text-[11px] text-[#78FFD8]">FY24-FY29 Student Micro-Logistics</span>
+              <div className="bg-[#111C2A] border border-[#23465E] p-4 flex flex-col justify-between">
+                <span className="font-mono text-[10px] text-[#889298] uppercase">Overall Viability</span>
+                <div className="flex items-baseline gap-1 my-2">
+                  <span className="font-space text-3xl text-[#78FFD8] font-bold">{report.viability_score}</span>
+                  <span className="font-mono text-[12px] text-[#889298]">/100</span>
+                </div>
+                <span className="font-mono text-[10px] text-[#73F9D3] uppercase">{scoreLabel}</span>
               </div>
-              <div className="bg-[#111C2A] border border-[#23465E] p-4">
-                <span className="font-mono text-[10px] text-[#889298] uppercase block">Hostelers Target Pool</span>
-                <span className="font-space text-3xl text-[#90CDFF] font-bold mt-1 block">3.8M</span>
-                <span className="font-geist text-[11px] text-[#BEC8CE]">Tier-1 &amp; Tier-2 Education Hubs</span>
+
+              <div className="bg-[#111C2A] border border-[#23465E] p-4 flex flex-col justify-between">
+                <span className="font-mono text-[10px] text-[#889298] uppercase">Business Model</span>
+                <span className="font-space text-lg text-[#CAEDFF] font-bold my-2">{startup?.business_model || 'Not specified'}</span>
+                <span className="font-mono text-[10px] text-[#91A9BC]">Currency: {currency}</span>
               </div>
-              <div className="bg-[#111C2A] border border-[#23465E] p-4">
-                <span className="font-mono text-[10px] text-[#889298] uppercase block">Demand Pulse Index</span>
-                <span className="font-space text-3xl text-[#78FFD8] font-bold mt-1 block">82 / 100</span>
-                <span className="font-geist text-[11px] text-[#78FFD8]">High Structural Propensity</span>
+
+              <div className="bg-[#111C2A] border border-[#23465E] p-4 flex flex-col justify-between">
+                <span className="font-mono text-[10px] text-[#889298] uppercase">Identified Risks</span>
+                <span className="font-space text-3xl text-[#E3B66B] font-bold my-2">{riskCount}</span>
+                <span className="font-mono text-[10px] text-[#91A9BC]">Review in SWOT &amp; Risk</span>
               </div>
-              <div className="bg-[#111C2A] border border-[#23465E] p-4">
-                <span className="font-mono text-[10px] text-[#889298] uppercase block">Research Confidence</span>
-                <span className="font-space text-3xl text-[#CAEDFF] font-bold mt-1 block">94.2%</span>
-                <span className="font-geist text-[11px] text-[#889298]">NRAI + AISHE Data Correlated</span>
+
+              <div className="bg-[#111C2A] border border-[#23465E] p-4 flex flex-col justify-between">
+                <span className="font-mono text-[10px] text-[#889298] uppercase">Evidence Claims</span>
+                <span className="font-space text-3xl text-[#90CDFF] font-bold my-2">{evidenceCount}</span>
+                <span className="font-mono text-[10px] text-[#91A9BC]">Primary audit pending</span>
               </div>
             </div>
 
-            {/* TAM SAM SOM Breakdown */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="bg-[#111C2A] border border-[#23465E] p-5">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="font-mono text-[12px] text-[#79D7FF] font-bold">TAM: $2.40 Billion</span>
-                  <span className="font-mono text-[9px] text-[#889298] bg-[#15202E] px-1.5 py-0.5">PAN-INDIA</span>
-                </div>
-                <p className="font-geist text-[13px] text-[#BEC8CE] leading-relaxed">
-                  12.8M urban college students spending an average of ₹14,000 annually on outside hostel meals and tiffin subscriptions.
-                </p>
-              </div>
-
-              <div className="bg-[#111C2A] border border-[#23465E] p-5">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="font-mono text-[12px] text-[#90CDFF] font-bold">SAM: $620 Million</span>
-                  <span className="font-mono text-[9px] text-[#90CDFF] bg-[#15202E] px-1.5 py-0.5">TIER 1/2 HUBS</span>
-                </div>
-                <p className="font-geist text-[13px] text-[#BEC8CE] leading-relaxed">
-                  3.8M student hostelers residing in concentrated clusters (Bengaluru, Pune, Delhi-NCR, Hyderabad, Chennai, Kota, Manipal).
-                </p>
-              </div>
-
-              <div className="bg-[#111C2A] border border-[#23465E] p-5">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="font-mono text-[12px] text-[#78FFD8] font-bold">SOM: $45 Million</span>
-                  <span className="font-mono text-[9px] text-[#78FFD8] bg-[#15202E] px-1.5 py-0.5">24-MO TARGET</span>
-                </div>
-                <p className="font-geist text-[13px] text-[#BEC8CE] leading-relaxed">
-                  Capture across initial 15 university clusters within 24 months, servicing 42,000 recurring subscribers.
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================================= */}
-        {/* TAB 03: COMPETITOR ANALYSIS                                               */}
-        {/* ========================================================================= */}
-        {activeTab === 'competitors' && (
-          <div className="flex flex-col gap-6">
-            <div className="bg-[#111C2A] border border-[#23465E] p-5">
-              <div className="flex items-center justify-between pb-3 border-b border-[#23465E] mb-4">
-                <span className="font-space text-[18px] text-[#D8E3F6] font-semibold">
-                  Direct Competitors &amp; Moat Radar
-                </span>
-                <span className="font-mono text-[10px] text-[#78FFD8]">OVERLAP INDEX: 38.2%</span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {report.competitors.competitors.map((comp) => (
-                  <div key={comp.id} className="bg-[#15202E] border border-[#23465E] p-4 flex flex-col justify-between gap-3">
-                    <div className="flex justify-between items-start">
-                      <span className="font-space text-[16px] text-[#CAEDFF] font-bold">{comp.name}</span>
-                      <span className={`font-mono text-[9px] px-2 py-0.5 border ${comp.threatLevel === 'High' ? 'text-[#FFB4AB] border-[#FFB4AB]/40' : 'text-[#E3B66B] border-[#E3B66B]/40'}`}>
-                        {comp.threatLevel} Threat
-                      </span>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-8 flex flex-col gap-4">
+                <div className="bg-[#0B1928] border border-[#23465E] p-5">
+                  <h2 className="font-mono text-[11px] text-[#79D7FF] uppercase tracking-wider font-semibold mb-2">
+                    Executive Summary — {startupName}
+                  </h2>
+                  <p className="font-geist text-[14px] text-[#E8F3FA] leading-relaxed">{report.executive_summary}</p>
+                  {startup?.description && (
+                    <div className="mt-4 pt-3 border-t border-[#23465E]/70">
+                      <span className="font-mono text-[10px] text-[#91A9BC] uppercase">Submitted Business Concept</span>
+                      <p className="font-geist text-[13px] text-[#D8E3F6] mt-1 leading-relaxed">{startup.description}</p>
                     </div>
+                  )}
+                </div>
 
-                    <div className="flex flex-col gap-1.5 font-geist text-[12px]">
-                      <div>
-                        <strong className="text-[#889298] font-mono text-[10px] block uppercase">Strengths</strong>
-                        <span className="text-[#D8E3F6]">{comp.strengths}</span>
+                <div className="bg-[#0B1928] border border-[#23465E] p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <h3 className="font-mono text-[11px] text-[#79D7FF] uppercase mb-1.5">Financial Summary</h3>
+                    <p className="font-geist text-[13px] text-[#D8E3F6] leading-relaxed">{report.financial_summary}</p>
+                  </div>
+                  <div>
+                    <h3 className="font-mono text-[11px] text-[#E3B66B] uppercase mb-1.5">Risk Summary</h3>
+                    <p className="font-geist text-[13px] text-[#D8E3F6] leading-relaxed">{report.risk_summary}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-4 flex flex-col gap-4">
+                <div className="bg-[#0B1928] border border-[#23465E] p-5">
+                  <h2 className="font-mono text-[11px] text-[#79D7FF] uppercase tracking-wider font-semibold mb-3">
+                    Scoring Breakdown
+                  </h2>
+                  <div className="flex flex-col gap-3">
+                    {Object.entries(breakdown).map(([key, val]) => (
+                      <div key={key} className="flex flex-col gap-1">
+                        <div className="flex justify-between font-mono text-[11px]">
+                          <span className="text-[#91A9BC] uppercase">{key.replace(/_/g, ' ')}</span>
+                          <span className="text-[#CAEDFF] font-semibold">{val} / 100</span>
+                        </div>
+                        <div className="w-full h-1.5 bg-[#050D17] overflow-hidden">
+                          <div className="h-1.5 bg-[#79D7FF]" style={{ width: `${Math.max(0, Math.min(100, Number(val)))}%` }} />
+                        </div>
                       </div>
-                      <div>
-                        <strong className="text-[#889298] font-mono text-[10px] block uppercase">Vulnerabilities</strong>
-                        <span className="text-[#FFB4AB]">{comp.vulnerabilities}</span>
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-[#23465E] font-mono text-[10px] text-[#78FFD8]">
-                      MOAT: {comp.moatAssessment}
-                    </div>
+                    ))}
                   </div>
-                ))}
+                </div>
+
+                <div className="bg-[#0B1928] border border-[#23465E] p-5">
+                  <h2 className="font-mono text-[11px] text-[#36C7A3] uppercase tracking-wider font-semibold mb-3">
+                    Recommended Next Actions
+                  </h2>
+                  <div className="flex flex-col gap-2">
+                    {(report.recommendations || []).map((rec, idx) => (
+                      <label key={idx} className="flex items-start gap-2.5 cursor-pointer text-[13px] font-geist text-[#D8E3F6]">
+                        <input
+                          type="checkbox"
+                          checked={!!checkedActions[idx]}
+                          onChange={() => toggleAction(idx)}
+                          className="mt-1 accent-[#36C7A3]"
+                        />
+                        <span className={checkedActions[idx] ? 'line-through text-[#91A9BC]' : ''}>{rec}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* ========================================================================= */}
-        {/* TAB 04: SWOT & RISK MATRIX                                                */}
-        {/* ========================================================================= */}
-        {activeTab === 'swot' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Strengths */}
-            <div className="bg-[#111C2A] border border-[#23465E] p-5">
-              <span className="font-mono text-[12px] text-[#78FFD8] uppercase tracking-wider font-bold block mb-3">
-                Strengths [Internal]
-              </span>
-              <ul className="flex flex-col gap-2.5 font-geist text-[13px] text-[#D8E3F6]">
-                {report.swot.strengths.map((s, i) => (
-                  <li key={i} className="flex items-start gap-2 bg-[#15202E] p-2.5 border border-[#23465E]">
-                    <span className="text-[#78FFD8]">●</span>
-                    <div>
-                      <span>{s.point}</span>
-                      <span className="block font-mono text-[10px] text-[#78FFD8] mt-0.5">Impact: {s.impact}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+        {activeTab === 'market' && (
+          <div className="flex flex-col gap-5">
+            <div className="bg-[#0B1928] border border-[#23465E] p-5">
+              <h2 className="font-mono text-[11px] text-[#79D7FF] uppercase mb-2">Market Summary — {startupName}</h2>
+              <p className="font-geist text-[14px] text-[#E8F3FA] leading-relaxed">{data.market?.market_summary || report.market_summary}</p>
             </div>
-
-            {/* Weaknesses */}
-            <div className="bg-[#111C2A] border border-[#23465E] p-5">
-              <span className="font-mono text-[12px] text-[#E3B66B] uppercase tracking-wider font-bold block mb-3">
-                Weaknesses [Internal]
-              </span>
-              <ul className="flex flex-col gap-2.5 font-geist text-[13px] text-[#D8E3F6]">
-                {report.swot.weaknesses.map((w, i) => (
-                  <li key={i} className="flex items-start gap-2 bg-[#15202E] p-2.5 border border-[#23465E]">
-                    <span className="text-[#E3B66B]">●</span>
-                    <div>
-                      <span>{w.point}</span>
-                      <span className="block font-mono text-[10px] text-[#E3B66B] mt-0.5">Severity: {w.severity}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Opportunities */}
-            <div className="bg-[#111C2A] border border-[#23465E] p-5">
-              <span className="font-mono text-[12px] text-[#90CDFF] uppercase tracking-wider font-bold block mb-3">
-                Opportunities [External]
-              </span>
-              <ul className="flex flex-col gap-2.5 font-geist text-[13px] text-[#D8E3F6]">
-                {report.swot.opportunities.map((o, i) => (
-                  <li key={i} className="flex items-start gap-2 bg-[#15202E] p-2.5 border border-[#23465E]">
-                    <span className="text-[#90CDFF]">●</span>
-                    <div>
-                      <span>{o.point}</span>
-                      <span className="block font-mono text-[10px] text-[#90CDFF] mt-0.5">Potential: {o.potential}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Threats */}
-            <div className="bg-[#111C2A] border border-[#23465E] p-5">
-              <span className="font-mono text-[12px] text-[#FFB4AB] uppercase tracking-wider font-bold block mb-3">
-                Threats [External]
-              </span>
-              <ul className="flex flex-col gap-2.5 font-geist text-[13px] text-[#D8E3F6]">
-                {report.swot.threats.map((t, i) => (
-                  <li key={i} className="flex items-start gap-2 bg-[#15202E] p-2.5 border border-[#23465E]">
-                    <span className="text-[#FFB4AB]">●</span>
-                    <div>
-                      <span>{t.point}</span>
-                      <span className="block font-mono text-[10px] text-[#FFB4AB] mt-0.5">Probability: {t.probability}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
-
-        {/* ========================================================================= */}
-        {/* TAB 05: EVIDENCE AUDIT & CITATIONS                                        */}
-        {/* ========================================================================= */}
-        {activeTab === 'evidence' && (
-          <div className="bg-[#111C2A] border border-[#23465E] p-5 flex flex-col gap-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#23465E]">
-              <span className="font-space text-[18px] text-[#D8E3F6] font-semibold">
-                Cryptographic Evidence Audit &amp; Source Citations
-              </span>
-              <span className="font-mono text-[10px] text-[#78FFD8]">
-                42 CLAIMS AUDITED // 0 HALLUCINATIONS
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-3">
-              {report.evidence.map((claim) => (
-                <div key={claim.id} className="bg-[#15202E] border border-[#23465E] p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                  <div className="flex flex-col gap-1 max-w-4xl">
-                    <span className="font-geist text-[13px] text-[#D8E3F6] font-medium leading-relaxed">
-                      "{claim.claim}"
-                    </span>
-                    <span className="font-mono text-[10px] text-[#90CDFF]">
-                      Source: {claim.source}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-3 shrink-0 font-mono text-[10px]">
-                    <button
-                      type="button"
-                      onClick={() => handleCopyHash(claim.hash)}
-                      className="text-[#889298] hover:text-[#79D7FF] bg-[#040F1C] border border-[#23465E] px-2 py-0.5 rounded flex items-center gap-1 transition-colors cursor-pointer"
-                      title="Click to copy SHA-256 evidence hash"
-                    >
-                      <span className="material-symbols-outlined text-[13px]">
-                        {copiedHash === claim.hash ? 'done' : 'content_copy'}
-                      </span>
-                      <span>{copiedHash === claim.hash ? 'COPIED!' : claim.hash}</span>
-                    </button>
-                    <span className="px-2 py-0.5 bg-[#59E2BC]/10 text-[#78FFD8] border border-[#59E2BC]/30 font-bold">
-                      {claim.status} ({claim.confidenceScore}%)
-                    </span>
-                  </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[
+                { label: 'TAM (Total Addressable)', val: data.market?.tam_value || 'Pending verified research' },
+                { label: 'SAM (Serviceable Available)', val: data.market?.sam_value || 'Pending verified research' },
+                { label: 'SOM (Serviceable Obtainable)', val: data.market?.som_value || 'Pending verified research' },
+              ].map((m) => (
+                <div key={m.label} className="bg-[#111C2A] border border-[#23465E] p-4">
+                  <span className="font-mono text-[10px] text-[#91A9BC] uppercase">{m.label}</span>
+                  <div className="font-space text-lg text-[#CAEDFF] font-bold mt-2">{m.val}</div>
                 </div>
               ))}
             </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="bg-[#0B1928] border border-[#23465E] p-5">
+                <h3 className="font-mono text-[11px] text-[#36C7A3] uppercase mb-3">Target Segments</h3>
+                <ul className="flex flex-col gap-2 font-geist text-[13px] text-[#D8E3F6]">
+                  {(data.market?.target_segments || []).map((seg, i) => (
+                    <li key={i} className="border-l-2 border-[#36C7A3] pl-3">{seg}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="bg-[#0B1928] border border-[#23465E] p-5">
+                <h3 className="font-mono text-[11px] text-[#E3B66B] uppercase mb-3">Market Challenges</h3>
+                <ul className="flex flex-col gap-2 font-geist text-[13px] text-[#D8E3F6]">
+                  {(data.market?.market_challenges || []).map((c, i) => (
+                    <li key={i} className="border-l-2 border-[#E3B66B] pl-3">{c.challenge}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'competitors' && (
+          <div className="flex flex-col gap-5">
+            <div className="bg-[#0B1928] border border-[#23465E] p-5">
+              <h2 className="font-mono text-[11px] text-[#79D7FF] uppercase mb-2">Competitive Landscape — {startupName}</h2>
+              <p className="font-geist text-[14px] text-[#E8F3FA] leading-relaxed">{data.competitor?.summary || report.competitor_summary}</p>
+              {data.competitor?.differentiation_strategy && (
+                <p className="font-geist text-[13px] text-[#91A9BC] mt-2">{data.competitor.differentiation_strategy}</p>
+              )}
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {competitors.map((comp) => (
+                <div key={comp.id} className="bg-[#111C2A] border border-[#23465E] p-5 flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-space text-lg text-[#CAEDFF] font-bold">{comp.competitor_name}</h3>
+                    <span className="font-mono text-[10px] text-[#79D7FF] uppercase">{comp.market_position}</span>
+                  </div>
+                  <p className="font-geist text-[13px] text-[#D8E3F6]">{comp.description}</p>
+                  <span className="font-mono text-[11px] text-[#91A9BC]">Pricing: {comp.pricing_model}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'swot' && (
+          <div className="flex flex-col gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[
+                { title: 'Strengths', color: '#36C7A3', items: data.swot?.strengths || [] },
+                { title: 'Weaknesses', color: '#E3B66B', items: data.swot?.weaknesses || [] },
+                { title: 'Opportunities', color: '#79D7FF', items: data.swot?.opportunities || [] },
+                { title: 'Threats', color: '#FFB4AB', items: data.swot?.threats || [] },
+              ].map((quad) => (
+                <div key={quad.title} className="bg-[#0B1928] border border-[#23465E] p-5">
+                  <h3 className="font-mono text-[11px] uppercase font-semibold mb-3" style={{ color: quad.color }}>
+                    {quad.title}
+                  </h3>
+                  <ul className="flex flex-col gap-2 font-geist text-[13px] text-[#D8E3F6]">
+                    {quad.items.map((entry, idx) => (
+                      <li key={idx}>• {entry.item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            <div className="bg-[#0B1928] border border-[#23465E] p-5">
+              <h3 className="font-mono text-[11px] text-[#FFB4AB] uppercase font-semibold mb-3">Risk Register — {startupName}</h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left font-geist text-[13px]">
+                  <thead className="font-mono text-[10px] text-[#91A9BC] uppercase border-b border-[#23465E]">
+                    <tr>
+                      <th className="py-2 pr-4">Priority</th>
+                      <th className="py-2 pr-4">Risk</th>
+                      <th className="py-2 pr-4">Impact</th>
+                      <th className="py-2">Mitigation</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(data.risks || []).map((r) => (
+                      <tr key={r.id} className="border-b border-[#23465E]/40 text-[#D8E3F6]">
+                        <td className="py-2.5 pr-4 font-mono text-[11px] text-[#E3B66B]">{r.priority}</td>
+                        <td className="py-2.5 pr-4 font-medium">{r.risk_name}</td>
+                        <td className="py-2.5 pr-4 font-mono text-[11px] uppercase">{r.impact}</td>
+                        <td className="py-2.5">{r.mitigation_strategy}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'evidence' && (
+          <div className="flex flex-col gap-4">
+            <div className="bg-[#0B1928] border border-[#23465E] p-5">
+              <h2 className="font-mono text-[11px] text-[#79D7FF] uppercase mb-2">Evidence Audit — {startupName}</h2>
+              <p className="font-geist text-[13px] text-[#D8E3F6]">{report.evidence_summary}</p>
+            </div>
+            {(data.evidence_claims || []).map((claim) => (
+              <div key={claim.id} className="bg-[#111C2A] border border-[#23465E] p-4 flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="font-mono text-[10px] uppercase px-2 py-0.5 bg-[#050D17] border border-[#23465E] text-[#E3B66B]">
+                    {claim.evidence_status.replace(/_/g, ' ')}
+                  </span>
+                  <span className="font-mono text-[10px] text-[#91A9BC]">Confidence: {claim.confidence_score}%</span>
+                </div>
+                <p className="font-geist text-[14px] text-[#E8F3FA]">{claim.claim_text}</p>
+                <p className="font-geist text-[12px] text-[#91A9BC]">{claim.verification_notes}</p>
+              </div>
+            ))}
           </div>
         )}
       </div>

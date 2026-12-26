@@ -20,16 +20,24 @@ def get_or_create_debate(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    get_owned_validation(db, req.validation_id, current_user)
+    session = get_owned_validation(db, req.validation_id, current_user)
+    startup = session.startup
+    s_name = startup.startup_name if startup else "this venture"
+    s_industry = startup.industry if startup else "its sector"
+    s_market = startup.target_market if startup else "its target market"
+    s_model = startup.business_model if startup else "its business model"
     debate = DebateService.get_debate(db, req.validation_id)
     if not debate:
         debate = DebateSession(
             validation_id=req.validation_id,
             status="completed",
-            judge_verdict="CONDITIONAL APPROVAL: Unit economics show robust defensibility. Validate customer retention across 90-day cycles.",
+            judge_verdict=(
+                f"CONDITIONAL PROCEED: Validate customer retention and real unit economics for {s_name} "
+                f"in {s_market} before scaling."
+            ),
             final_recommendations=[
-                "Secure initial institutional partner agreements before scaling operations.",
-                "Maintain conservative fixed cost burn until customer lifetime value reaches 4.0x CAC.",
+                f"Validate {s_model} pricing directly with early customers in {s_market}.",
+                f"Benchmark {s_name} against active {s_industry} alternatives.",
             ],
         )
         db.add(debate)
@@ -40,16 +48,16 @@ def get_or_create_debate(
             debate_session_id=debate.id,
             agent_role="optimist",
             message_type="opening",
-            content="Core thesis demonstrates superior unit economics and customer acquisition efficiency over incumbent delivery models.",
-            evidence_references=["Market Demand Data", "Benchmarked Unit Margins"],
+            content=f"{s_name} targets a clear opportunity in {s_industry} ({s_market}) with a structured {s_model} approach.",
+            evidence_references=["Submitted Startup Brief"],
             sequence_number=1,
         )
         m2 = DebateMessage(
             debate_session_id=debate.id,
             agent_role="skeptic",
             message_type="counterargument",
-            content="Operational overhead and seasonal demand cycles present severe cash flow volatility during initial scale-up.",
-            evidence_references=["Stress Test Scenario P10"],
+            content=f"Acquisition efficiency, competitive response in {s_industry}, and retention under {s_model} require empirical validation.",
+            evidence_references=["Unverified Evidence Audit"],
             sequence_number=2,
         )
         db.add_all([m1, m2])

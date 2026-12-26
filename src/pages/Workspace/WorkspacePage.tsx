@@ -1,26 +1,69 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CrystalCubeVisual } from '../../components/CrystalCubeVisual';
-import { defaultAgents, defaultTelemetryLogs, initialStartupIdea } from '../../data/demoData';
+import { defaultAgents, defaultTelemetryLogs } from '../../data/demoData';
 import { TelemetryLog } from '../../types';
 import { apiService } from '../../services/api';
+import { formatCurrency, validateBudgetInput, SupportedCurrency } from '../../utils/currency';
+
+const DRAFT_STORAGE_KEY = 'ventrix_workspace_draft';
+
+const INDUSTRY_SUGGESTIONS = [
+  'FoodTech / Micro-Logistics',
+  'AgriTech / Farm-to-Home',
+  'Enterprise Infrastructure & DevTools',
+  'FinTech & Algorithmic Payments',
+  'Healthcare & BioTech',
+  'B2B Autonomous AI Agents',
+  'Cybersecurity & Cloud Defense',
+  'EdTech & Learning Platforms',
+  'CleanTech & Mobility',
+  'E-Commerce & D2C',
+];
+
+function loadDraft() {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
 
 export const WorkspacePage: React.FC = () => {
   const navigate = useNavigate();
+  const submittingRef = useRef(false);
+  const draft = useRef(loadDraft()).current;
 
   // State A = 'form' (New Startup Validation), State B = 'command_center' (Live AI Agent Command Center)
   const [activeState, setActiveState] = useState<'form' | 'command_center'>('form');
 
-  // Form inputs
-  const [startupName, setStartupName] = useState(initialStartupIdea.name);
-  const [description, setDescription] = useState(
-    'Hyperlocal meal subscription pass with scheduled 10:30 PM and 12:30 AM batch deliveries to university hostel residential dorms, partnered directly with perimeter cloud kitchens and fulfilled via verified resident student captains.'
-  );
-  const [industry, setIndustry] = useState('FoodTech / Micro-Logistics');
-  const [targetMarket, setTargetMarket] = useState('India // Tier 1/2 University Clusters');
-  const [targetIcp, setTargetIcp] = useState('Hostel Students & Collegiate Night Owls (18-24 yrs)');
-  const [targetRaise, setTargetRaise] = useState('₹50 Lakhs ($60K) - Seed Round');
-  const [bizModel, setBizModel] = useState('Usage + Subscription');
+  // Form inputs (clean empty defaults — never pre-filled with CampusBite)
+  const [startupName, setStartupName] = useState<string>(draft?.startupName || '');
+  const [description, setDescription] = useState<string>(draft?.description || '');
+  const [industry, setIndustry] = useState<string>(draft?.industry || '');
+  const [targetMarket, setTargetMarket] = useState<string>(draft?.targetMarket || '');
+  const [targetIcp, setTargetIcp] = useState<string>(draft?.targetIcp || '');
+  const [currency, setCurrency] = useState<SupportedCurrency>(draft?.currency || 'INR');
+  const [targetRaise, setTargetRaise] = useState<string>(draft?.targetRaise || '');
+  const [bizModel, setBizModel] = useState<string>(draft?.bizModel || 'Subscription');
+
+  // Submission & validation error state
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  // Persist form draft across navigation / refresh before submission
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        DRAFT_STORAGE_KEY,
+        JSON.stringify({ startupName, description, industry, targetMarket, targetIcp, currency, targetRaise, bizModel })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [startupName, description, industry, targetMarket, targetIcp, currency, targetRaise, bizModel]);
 
   // Live simulation states for State B
   const [progress, setProgress] = useState(58);
@@ -76,33 +119,64 @@ export const WorkspacePage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    try {
-      const created = await apiService.createStartupIdea({
-        id: `startup-${Date.now()}`,
-        name: startupName,
-        tagline: industry,
-        stage: 'Idea / Pre-Seed',
-        subVertical: 'Hyperlocal Campus SaaS',
-        industry: industry,
-        targetAudience: targetIcp,
-        targetGeography: targetMarket,
-        problemStatement: description,
-        solutionArchitecture: 'Autonomous multi-vendor aggregation pipeline with offline campus mesh delivery.',
-        revenueModel: bizModel,
-        competitors: 'Swiggy, Zomato, Local Mess Operators',
-        monteCarloRuns: 5000,
-        consensusFloor: '80%',
-        bearStressBias: 'Severe (-35%)',
-        createdAt: new Date().toISOString(),
-      });
-      const session = await apiService.startValidationRun(created);
-      if (session && session.id) {
-        apiService.setActiveValidationId(session.id);
-      }
-    } catch {
-      // Continue seamlessly to command center
+    if (submittingRef.current || isSubmitting) return;
+
+    setSubmitError(null);
+    const errors: Record<string, string> = {};
+
+    if (!startupName.trim()) {
+      errors.startupName = 'Startup name is required.';
     }
-    setActiveState('command_center');
+    if (description.trim().length < 10) {
+      errors.description = 'Please enter at least 10 characters describing your startup idea.';
+    }
+    if (!industry.trim()) {
+      errors.industry = 'Industry vertical is required.';
+    }
+    if (!targetMarket.trim()) {
+      errors.targetMarket = 'Target market & region is required.';
+    }
+    if (!targetIcp.trim()) {
+      errors.targetIcp = 'Target audience / ICP is required.';
+    }
+    const budgetCheck = validateBudgetInput(targetRaise, currency);
+    if (!budgetCheck.valid) {
+      errors.targetRaise = budgetCheck.error || 'Enter a valid budget amount.';
+    }
+
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+
+    submittingRef.current = true;
+    setIsSubmitting(true);
+    try {
+      const formattedBudget = budgetCheck.formatted || targetRaise.trim();
+      const created = await apiService.createStartupIdea({
+        startup_name: startupName.trim(),
+        description: description.trim(),
+        industry: industry.trim(),
+        target_audience: targetIcp.trim(),
+        target_market: targetMarket.trim(),
+        business_model: bizModel,
+        estimated_budget: formattedBudget,
+        currency,
+      });
+      const session = await apiService.createValidation(created.id);
+      if (!session?.id) {
+        throw new Error('Validation session did not return a valid ID. Please retry.');
+      }
+      apiService.setActiveStartupId(created.id);
+      apiService.setActiveValidationId(session.id);
+      sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+      navigate(`/report?validationId=${encodeURIComponent(session.id)}`, { replace: false });
+    } catch (err: any) {
+      setSubmitError(err?.message || 'Failed to start AI validation. Your inputs have been preserved — please retry.');
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -165,24 +239,43 @@ export const WorkspacePage: React.FC = () => {
               </div>
 
               {/* Main Form Card Container */}
-              <form onSubmit={handleSubmit} className="bg-[#0B1928] border border-[#23465E] p-5 lg:p-6 flex flex-col gap-5 shadow-sm">
+              <form onSubmit={handleSubmit} noValidate className="bg-[#0B1928] border border-[#23465E] p-5 lg:p-6 flex flex-col gap-5 shadow-sm">
+                {/* Honest Error Alert Banner */}
+                {submitError && (
+                  <div role="alert" className="p-3 bg-[#FF5C5C]/10 border border-[#FF5C5C]/50 text-[#FFB4AB] font-mono text-[12px] rounded flex items-start justify-between gap-3">
+                    <span>{submitError}</span>
+                    <button
+                      type="button"
+                      onClick={() => setSubmitError(null)}
+                      className="text-[#FFB4AB] hover:text-white text-[11px] uppercase shrink-0"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                )}
+
                 {/* Form Field 1: Startup Name */}
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between">
                     <label className="font-mono text-[12px] text-[#91A9BC] uppercase tracking-wider font-medium" htmlFor="startup-name">
-                      Startup Name
+                      Startup Name *
                     </label>
                     <span className="font-mono text-[11px] text-[#79D7FF]">FIELD_ID: NAME_01</span>
                   </div>
                   <input
-                    className="w-full bg-[#030810] border border-[#23465E] focus:border-[#79D7FF] focus:ring-0 text-[#E8F3FA] font-geist text-[14px] px-3.5 py-2.5 rounded transition-colors placeholder:text-[#91A9BC]/50 outline-none"
+                    className={`w-full bg-[#030810] border focus:border-[#79D7FF] focus:ring-0 text-[#E8F3FA] font-geist text-[14px] px-3.5 py-2.5 rounded transition-colors placeholder:text-[#91A9BC]/50 outline-none ${fieldErrors.startupName ? 'border-[#FF5C5C]' : 'border-[#23465E]'}`}
                     id="startup-name"
-                    placeholder="e.g. CampusBite"
+                    placeholder="e.g. FreshRoute"
                     type="text"
                     value={startupName}
-                    onChange={(e) => setStartupName(e.target.value)}
+                    onChange={(e) => {
+                      setStartupName(e.target.value);
+                      if (fieldErrors.startupName) setFieldErrors((p) => ({ ...p, startupName: '' }));
+                    }}
+                    disabled={isSubmitting}
                     required
                   />
+                  {fieldErrors.startupName && <span className="font-mono text-[11px] text-[#FFB4AB]">{fieldErrors.startupName}</span>}
                 </div>
 
                 {/* Form Field 2: Startup Idea Description */}
@@ -190,105 +283,150 @@ export const WorkspacePage: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <label className="font-mono text-[12px] text-[#91A9BC] uppercase tracking-wider font-semibold flex items-center gap-1.5" htmlFor="startup-description">
                       <span className="w-1.5 h-1.5 bg-[#79D7FF]"></span>
-                      Startup Idea Description
+                      Startup Idea Description *
                     </label>
                     <span className="font-mono text-[11px] text-[#79D7FF]">
                       {description.length} / 1,200 CHARS
                     </span>
                   </div>
                   <textarea
-                    className="w-full bg-[#030810] border border-[#23465E] focus:border-[#79D7FF] focus:ring-0 text-[#E8F3FA] font-geist text-[14px] p-3.5 rounded transition-colors leading-relaxed min-h-[135px] resize-y placeholder:text-[#91A9BC]/50 outline-none"
+                    className={`w-full bg-[#030810] border focus:border-[#79D7FF] focus:ring-0 text-[#E8F3FA] font-geist text-[14px] p-3.5 rounded transition-colors leading-relaxed min-h-[135px] resize-y placeholder:text-[#91A9BC]/50 outline-none ${fieldErrors.description ? 'border-[#FF5C5C]' : 'border-[#23465E]'}`}
                     id="startup-description"
-                    placeholder="Describe the core value proposition, underlying technology or mechanism, customer problem, and defensibility..."
+                    placeholder="Describe your core product, customer problem, delivery mechanism, and competitive edge..."
                     value={description}
-                    onChange={(e) => setDescription(e.target.value)}
+                    onChange={(e) => {
+                      setDescription(e.target.value);
+                      if (fieldErrors.description) setFieldErrors((p) => ({ ...p, description: '' }));
+                    }}
+                    disabled={isSubmitting}
                     required
                   />
-                  <span className="font-mono text-[11px] text-[#91A9BC]">
-                    Provide deep context on technical architecture, customer pain, and structural defensibility.
-                  </span>
+                  {fieldErrors.description ? (
+                    <span className="font-mono text-[11px] text-[#FFB4AB]">{fieldErrors.description}</span>
+                  ) : (
+                    <span className="font-mono text-[11px] text-[#91A9BC]">
+                      Minimum 10 characters. Every validation report is generated from the exact details entered here.
+                    </span>
+                  )}
                 </div>
 
                 {/* 2-Column Row 1: Industry + Target Market */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Industry Dropdown */}
+                  {/* Flexible Industry Input with suggestions */}
                   <div className="flex flex-col gap-1.5">
                     <label className="font-mono text-[12px] text-[#91A9BC] uppercase tracking-wider font-medium" htmlFor="industry">
-                      Industry Vertical
+                      Industry Vertical *
                     </label>
-                    <div className="relative">
-                      <select
-                        className="w-full bg-[#030810] border border-[#23465E] focus:border-[#79D7FF] focus:ring-0 text-[#E8F3FA] font-geist text-[14px] px-3.5 py-2.5 rounded appearance-none cursor-pointer outline-none"
-                        id="industry"
-                        value={industry}
-                        onChange={(e) => setIndustry(e.target.value)}
-                      >
-                        <option>FoodTech / Micro-Logistics</option>
-                        <option>Enterprise Infrastructure &amp; DevTools</option>
-                        <option>FinTech &amp; Algorithmic Payments</option>
-                        <option>Healthcare &amp; BioTech Simulation</option>
-                        <option>B2B Autonomous AI Agents</option>
-                        <option>Cybersecurity &amp; Cryptographic Defense</option>
-                      </select>
-                      <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#91A9BC] text-[18px]">
-                        expand_more
-                      </span>
-                    </div>
+                    <input
+                      list="ventrix-industry-list"
+                      className={`w-full bg-[#030810] border focus:border-[#79D7FF] focus:ring-0 text-[#E8F3FA] font-geist text-[14px] px-3.5 py-2.5 rounded transition-colors placeholder:text-[#91A9BC]/50 outline-none ${fieldErrors.industry ? 'border-[#FF5C5C]' : 'border-[#23465E]'}`}
+                      id="industry"
+                      placeholder="e.g. FoodTech / Micro-Logistics"
+                      type="text"
+                      value={industry}
+                      onChange={(e) => {
+                        setIndustry(e.target.value);
+                        if (fieldErrors.industry) setFieldErrors((p) => ({ ...p, industry: '' }));
+                      }}
+                      disabled={isSubmitting}
+                      required
+                    />
+                    <datalist id="ventrix-industry-list">
+                      {INDUSTRY_SUGGESTIONS.map((item) => (
+                        <option key={item} value={item} />
+                      ))}
+                    </datalist>
+                    {fieldErrors.industry && <span className="font-mono text-[11px] text-[#FFB4AB]">{fieldErrors.industry}</span>}
                   </div>
 
                   {/* Target Market Field */}
                   <div className="flex flex-col gap-1.5">
                     <label className="font-mono text-[12px] text-[#91A9BC] uppercase tracking-wider font-medium" htmlFor="target-market">
-                      Target Market &amp; Region
+                      Target Market &amp; Region *
                     </label>
                     <input
-                      className="w-full bg-[#030810] border border-[#23465E] focus:border-[#79D7FF] focus:ring-0 text-[#E8F3FA] font-geist text-[14px] px-3.5 py-2.5 rounded transition-colors outline-none"
+                      className={`w-full bg-[#030810] border focus:border-[#79D7FF] focus:ring-0 text-[#E8F3FA] font-geist text-[14px] px-3.5 py-2.5 rounded transition-colors placeholder:text-[#91A9BC]/50 outline-none ${fieldErrors.targetMarket ? 'border-[#FF5C5C]' : 'border-[#23465E]'}`}
                       id="target-market"
-                      placeholder="e.g. India // Tier 1/2 Clusters"
+                      placeholder="e.g. Indian Tier 1 & Tier 2 Cities"
                       type="text"
                       value={targetMarket}
-                      onChange={(e) => setTargetMarket(e.target.value)}
+                      onChange={(e) => {
+                        setTargetMarket(e.target.value);
+                        if (fieldErrors.targetMarket) setFieldErrors((p) => ({ ...p, targetMarket: '' }));
+                      }}
+                      disabled={isSubmitting}
+                      required
                     />
+                    {fieldErrors.targetMarket && <span className="font-mono text-[11px] text-[#FFB4AB]">{fieldErrors.targetMarket}</span>}
                   </div>
                 </div>
 
-                {/* 2-Column Row 2: Target Audience / ICP + Estimated Budget */}
+                {/* 2-Column Row 2: Target Audience / ICP + Flexible Estimated Budget */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1.5">
                     <label className="font-mono text-[12px] text-[#91A9BC] uppercase tracking-wider font-medium" htmlFor="target-icp">
-                      Target Audience / ICP
+                      Target Audience / ICP *
                     </label>
                     <input
-                      className="w-full bg-[#030810] border border-[#23465E] focus:border-[#79D7FF] focus:ring-0 text-[#E8F3FA] font-geist text-[14px] px-3.5 py-2.5 rounded transition-colors outline-none"
+                      className={`w-full bg-[#030810] border focus:border-[#79D7FF] focus:ring-0 text-[#E8F3FA] font-geist text-[14px] px-3.5 py-2.5 rounded transition-colors placeholder:text-[#91A9BC]/50 outline-none ${fieldErrors.targetIcp ? 'border-[#FF5C5C]' : 'border-[#23465E]'}`}
                       id="target-icp"
-                      placeholder="e.g. University hostel students"
+                      placeholder="e.g. Urban households ordering fresh groceries"
                       type="text"
                       value={targetIcp}
-                      onChange={(e) => setTargetIcp(e.target.value)}
+                      onChange={(e) => {
+                        setTargetIcp(e.target.value);
+                        if (fieldErrors.targetIcp) setFieldErrors((p) => ({ ...p, targetIcp: '' }));
+                      }}
+                      disabled={isSubmitting}
+                      required
                     />
+                    {fieldErrors.targetIcp && <span className="font-mono text-[11px] text-[#FFB4AB]">{fieldErrors.targetIcp}</span>}
                   </div>
 
                   <div className="flex flex-col gap-1.5">
                     <label className="font-mono text-[12px] text-[#91A9BC] uppercase tracking-wider font-medium" htmlFor="target-raise">
-                      Estimated Budget / Target Raise
+                      Estimated Budget / Capital *
                     </label>
-                    <div className="relative">
+                    <div className="flex gap-2">
                       <select
-                        className="w-full bg-[#030810] border border-[#23465E] focus:border-[#79D7FF] focus:ring-0 text-[#E8F3FA] font-geist text-[14px] px-3.5 py-2.5 rounded appearance-none cursor-pointer outline-none"
-                        id="target-raise"
-                        value={targetRaise}
-                        onChange={(e) => setTargetRaise(e.target.value)}
+                        aria-label="Currency"
+                        value={currency}
+                        onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
+                        disabled={isSubmitting}
+                        className="w-24 shrink-0 bg-[#030810] border border-[#23465E] focus:border-[#79D7FF] text-[#E8F3FA] font-mono text-[13px] px-2.5 py-2.5 rounded outline-none cursor-pointer"
                       >
-                        <option>₹50 Lakhs ($60K) - Seed Round</option>
-                        <option>$500K - $1.0M (Pre-Seed)</option>
-                        <option>$1.5M - $3.0M (Seed Round)</option>
-                        <option>$4.0M - $8.0M (Series A)</option>
-                        <option>Bootstrapped / R&amp;D Grant</option>
+                        <option value="INR">INR (₹)</option>
+                        <option value="USD">USD ($)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="GBP">GBP (£)</option>
                       </select>
-                      <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#91A9BC] text-[18px]">
-                        expand_more
-                      </span>
+                      <input
+                        id="target-raise"
+                        type="text"
+                        inputMode="decimal"
+                        placeholder={currency === 'INR' ? 'e.g. 1,00,000 or 5000.50' : 'e.g. 25,000'}
+                        value={targetRaise}
+                        onChange={(e) => {
+                          setTargetRaise(e.target.value);
+                          if (fieldErrors.targetRaise) setFieldErrors((p) => ({ ...p, targetRaise: '' }));
+                        }}
+                        disabled={isSubmitting}
+                        className={`flex-1 min-w-0 bg-[#030810] border focus:border-[#79D7FF] text-[#E8F3FA] font-mono text-[14px] px-3.5 py-2.5 rounded outline-none placeholder:text-[#91A9BC]/50 ${fieldErrors.targetRaise ? 'border-[#FF5C5C]' : 'border-[#23465E]'}`}
+                        required
+                      />
                     </div>
+                    {fieldErrors.targetRaise ? (
+                      <span className="font-mono text-[11px] text-[#FFB4AB]">{fieldErrors.targetRaise}</span>
+                    ) : (
+                      targetRaise.trim() && (() => {
+                        const check = validateBudgetInput(targetRaise, currency);
+                        return check.valid ? (
+                          <span className="font-mono text-[11px] text-[#36C7A3]">
+                            Parsed amount: {formatCurrency(check.numeric!, currency)}
+                          </span>
+                        ) : null;
+                      })()
+                    )}
                   </div>
                 </div>
 
@@ -337,9 +475,9 @@ export const WorkspacePage: React.FC = () => {
                       <span className="text-[#91A9BC]/70 text-[10px]">Variance confidence p=0.01</span>
                     </div>
                     <div className="bg-[#030810] border border-[#23465E] p-2.5 flex flex-col gap-1">
-                      <span className="text-[#91A9BC] uppercase">Consensus Rigor Floor</span>
-                      <span className="text-[#36C7A3] font-semibold text-[13px]">98.5% PBFT VERIFIED</span>
-                      <span className="text-[#91A9BC]/70 text-[10px]">Anti-hallucination semantic check</span>
+                      <span className="text-[#91A9BC] uppercase">Validation Engine</span>
+                      <span className="text-[#36C7A3] font-semibold text-[13px]">DETERMINISTIC CHECKS</span>
+                      <span className="text-[#91A9BC]/70 text-[10px]">Structured baseline (no live LLM)</span>
                     </div>
                     <div className="bg-[#030810] border border-[#23465E] p-2.5 flex flex-col gap-1">
                       <span className="text-[#91A9BC] uppercase">Bear-Case Stress Bias</span>
@@ -352,14 +490,19 @@ export const WorkspacePage: React.FC = () => {
                 {/* Primary Action Button */}
                 <div className="pt-2">
                   <button
-                    className="w-full bg-[#79D7FF] hover:bg-[#9fe3ff] text-[#050D17] font-space font-bold text-[15px] uppercase tracking-wider py-3.5 px-8 rounded flex items-center justify-center gap-2.5 transition-all shadow-[0_0_20px_rgba(121,215,255,0.25)] hover:shadow-[0_0_28px_rgba(121,215,255,0.4)] cursor-pointer"
+                    className="w-full bg-[#79D7FF] hover:bg-[#9fe3ff] disabled:opacity-60 disabled:cursor-not-allowed text-[#050D17] font-space font-bold text-[15px] uppercase tracking-wider py-3.5 px-8 rounded flex items-center justify-center gap-2.5 transition-all shadow-[0_0_20px_rgba(121,215,255,0.25)] hover:shadow-[0_0_28px_rgba(121,215,255,0.4)] cursor-pointer"
                     type="submit"
+                    disabled={isSubmitting}
                   >
-                    <span className="material-symbols-outlined text-[20px]">bolt</span>
-                    <span>Initialize AI Validation</span>
-                    <span className="font-mono text-[10px] bg-[#050D17] text-[#79D7FF] px-2 py-0.5 ml-1 border border-[#050D17] font-semibold rounded">
-                      [RUN SIMULATION ↵]
+                    <span className={`material-symbols-outlined text-[20px] ${isSubmitting ? 'animate-spin' : ''}`}>
+                      {isSubmitting ? 'progress_activity' : 'bolt'}
                     </span>
+                    <span>{isSubmitting ? 'Running AI Validation...' : 'Initialize AI Validation'}</span>
+                    {!isSubmitting && (
+                      <span className="font-mono text-[10px] bg-[#050D17] text-[#79D7FF] px-2 py-0.5 ml-1 border border-[#050D17] font-semibold rounded">
+                        [RUN VALIDATION ↵]
+                      </span>
+                    )}
                   </button>
                 </div>
               </form>
@@ -372,7 +515,7 @@ export const WorkspacePage: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 bg-[#79D7FF]"></span>
                     <span className="font-mono text-[11px] text-[#E8F3FA] uppercase tracking-wider font-semibold">
-                      AUTONOMOUS REASONING CORE
+                      STRUCTURED SYNTHESIS CORE
                     </span>
                   </div>
                   <span className="font-mono text-[10px] text-[#36C7A3] bg-[#36C7A3]/10 border border-[#36C7A3]/30 px-1.5 py-0.5">
@@ -663,12 +806,12 @@ export const WorkspacePage: React.FC = () => {
                     <div className="bg-[#030810]/90 border border-[#23465E] backdrop-blur px-2.5 py-1.5 rounded shadow-md flex flex-col font-mono">
                       <span className="text-[9px] text-[#79D7FF]">FINANCIAL INGEST</span>
                       <span className="text-[11px] text-[#79D7FF] font-semibold">Active Simulation</span>
-                      <span className="text-[10px] text-[#91A9BC] mt-0.5">Unit Margin: ₹34.20</span>
+                      <span className="text-[10px] text-[#91A9BC] mt-0.5">Deterministic Baseline</span>
                     </div>
                     <div className="bg-[#030810]/90 border border-[#23465E] backdrop-blur px-2.5 py-1.5 rounded shadow-md flex flex-col font-mono">
-                      <span className="text-[9px] text-[#91A9BC]">CONSENSUS</span>
-                      <span className="text-[11px] text-[#E8F3FA] font-semibold">Standby Arbiter</span>
-                      <span className="text-[10px] text-[#91A9BC] mt-0.5">PBFT Quorum: 7/9</span>
+                      <span className="text-[9px] text-[#91A9BC]">PIPELINE</span>
+                      <span className="text-[11px] text-[#E8F3FA] font-semibold">Structured Review</span>
+                      <span className="text-[10px] text-[#91A9BC] mt-0.5">Active Modules: 7/9</span>
                     </div>
                   </div>
                 </div>
@@ -951,7 +1094,7 @@ export const WorkspacePage: React.FC = () => {
               <div className="flex items-start gap-3 text-[#79D7FF] animate-pulse p-1">
                 <span className="shrink-0 font-semibold">LIVE_STREAM</span>
                 <span className="text-[10px] px-1 bg-[#79D7FF]/10 border border-[#79D7FF]/30 shrink-0">POLL</span>
-                <span>Synthesizing multi-agent PBFT quorum agreement in real-time...</span>
+                <span>Processing deterministic validation baseline...</span>
               </div>
             </div>
 

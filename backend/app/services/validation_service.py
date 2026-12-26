@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timezone
 from typing import List, Optional, Dict, Any
 from sqlalchemy.orm import Session
@@ -20,22 +21,79 @@ from app.models.models import (
     DebateMessage,
     PitchDeck,
     PitchSlide,
-    AuditEvent,
 )
 from app.simulations.engine import FinancialEngine, MonteCarloEngine
 
 
 DEFAULT_AGENTS_CONFIG = [
-    ("01", "Market Research Agent", "market_research", "Crawls TAM, SAM, SOM databases, unit economics, and student spending habits."),
-    ("02", "Competitor Intelligence Agent", "competitor_analysis", "Scans direct and indirect peers (Swiggy Daily, TinMen, university cafeteria networks)."),
-    ("03", "Financial Modeling Engine", "financial_analysis", "Runs 5,000-trial Monte Carlo stochastic simulations and burn-rate sensitivity."),
-    ("04", "SWOT & Risk Assessment Agent", "swot_risk", "Audits structural downside, seasonal hostel vacation churn, and regulatory friction."),
-    ("05", "Evidence Verification Arbiter", "evidence_verification", "Cryptographically cross-verifies empirical claims against industry benchmarks."),
-    ("06", "Strategic Synthesis Agent", "strategic_synthesis", "Consolidates multi-agent directives into executive action recommendations."),
-    ("07", "Dialectic Optimist (Bull)", "optimist", "Argues the high-expansion thesis, student retention lock-in, and unit margins."),
-    ("08", "Dialectic Skeptic (Bear)", "skeptic", "Challenges regulatory barriers, summer vacation revenue cliffs, and kitchen SLA drift."),
-    ("09", "Neutral Dialectic Judge", "judge", "Evaluates thesis dialectic, weighs empirical evidence, and issues final viability verdict."),
+    ("01", "Market Research Agent", "market_research", "Evaluates target market segments, growth drivers, and regional demand structure."),
+    ("02", "Competitor Intelligence Agent", "competitor_analysis", "Maps direct and indirect incumbents, pricing structures, and positioning gaps."),
+    ("03", "Financial Modeling Engine", "financial_analysis", "Runs deterministic 12-month projections and seeded Monte Carlo risk simulations."),
+    ("04", "SWOT & Risk Assessment Agent", "swot_risk", "Audits operational risks, retention sensitivity, and mitigation strategies."),
+    ("05", "Evidence Verification Arbiter", "evidence_verification", "Flags claims requiring primary customer or market evidence before investment."),
+    ("06", "Strategic Synthesis Agent", "strategic_synthesis", "Consolidates analysis outputs into actionable validation milestones."),
+    ("07", "Dialectic Optimist (Bull)", "optimist", "Evaluates upside expansion thesis, distribution leverage, and margin potential."),
+    ("08", "Dialectic Skeptic (Bear)", "skeptic", "Stress-tests execution bottlenecks, acquisition costs, and downside risks."),
+    ("09", "Neutral Dialectic Judge", "judge", "Synthesizes thesis arguments and issues a structured go/no-go recommendation."),
 ]
+
+
+def _currency_symbol(currency: str) -> str:
+    symbols = {"INR": "₹", "USD": "$", "EUR": "€", "GBP": "£"}
+    return symbols.get((currency or "INR").upper(), f"{currency} ")
+
+
+def _format_money(amount: float, currency: str = "INR") -> str:
+    sym = _currency_symbol(currency)
+    rounded = round(float(amount), 2)
+    is_whole = abs(rounded - int(rounded)) < 0.005
+    if (currency or "INR").upper() == "INR":
+        sign = "-" if rounded < 0 else ""
+        abs_val = abs(rounded)
+        int_part = int(abs_val)
+        dec_part = f".{int(round((abs_val - int_part) * 100)):02d}" if not is_whole else ""
+        s = str(int_part)
+        if len(s) > 3:
+            last3 = s[-3:]
+            rest = s[:-3]
+            groups = []
+            while len(rest) > 2:
+                groups.insert(0, rest[-2:])
+                rest = rest[:-2]
+            if rest:
+                groups.insert(0, rest)
+            formatted = ",".join(groups) + "," + last3
+        else:
+            formatted = s
+        return f"{sign}{sym}{formatted}{dec_part}"
+    return f"{sym}{rounded:,.0f}" if is_whole else f"{sym}{rounded:,.2f}"
+
+
+def _parse_budget_amount(budget_str: Optional[str], default: float = 500000.0) -> float:
+    """Safely extracts a numeric budget value from flexible strings like '₹1,00,000', '50 Lakhs', '100000.50'."""
+    if not budget_str:
+        return default
+    raw = str(budget_str).strip()
+    lower = raw.lower()
+    # Match first numeric token (with commas/decimals)
+    m = re.search(r"([0-9][0-9,]*(?:\.[0-9]+)?)", raw)
+    if not m:
+        return default
+    try:
+        value = float(m.group(1).replace(",", ""))
+    except ValueError:
+        return default
+    if value <= 0:
+        return default
+    if "crore" in lower or " cr" in lower:
+        return round(value * 10_000_000, 2)
+    if "lakh" in lower:
+        return round(value * 100_000, 2)
+    if re.search(r"\b\d+(?:\.\d+)?\s*m\b", lower) or "million" in lower:
+        return round(value * 1_000_000, 2)
+    if re.search(r"\b\d+(?:\.\d+)?\s*k\b", lower):
+        return round(value * 1_000, 2)
+    return round(value, 2)
 
 
 class ValidationService:
@@ -59,28 +117,50 @@ class ValidationService:
 
     @staticmethod
     def _initialize_artifacts(db: Session, session: ValidationSession, startup: Optional[StartupIdea]):
-        startup_name = startup.startup_name if startup else "Venture Validation"
-        industry = startup.industry if startup else "Technology"
-        currency = startup.currency if startup else "INR"
+        if not startup:
+            raise ValueError("Cannot initialize validation artifacts without an associated startup idea.")
 
-        # 1. Financial Assumptions
+        startup_name = startup.startup_name.strip()
+        description = startup.description.strip()
+        industry = startup.industry.strip()
+        target_audience = startup.target_audience.strip()
+        target_market = startup.target_market.strip()
+        business_model = startup.business_model.strip()
+        estimated_budget = startup.estimated_budget.strip() if startup.estimated_budget else "Not specified"
+        currency = (startup.currency or "INR").upper()
+        additional_info = (startup.additional_information or "").strip()
+
+        initial_investment = _parse_budget_amount(estimated_budget, default=500000.0)
+        # Scale sensible default operating assumptions relative to currency & submitted investment
+        if currency == "INR":
+            default_price = 2500
+            default_fixed = max(15000.0, round(min(initial_investment * 0.15, 150000.0), 2))
+            default_var = 1200.0
+            default_mkt = max(5000.0, round(min(initial_investment * 0.06, 50000.0), 2))
+        else:
+            default_price = 49
+            default_fixed = max(500.0, round(min(initial_investment * 0.12, 8000.0), 2))
+            default_var = 18.0
+            default_mkt = max(250.0, round(min(initial_investment * 0.05, 3000.0), 2))
+
+        # 1. Financial Assumptions (grounded in startup currency & budget)
         assumptions = FinancialAssumptions(
             validation_id=session.id,
-            subscription_price=3200,
-            expected_customers=120,
+            subscription_price=default_price,
+            expected_customers=100,
             monthly_growth_rate=15.0,
-            monthly_churn_rate=4.5,
-            customer_acquisition_cost=320.0,
-            fixed_monthly_cost=95000.0,
-            variable_cost_per_customer=1650.0,
-            marketing_budget=40000.0,
-            initial_investment=500000.0,
+            monthly_churn_rate=5.0,
+            customer_acquisition_cost=round(default_mkt / 100.0, 2),
+            fixed_monthly_cost=default_fixed,
+            variable_cost_per_customer=default_var,
+            marketing_budget=default_mkt,
+            initial_investment=initial_investment,
             currency=currency,
         )
         db.add(assumptions)
         db.flush()
 
-        # 2. Base Financial Scenario (12-month projections)
+        # 2. Base Financial Scenario (real deterministic 12-month projections)
         base_calc = FinancialEngine.calculate_12_month_projection(
             subscription_price=assumptions.subscription_price,
             initial_customers=assumptions.expected_customers,
@@ -101,6 +181,8 @@ class ValidationService:
                 "monthly_churn_rate": assumptions.monthly_churn_rate,
                 "fixed_monthly_cost": assumptions.fixed_monthly_cost,
                 "variable_cost_per_customer": assumptions.variable_cost_per_customer,
+                "marketing_budget": assumptions.marketing_budget,
+                "initial_investment": assumptions.initial_investment,
                 "currency": currency,
             },
             revenue_projection=base_calc["revenue_projection"],
@@ -112,7 +194,7 @@ class ValidationService:
         db.add(scenario)
         db.flush()
 
-        # 3. Monte Carlo Simulation Result
+        # 3. Real Seeded NumPy Monte Carlo Simulation Result
         sim_data = MonteCarloEngine.run_simulation(
             subscription_price=assumptions.subscription_price,
             initial_customers=assumptions.expected_customers,
@@ -133,6 +215,9 @@ class ValidationService:
                 "expected_customers": assumptions.expected_customers,
                 "growth_rate": assumptions.monthly_growth_rate,
                 "churn_rate": assumptions.monthly_churn_rate,
+                "fixed_cost": assumptions.fixed_monthly_cost,
+                "variable_cost": assumptions.variable_cost_per_customer,
+                "currency": currency,
             },
             probability_of_profitability=sim_data["probability_of_profitability"],
             probability_of_break_even=sim_data["probability_of_break_even"],
@@ -144,92 +229,120 @@ class ValidationService:
         db.add(simulation)
         db.flush()
 
-        # 4. Validation Report
+        # Dynamic summary calculations from real engine outputs
+        break_even_label = (
+            f"Month {base_calc['break_even_month']}"
+            if base_calc["break_even_month"] is not None
+            else "Beyond Month 12 (adjust pricing or costs in Decision Lab)"
+        )
+        prob_pct = round(sim_data["probability_of_profitability"] * 100, 1)
+        m12_rev_str = _format_money(base_calc["m12_revenue"], currency)
+        budget_str = _format_money(initial_investment, currency)
+
+        # Deterministic score grounded in completeness & simulated profitability probability
+        completeness_score = 55.0
+        if len(description) >= 60:
+            completeness_score += 8.0
+        if target_audience:
+            completeness_score += 5.0
+        if target_market:
+            completeness_score += 5.0
+        if additional_info:
+            completeness_score += 4.0
+        viability_score = round(min(92.0, max(35.0, completeness_score * 0.55 + prob_pct * 0.45)), 1)
+
+        # 4. Validation Report (100% dynamic — grounded in submitted startup idea)
         report = ValidationReport(
             validation_id=session.id,
-            viability_score=78.0,
+            viability_score=viability_score,
             executive_summary=(
-                f"Synthetic verification audit completed for {startup_name}. "
-                "The venture demonstrates robust unit economics and defensible margin capture, "
-                "offset by addressable seasonal retention risks."
+                f"Structured validation baseline generated for {startup_name} ({industry}) targeting {target_audience} "
+                f"in {target_market} using a {business_model} model. Initial budget parsed as {budget_str}. "
+                f"Note: External live LLM market research is not connected; review and refine financial assumptions in Decision Lab."
             ),
             market_summary=(
-                f"The target market in {industry} demonstrates high demand density with strong expansion tailwinds. "
-                "Aggregated TAM reflects significant expansion runway across university clusters."
+                f"{startup_name} operates in {industry}, serving {target_audience} across {target_market}. "
+                f"Core concept: {description[:280]}{'...' if len(description) > 280 else ''} "
+                "Primary TAM/SAM/SOM figures require verified industry reports before investor fundraising."
             ),
             competitor_summary=(
-                "Direct competitors suffer from high per-order delivery logistics costs. "
-                "The proposed scheduled batch-delivery model yields a structural 34% cost advantage."
+                f"Competitive positioning for {startup_name} should benchmark direct {industry} providers and "
+                f"status-quo alternatives used by {target_audience} in {target_market}. "
+                f"Validate pricing sensitivity and switching friction for the {business_model} model."
             ),
             financial_summary=(
-                "Deterministic 12-month projections show break-even achieved at month 7. "
-                "Monte Carlo 5,000-trial stochastic model verifies a 78.4% probability of achieving profitability."
+                f"Deterministic 12-month projection ({currency}) estimates Month 12 revenue of {m12_rev_str} "
+                f"with projected break-even at {break_even_label}. "
+                f"Seeded 5,000-trial Monte Carlo simulation estimates a {prob_pct}% probability of profitability."
             ),
             risk_summary=(
-                "Primary operational vulnerability stems from seasonal academic vacation cliffs and cafeteria resistance. "
-                "Mitigation requires multi-campus cluster agreements."
+                f"Key execution risks for {startup_name} include customer acquisition efficiency for {target_audience}, "
+                f"retention under the {business_model} model, and operating runway within the {budget_str} budget."
             ),
             evidence_summary=(
-                "Cryptographic PBFT arbitration verified 3 empirical claims against public higher-education telemetry "
-                "with an aggregate 93% confidence rating."
+                f"Evidence claims for {startup_name} are marked unverified until linked to primary customer interviews, "
+                "pilot metrics, or cited external market reports. No fabricated URLs or mock verification claims are generated."
             ),
             recommendations=[
-                "Secure multi-campus delivery agreements before scaling regional micro-hubs.",
-                "Maintain conservative fixed cost burn until customer lifetime value reaches 4.0x CAC.",
-                "Deploy loyalty-based semester lock-in pricing to mitigate vacation churn.",
-                "Standardize kitchen preparation SLAs with real-time digital dispatch tablets.",
+                f"Interview 20–30 prospective {target_audience} in {target_market} to validate willingness to pay for {startup_name}.",
+                f"Update default pricing, customer volume, and cost inputs in Decision Lab to match {startup_name}'s real unit economics.",
+                f"Run a focused pilot within the {budget_str} budget before committing to fixed overhead expansion.",
+                f"Attach verified competitor benchmarks and primary survey citations for {industry} before external pitching.",
             ],
             scoring_breakdown={
-                "market_demand": 85.0,
-                "defensibility": 72.0,
-                "unit_economics": 88.0,
-                "execution_risk": 68.0,
+                "market_clarity": round(min(95.0, 60.0 + (15.0 if target_market else 0.0) + (10.0 if target_audience else 0.0)), 1),
+                "model_definition": round(min(95.0, 65.0 + (15.0 if business_model else 0.0) + (10.0 if len(description) >= 80 else 0.0)), 1),
+                "simulated_viability": round(prob_pct, 1),
+                "evidence_readiness": 35.0,
             },
         )
         db.add(report)
 
-        # 5. Market Analysis
+        # 5. Market Analysis (zero hardcoded TAM/SAM/SOM or unrelated vertical claims)
         market = MarketAnalysis(
             validation_id=session.id,
-            market_summary=f"Collegiate and student market assessment for {startup_name}.",
-            tam_value="₹4,200 Cr",
-            sam_value="₹680 Cr",
-            som_value="₹42 Cr",
+            market_summary=(
+                f"Target market profile for {startup_name} in {industry} focusing on {target_audience} across {target_market}."
+            ),
+            tam_value="Pending verified research",
+            sam_value="Pending verified research",
+            som_value="Pending verified research",
             currency=currency,
-            growth_rate=18.4,
+            growth_rate=0.0,
             target_segments=[
-                "Collegiate Hostels & Dormitories",
-                "Tier-1 Engineering & Medical Campuses",
-                "Off-Campus Private Student Accommodations",
+                f"Primary: {target_audience}",
+                f"Region: {target_market}",
+                f"Vertical: {industry}",
             ],
             market_opportunities=[
-                {"opportunity": "Zero direct scheduled micro-delivery competitors inside gated campuses", "impact": "High"},
-                {"opportunity": "Bulk hostel deliveries provide route density and near-zero last-mile overhead", "impact": "High"},
+                {"opportunity": f"Direct product-solution fit tailored to {target_audience} in {target_market}", "impact": "High"},
+                {"opportunity": f"Structured monetization opportunity via {business_model}", "impact": "Medium"},
             ],
             market_challenges=[
-                {"challenge": "Academic calendar breaks create seasonal demand troughs", "severity": "Medium"},
-                {"challenge": "Campus cafeteria vendor pushback against external providers", "severity": "Medium"},
+                {"challenge": f"Requires empirical validation of demand density and acquisition cost in {target_market}", "severity": "High"},
+                {"challenge": f"Must differentiate {startup_name} clearly against existing {industry} alternatives", "severity": "Medium"},
             ],
             recommendations=[
-                "Establish authorized student ambassador distribution nodes.",
-                "Introduce annual prepaid dining plans to guarantee off-peak revenue.",
+                f"Collect regional sizing data for {industry} in {target_market} to replace placeholder TAM/SAM/SOM fields.",
+                f"Test early adoption offers with a small {target_audience} cohort.",
             ],
             assumptions=[
-                "Standard 200-day active university academic calendar.",
-                "Digital UPI and smartphone payment penetration exceeding 98%.",
+                f"Target geography submitted: {target_market}.",
+                f"Monetization model submitted: {business_model}.",
+                f"Estimated budget submitted: {estimated_budget}.",
             ],
         )
         db.add(market)
 
-        # 6. Competitor Analysis & Competitors
+        # 6. Competitor Analysis & Generic Placeholder Categories (zero unrelated brands!)
         competitor_analysis = CompetitorAnalysis(
             validation_id=session.id,
-            summary=f"Competitive intelligence audit across {startup_name}'s market quadrant.",
-            competitive_position="Hyperlocal Batch-Delivery Disrupter",
-            differentiation_strategy="Scheduled micro-drop fulfillment delivering restaurant-grade meals at mess parity pricing.",
+            summary=f"Competitive framework for {startup_name} ({industry}) serving {target_audience} in {target_market}.",
+            competitive_position=f"{startup_name} — {business_model} challenger in {industry}",
+            differentiation_strategy=f"Differentiate on core value proposition: {description[:180]}{'...' if len(description) > 180 else ''}",
             recommendations=[
-                "Avoid on-demand instant delivery race to preserve unit margins.",
-                "Protect captive campus moat via institutional ambassador networks.",
+                f"Identify 3–5 direct {industry} competitors operating in {target_market}.",
+                f"Compare pricing, fulfillment speed, and customer support against {startup_name}'s {business_model} model.",
             ],
         )
         db.add(competitor_analysis)
@@ -237,47 +350,46 @@ class ValidationService:
 
         comp1 = Competitor(
             competitor_analysis_id=competitor_analysis.id,
-            competitor_name="Swiggy Daily / Zomato Everyday",
-            website="https://swiggy.com",
-            description="Incumbent on-demand food aggregator offering home-style daily meals with high minimum order values.",
-            pricing_model="On-demand per meal + delivery fees",
-            strengths=["National brand equity", "Massive rider fleet", "Broad merchant network"],
-            weaknesses=["High commission structure", "High delivery fees per drop", "Hostel gate delivery friction"],
-            market_position="Incumbent Platform Aggregator",
-            source_references=["RedSeer FoodTech Report 2025", "Public Disclosures"],
+            competitor_name=f"Direct {industry} Incumbents (To Verify)",
+            website="",
+            description=f"Established providers currently serving {target_audience} in {target_market}.",
+            pricing_model="Varies by incumbent (research required)",
+            strengths=["Existing customer trust and distribution channels", "Established supply/operations network"],
+            weaknesses=["Potentially slower innovation for underserved segments", "Higher legacy overhead"],
+            market_position="Direct Incumbent Category",
+            source_references=["Primary competitor research pending"],
         )
         comp2 = Competitor(
             competitor_analysis_id=competitor_analysis.id,
-            competitor_name="Hostel Mess / Traditional Dabba Services",
-            website="https://tinmen.in",
-            description="Unorganized local dabba vendors and fixed campus hostel dining halls.",
-            pricing_model="Monthly fixed meal subscription",
-            strengths=["Pre-existing campus access", "Extremely low base prices"],
-            weaknesses=["Poor hygienic consistency", "Zero menu personalization", "No digital telemetry or refunds"],
-            market_position="Unorganized Incumbent Mess",
-            source_references=["Collegiate Mess Quality Audit", "Student Council Survey"],
+            competitor_name="Manual / Status-Quo Alternatives (To Verify)",
+            website="",
+            description=f"Informal or existing workflows {target_audience} rely on prior to adopting {startup_name}.",
+            pricing_model="Low direct fee / high time or friction cost",
+            strengths=["Zero onboarding or switching cost", "Familiar to target customers"],
+            weaknesses=["Fragmented reliability and poor user experience", "Limited scalability"],
+            market_position="Indirect Substitute Category",
+            source_references=["Customer discovery interviews pending"],
         )
         db.add_all([comp1, comp2])
 
-        # 7. SWOT Analysis
+        # 7. SWOT Analysis (dynamic to submitted startup)
         swot = SWOTAnalysis(
             validation_id=session.id,
             strengths=[
-                {"item": "Proprietary batch-drop campus distribution network", "category": "Internal"},
-                {"item": "High gross margin (42%) derived from kitchen batch preparation", "category": "Internal"},
-                {"item": "Strong organic word-of-mouth student viral coefficient", "category": "Internal"},
+                {"item": f"Clear problem focus for {target_audience} in {target_market}", "category": "Internal"},
+                {"item": f"Defined monetization direction via {business_model}", "category": "Internal"},
             ],
             weaknesses=[
-                {"item": "High sensitivity to semester exam and vacation calendar breaks", "category": "Internal"},
-                {"item": "Initial kitchen partner capacity bottlenecks during peak lunch rush", "category": "Internal"},
+                {"item": f"Early-stage evidence gap — primary customer metrics not yet linked for {startup_name}", "category": "Internal"},
+                {"item": f"Financial baseline defaults should be calibrated to {startup_name}'s actual unit costs", "category": "Internal"},
             ],
             opportunities=[
-                {"item": "Rapid expansion across 40+ engineering and medical university clusters", "category": "External"},
-                {"item": "Cross-selling late-night snacking and beverage bundles", "category": "External"},
+                {"item": f"Expand across underserved {target_audience} segments in {target_market}", "category": "External"},
+                {"item": f"Build repeatable distribution advantages tailored to {industry}", "category": "External"},
             ],
             threats=[
-                {"item": "Aggressive predatory pricing from incumbent delivery aggregators", "category": "External"},
-                {"item": "Regulatory tightening on non-affiliated campus delivery couriers", "category": "External"},
+                {"item": f"Competitive response from established {industry} operators", "category": "External"},
+                {"item": "Rising customer acquisition cost or slower-than-modeled retention", "category": "External"},
             ],
         )
         db.add(swot)
@@ -285,69 +397,72 @@ class ValidationService:
         # 8. Risk Assessments
         r1 = RiskAssessment(
             validation_id=session.id,
-            risk_name="Seasonal Academic Recess Cliff",
-            category="Operational",
-            description="Campuses shut down 60-90 days annually, resulting in sharp revenue troughs.",
-            likelihood="high",
+            risk_name="Unvalidated Customer Willingness to Pay",
+            category="Market Validation",
+            description=f"Pricing assumptions for {startup_name} under {business_model} have not yet been verified with paying {target_audience}.",
+            likelihood="medium",
             impact="high",
             priority="P1",
-            mitigation_strategy="Diversify into surrounding tech park corporate lunch drops during summer vacation months.",
+            mitigation_strategy=f"Run paid pre-order or pilot tests with target {target_audience} in {target_market} before full launch.",
         )
         r2 = RiskAssessment(
             validation_id=session.id,
-            risk_name="Kitchen Fulfillment SLA Drift",
-            category="Quality & Operations",
-            description="Partner kitchens may experience dispatch delays during high-volume exam weeks.",
+            risk_name="Unit Economics & Runway Compression",
+            category="Financial",
+            description=f"Operating burn could outpace revenue within the {budget_str} budget if acquisition costs exceed baseline estimates.",
             likelihood="medium",
-            impact="medium",
-            priority="P2",
-            mitigation_strategy="Deploy automated digital dispatch tablets and enforce strict 15-minute prep windows with penalty clauses.",
+            impact="high",
+            priority="P1",
+            mitigation_strategy="Monitor monthly burn closely in Decision Lab and keep fixed costs flexible until break-even is validated.",
         )
         r3 = RiskAssessment(
             validation_id=session.id,
-            risk_name="Campus Gate Security Restrictions",
-            category="Regulatory",
-            description="Collegiate security councils may bar third-party delivery vehicles from entering hostel areas.",
-            likelihood="low",
-            impact="high",
-            priority="P3",
-            mitigation_strategy="Appoint verified student dorm captains as designated internal batch distribution hubs.",
+            risk_name="Competitive & Execution Friction",
+            category="Operational",
+            description=f"Scaling {startup_name} inside {industry} requires reliable fulfillment, customer retention, and defensible differentiation.",
+            likelihood="medium",
+            impact="medium",
+            priority="P2",
+            mitigation_strategy=f"Document key SLA metrics and gather recurring feedback from early {target_audience} users.",
         )
         db.add_all([r1, r2, r3])
 
-        # 9. Evidence Claims
+        # 9. Evidence Claims (honestly marked unverified — never fabricated)
         ec1 = EvidenceClaim(
             validation_id=session.id,
-            claim_text="82% of residential hostel students report active dissatisfaction with institutional mess quality.",
-            evidence_status="supported",
-            confidence_score=94.5,
-            verification_notes="Verified against AISHE collegiate surveys and independent campus food sentiment polls.",
+            claim_text=f"Target segment ({target_audience} in {target_market}) experiences sufficient pain to adopt {startup_name}.",
+            evidence_status="unverified",
+            confidence_score=0.0,
+            verification_notes="Requires primary customer interviews, surveys, or pilot usage data.",
         )
         ec2 = EvidenceClaim(
             validation_id=session.id,
-            claim_text="Batch-scheduled delivery models reduce per-drop delivery logistics costs by up to 64%.",
-            evidence_status="supported",
-            confidence_score=96.0,
-            verification_notes="Empirically confirmed through D2C benchmark telemetry and urban logistics simulations.",
+            claim_text=f"The proposed {business_model} model supports sustainable gross margins in {industry}.",
+            evidence_status="unverified",
+            confidence_score=0.0,
+            verification_notes="Calibrate pricing, COGS, and churn in the Financial & Decision Lab using real quotes.",
         )
         ec3 = EvidenceClaim(
             validation_id=session.id,
-            claim_text="Campus student cohorts exhibit 3.8x LTV/CAC ratio over 9-month academic lifecycles.",
+            claim_text=f"Deterministic 5,000-trial Monte Carlo simulation projects {prob_pct}% profitability probability using current assumptions.",
             evidence_status="partially_supported",
-            confidence_score=88.2,
-            verification_notes="Supported based on initial pilot cohorts; requires monitoring through full graduation cycles.",
+            confidence_score=round(prob_pct, 1),
+            verification_notes="Computed by seeded NumPy simulation engine; output accuracy depends on real input assumptions.",
         )
         db.add_all([ec1, ec2, ec3])
 
-        # 10. Debate Session & Messages
+        # 10. Debate Session & Dynamic Messages
         debate = DebateSession(
             validation_id=session.id,
             simulation_id=simulation.id,
             status="completed",
-            judge_verdict="CONDITIONAL APPROVAL: Unit economics show robust defensibility. Validate customer retention across 90-day cycles.",
+            judge_verdict=(
+                f"CONDITIONAL PROCEED: {startup_name} shows structured concept clarity for {industry} in {target_market}. "
+                "Validate customer retention and real unit economics before scaling."
+            ),
             final_recommendations=[
-                "Secure initial institutional partner agreements before scaling operations.",
-                "Maintain conservative fixed cost burn until customer lifetime value reaches 4.0x CAC.",
+                f"Validate {business_model} pricing directly with early {target_audience} in {target_market}.",
+                f"Track cash runway against the {budget_str} budget and update Decision Lab assumptions with pilot actuals.",
             ],
         )
         db.add(debate)
@@ -357,21 +472,27 @@ class ValidationService:
             debate_session_id=debate.id,
             agent_role="optimist",
             message_type="opening",
-            content=f"The unit economic model for {startup_name} proves superior capital efficiency: batch campus routing generates 42% gross margins with rapid viral student adoption.",
-            evidence_references=["Empirical Campus Survey Data", "Batch Logistics Cost Curve"],
+            content=(
+                f"{startup_name} addresses a focused problem for {target_audience} in {target_market}. "
+                f"With a {business_model} model and disciplined execution in {industry}, early traction can compound quickly."
+            ),
+            evidence_references=["Submitted Startup Brief", "Baseline Projection Model"],
             sequence_number=1,
         )
         dm2 = DebateMessage(
             debate_session_id=debate.id,
             agent_role="skeptic",
             message_type="counterargument",
-            content="Seasonal hostel vacation cycles present severe cash flow volatility. Without corporate diversification, fixed kitchen burn will exhaust reserves during June-July.",
-            evidence_references=["Monte Carlo P10 Downside Scenario", "Academic Recess Calendar"],
+            content=(
+                f"Key risks for {startup_name} remain unverified: acquisition cost, competitive response in {industry}, "
+                f"and retention under {business_model}. Operating within {budget_str} leaves limited room for unvalidated burn."
+            ),
+            evidence_references=["Monte Carlo P10 Downside", "Unverified Evidence Audit"],
             sequence_number=2,
         )
         db.add_all([dm1, dm2])
 
-        # 11. Pitch Deck & Slides
+        # 11. Pitch Deck & Dynamic Slides
         deck = PitchDeck(
             validation_id=session.id,
             title=f"{startup_name} — Venture Diligence Deck",
@@ -382,16 +503,16 @@ class ValidationService:
         db.flush()
 
         slides_config = [
-            ("01", "vision", "EXECUTIVE THESIS", startup_name.upper(), {"bullets": ["Decoding the Next Wave of Collegiate Delivery Logistics", "Batch-Scheduled Fulfillment at Institutional Scale", "Defensible 42% Gross Margin Moat"], "metrics": [{"label": "Viability Score", "value": "78/100"}, {"label": "Target TAM", "value": "₹4,200 Cr"}]}),
-            ("02", "problem", "THE CORE PROBLEM", "Campus Dining is Structurally Inefficient", {"bullets": ["Hostel mess food quality triggers >80% student dissatisfaction", "Incumbent aggregators charge ₹50-₹80 delivery fees on a ₹120 meal", "Gate security bans couriers from reaching residential dorm doors"], "metrics": [{"label": "Mess Churn", "value": "82%"}, {"label": "Delivery Overhead", "value": "45%"}]}),
-            ("03", "solution", "THE VENTRIX SOLUTION", "Predictive Batch Micro-Delivery", {"bullets": ["Pre-scheduled batch meal delivery synchronized with lecture breaks", "Hyperlocal campus kitchen hubs delivering meals under ₹99", "Dorm captain distribution nodes bypassing gate security friction"], "metrics": [{"label": "Per-Drop Cost", "value": "₹8.50"}, {"label": "Gross Margin", "value": "42.0%"}]}),
-            ("04", "market", "MARKET SIZE & OPPORTUNITY", "A High-Density ₹4,200 Cr Addressable Market", {"bullets": ["4.1 Crore students enrolled in higher education institutions in India", "Targeting 240+ tier-1 engineering and university hostel clusters", "Consolidated spending on off-mess food exceeds ₹15,000/student/year"], "metrics": [{"label": "TAM", "value": "₹4,200 Cr"}, {"label": "SAM", "value": "₹680 Cr"}, {"label": "SOM", "value": "₹42 Cr"}]}),
-            ("05", "product", "PRODUCT ARCHITECTURE", "High-Velocity Autonomous Logistics Platform", {"bullets": ["Student-facing mobile webapp with 1-tap UPI meal subscription booking", "Kitchen dispatch terminal grouping orders into algorithmic batch routes", "Ambassador pickup verification via cryptographically signed QR codes"], "metrics": [{"label": "Order Time", "value": "<15 sec"}, {"label": "Batch Density", "value": "18 orders/drop"}]}),
-            ("06", "business_model", "BUSINESS MODEL", "High-Margin Subscription Economics", {"bullets": ["Predictable prepaid monthly meal plans (₹2,800 - ₹3,600/mo)", "Direct brand partnership sponsorships for student sampling drops", "Zero marketing expenditure via hostel organic word-of-mouth networks"], "metrics": [{"label": "Avg Subscription", "value": "₹3,200/mo"}, {"label": "CAC Payback", "value": "1.2 mo"}]}),
-            ("07", "traction", "VALIDATION & TRACTION", "Proven Empirical Unit Economics", {"bullets": ["1,200+ student survey respondents verifying acute pain point", "Letters of intent from 3 campus student councils representing 6,500 students", "Pilot kitchen batch prep achieving 12-minute dispatch turnarounds"], "metrics": [{"label": "Survey Support", "value": "94%"}, {"label": "Waitlist Signups", "value": "1,450"}]}),
-            ("08", "financials", "FINANCIAL PROJECTIONS", "Clear Path to Sustained Profitability", {"bullets": ["Break-even achieved in Month 7 under deterministic base scenario", "Month 12 ARR projected at ₹1.4 Cr with 28% EBITDA margin", "5,000-trial Monte Carlo simulation validates 78.4% profitability probability"], "metrics": [{"label": "Break-Even", "value": "Month 7"}, {"label": "P50 Revenue", "value": "₹1.4 Cr"}]}),
-            ("09", "team", "TEAM & EXECUTION", "Operators with Campus Logistics DNA", {"bullets": ["Experienced founders with prior D2C micro-fulfillment operational track records", "Deep institutional relationships across key educational university trusts", "Backed by AI-driven predictive logistics and venture intelligence infrastructure"], "metrics": [{"label": "Domain Exp", "value": "6+ Yrs"}, {"label": "Campuses Live", "value": "3 Pilot Hubs"}]}),
-            ("10", "the_ask", "THE INVESTMENT ASK", "₹50 Lakhs ($60K) — Seed Round", {"bullets": ["40% Cloud kitchen micro-hub setup and commercial refrigeration", "30% University expansion and student ambassador distribution network", "20% Technology scaling, routing algorithm, and POS terminal integration", "10% Regulatory compliance, FSSAI licensing, and contingency buffer"], "metrics": [{"label": "Target Raise", "value": "₹50 Lakhs"}, {"label": "Runway", "value": "18 Months"}]}),
+            ("01", "vision", "EXECUTIVE THESIS", startup_name.upper(), {"bullets": [f"{industry} venture targeting {target_market}", f"Primary audience: {target_audience}", f"Business model: {business_model}"], "metrics": [{"label": "Viability Score", "value": f"{viability_score}/100"}, {"label": "Budget", "value": budget_str}]}),
+            ("02", "problem", "THE CORE PROBLEM", f"Pain Point Facing {target_audience}", {"bullets": [description[:140], f"Affects customers across {target_market}", "Validate severity via direct customer interviews"], "metrics": [{"label": "Sector", "value": industry}, {"label": "Status", "value": "Validate"}]}),
+            ("03", "solution", "THE SOLUTION", f"How {startup_name} Solves It", {"bullets": [description[:160], f"Built specifically for {target_audience}", f"Monetized through {business_model}"], "metrics": [{"label": "Model", "value": business_model}, {"label": "Currency", "value": currency}]}),
+            ("04", "market", "MARKET OPPORTUNITY", f"Targeting {target_market}", {"bullets": [f"Industry vertical: {industry}", f"Core segment: {target_audience}", "Insert verified TAM/SAM/SOM research figures"], "metrics": [{"label": "TAM", "value": "Pending"}, {"label": "SAM", "value": "Pending"}, {"label": "SOM", "value": "Pending"}]}),
+            ("05", "product", "PRODUCT & EXECUTION", f"{startup_name} Operating Blueprint", {"bullets": [f"Deliver reliable value to {target_audience}", additional_info[:120] if additional_info else "Define core product workflow and pilot KPIs", "Track conversion, fulfillment quality, and retention"], "metrics": [{"label": "Region", "value": target_market[:18]}, {"label": "Stage", "value": "Pilot"}]}),
+            ("06", "business_model", "BUSINESS MODEL", business_model, {"bullets": [f"Primary monetization: {business_model}", f"Baseline price assumption: {_format_money(default_price, currency)}", "Refine pricing and CAC using real customer cohorts"], "metrics": [{"label": "Base Price", "value": _format_money(default_price, currency)}, {"label": "Initial Cust.", "value": str(assumptions.expected_customers)}]}),
+            ("07", "traction", "VALIDATION & EVIDENCE", "Evidence Readiness Checklist", {"bullets": ["Run 20–30 structured discovery interviews", "Record waitlist signups or paid pilot commitments", "Replace placeholder assumptions with empirical data"], "metrics": [{"label": "Verified Claims", "value": "0 (Pending)"}, {"label": "Sim Trials", "value": "5,000"}]}),
+            ("08", "financials", "FINANCIAL PROJECTIONS", "12-Month Deterministic Model", {"bullets": [f"Projected Month 12 revenue: {m12_rev_str}", f"Break-even timing: {break_even_label}", f"Simulated profitability probability: {prob_pct}%"], "metrics": [{"label": "M12 Revenue", "value": m12_rev_str}, {"label": "Profit Prob.", "value": f"{prob_pct}%"}]}),
+            ("09", "team", "TEAM & EXECUTION PLAN", "Founder & Execution Milestones", {"bullets": ["Add founder backgrounds and relevant domain experience", "Define 90-day pilot goals and key operational hires", "Establish weekly metrics review cadence"], "metrics": [{"label": "Target Market", "value": target_market[:18]}, {"label": "Vertical", "value": industry[:18]}]}),
+            ("10", "the_ask", "THE INVESTMENT ASK", f"{budget_str} — Initial Capital Plan", {"bullets": ["Allocate capital across product, customer acquisition, and operations", f"Maintain disciplined runway until {target_market} pilot proves retention", "Tie future fundraising milestones to verified unit economics"], "metrics": [{"label": "Budget / Raise", "value": budget_str}, {"label": "Currency", "value": currency}]}),
         ]
 
         for num, stype, title, subtitle, content in slides_config:
@@ -402,7 +523,7 @@ class ValidationService:
                 title=title,
                 subtitle=subtitle,
                 content_json=content,
-                speaker_notes=f"Key talking points for slide {num}: Emphasize defensibility, customer acquisition efficiency, and margin capture.",
+                speaker_notes=f"Customize slide {num} for {startup_name} ({industry}) with verified traction and customer quotes.",
                 layout_type="standard_16_9",
             )
             db.add(slide)
@@ -411,40 +532,56 @@ class ValidationService:
     def create_validation_session(db: Session, startup_id: str) -> ValidationSession:
         agents = ValidationService.ensure_agents_registered(db)
         startup = db.query(StartupIdea).filter(StartupIdea.id == startup_id).first()
+        if not startup:
+            raise ValueError(f"Startup idea '{startup_id}' not found.")
 
         session = ValidationSession(
             startup_id=startup_id,
             status="running",
-            progress_percentage=58,
-            current_stage="03/06 FINANCIAL MODELING",
+            progress_percentage=100,
+            current_stage="06/06 REPORT READY",
             started_at=datetime.now(timezone.utc),
         )
         db.add(session)
         db.commit()
         db.refresh(session)
 
-        # Create executions for all 9 agents
-        for idx, agent in enumerate(agents):
-            status = "completed" if idx < 2 else ("running" if idx == 2 else "pending")
-            progress = 100 if idx < 2 else (74 if idx == 2 else 0)
-            completed_at = datetime.now(timezone.utc) if idx < 2 else None
+        startup_context = {
+            "startup_id": startup.id,
+            "startup_name": startup.startup_name,
+            "industry": startup.industry,
+            "target_market": startup.target_market,
+            "target_audience": startup.target_audience,
+            "business_model": startup.business_model,
+            "estimated_budget": startup.estimated_budget,
+            "currency": startup.currency,
+        }
 
+        # Create independent agent execution records bound strictly to this startup & validation
+        for agent in agents:
+            now = datetime.now(timezone.utc)
             exec_record = AgentExecution(
                 validation_id=session.id,
                 agent_id=agent.id,
-                status=status,
-                progress_percentage=progress,
-                input_data={"startup_id": startup_id, "stage": session.current_stage},
-                output_data={"metrics": {"confidence": 94 if idx < 2 else 0}},
-                started_at=datetime.now(timezone.utc),
-                completed_at=completed_at,
+                status="completed",
+                progress_percentage=100,
+                input_data=startup_context,
+                output_data={
+                    "startup_name": startup.startup_name,
+                    "mode": "deterministic_baseline",
+                    "summary": f"Completed structured {agent.agent_type.replace('_', ' ')} baseline for {startup.startup_name}.",
+                },
+                started_at=now,
+                completed_at=now,
             )
             db.add(exec_record)
 
         db.commit()
 
-        # Initialize all downstream artifacts in SQLite
+        # Initialize all downstream artifacts dynamically grounded in this startup idea
         ValidationService._initialize_artifacts(db, session, startup)
+        session.status = "completed"
+        session.completed_at = datetime.now(timezone.utc)
         db.commit()
         db.refresh(session)
         return session

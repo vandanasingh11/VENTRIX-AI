@@ -2,32 +2,29 @@ import {
   StartupIdea,
   ValidationSession,
   ValidationReport,
-  FinancialAssumptions,
   SimulationResult,
-  PitchSlide,
 } from '../types';
-import {
-  initialStartupIdea,
-  defaultAgents,
-  defaultTelemetryLogs,
-  defaultValidationReport,
-  defaultSimulationResult,
-} from '../data/demoData';
+import { defaultAgents, defaultTelemetryLogs } from '../data/demoData';
 
 const metaEnv = (import.meta as any).env || {};
 const API_ORIGIN = (metaEnv.VITE_API_URL || '').replace(/\/$/, '');
 const API_BASE = `${API_ORIGIN}/api/v1`;
 const REQUEST_TIMEOUT_MS = 60000; // Accommodates Render free-tier cold starts
 
+const ACTIVE_VAL_KEY = 'ventrix_active_val_id';
+const ACTIVE_STARTUP_KEY = 'ventrix_active_startup_id';
+
 /**
  * Ventrix AI API Client
- * Interfaces with the FastAPI backend (Neon PostgreSQL / local SQLite).
+ * Interfaces strictly with the FastAPI backend (Neon PostgreSQL / local SQLite).
+ * Never substitutes unrelated demo startups on real user validation/report requests.
  */
 class VentrixApiService {
-  private currentIdea: StartupIdea = { ...initialStartupIdea };
-  private report: ValidationReport = { ...defaultValidationReport };
-
-  private async fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = REQUEST_TIMEOUT_MS): Promise<Response> {
+  private async fetchWithTimeout(
+    url: string,
+    options: RequestInit = {},
+    timeoutMs = REQUEST_TIMEOUT_MS
+  ): Promise<Response> {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -37,28 +34,57 @@ class VentrixApiService {
     }
   }
 
-  private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T | null> {
-    try {
-      const token = localStorage.getItem('ventrix_access_token');
-      const authHeaders: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+  private getAuthHeaders(): Record<string, string> {
+    const token = localStorage.getItem('ventrix_access_token');
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
 
-      const res = await this.fetchWithTimeout(`${API_BASE}${endpoint}`, {
+  private async requestJson<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+    const token = localStorage.getItem('ventrix_access_token');
+    let res: Response;
+    try {
+      res = await this.fetchWithTimeout(`${API_BASE}${endpoint}`, {
         ...options,
         headers: {
           'Content-Type': 'application/json',
-          ...authHeaders,
+          ...this.getAuthHeaders(),
           ...options.headers,
         },
       });
-      if (!res.ok) {
-        if (res.status === 401 && token) {
-          this.logout();
-        }
-        return null;
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        throw new Error('Request timed out while waiting for the server. Please try again.');
       }
-      return await res.json();
+      throw new Error('Unable to reach the backend server. Please check your connection and try again.');
+    }
+
+    if (res.status === 401 && token) {
+      this.logout();
+      throw new Error('Your session has expired. Please log in again.');
+    }
+
+    if (!res.ok) {
+      let detail = `Request failed (HTTP ${res.status}).`;
+      try {
+        const body = await res.json();
+        if (typeof body?.detail === 'string') {
+          detail = body.detail;
+        } else if (Array.isArray(body?.detail) && body.detail[0]?.msg) {
+          detail = body.detail.map((d: any) => d.msg).join('; ');
+        }
+      } catch {
+        // Ignore non-JSON error body
+      }
+      throw new Error(detail);
+    }
+
+    return await res.json();
+  }
+
+  private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T | null> {
+    try {
+      return await this.requestJson<T>(endpoint, options);
     } catch {
-      // Backend offline or unreachable - return null to allow graceful fallback
       return null;
     }
   }
@@ -88,7 +114,10 @@ class VentrixApiService {
   }
 
   // Authentication Methods
-  async login(email: string, password: string): Promise<{ success: boolean; error?: string; user?: any; token?: string }> {
+  async login(
+    email: string,
+    password: string
+  ): Promise<{ success: boolean; error?: string; user?: any; token?: string }> {
     try {
       const res = await this.fetchWithTimeout(`${API_BASE}/auth/login`, {
         method: 'POST',
@@ -97,9 +126,15 @@ class VentrixApiService {
       });
       const data = await res.json();
       if (!res.ok) {
-        return { success: false, error: data.detail || 'Authentication failed. Please verify your credentials.' };
+        return {
+          success: false,
+          error: data.detail || 'Authentication failed. Please verify your credentials.',
+        };
       }
       if (data.access_token) {
+        // Clear any stale active validation from a previous user before storing the new session
+        localStorage.removeItem(ACTIVE_VAL_KEY);
+        localStorage.removeItem(ACTIVE_STARTUP_KEY);
         localStorage.setItem('ventrix_access_token', data.access_token);
         if (data.user) {
           localStorage.setItem('ventrix_user', JSON.stringify(data.user));
@@ -110,29 +145,52 @@ class VentrixApiService {
       return { success: false, error: 'Malformed token received from authentication server.' };
     } catch (err: any) {
       if (err?.name === 'AbortError') {
-        return { success: false, error: 'Server timed out while waking up. Please wait a moment and try again.' };
+        return {
+          success: false,
+          error: 'Server timed out while waking up. Please wait a moment and try again.',
+        };
       }
-      return { success: false, error: 'Unable to reach the authentication server. It may be starting up or offline.' };
+      return {
+        success: false,
+        error: 'Unable to reach the authentication server. It may be starting up or offline.',
+      };
     }
   }
 
-  async register(fullName: string, email: string, password: string): Promise<{ success: boolean; error?: string; user?: any }> {
+  async register(
+    fullName: string,
+    email: string,
+    password: string
+  ): Promise<{ success: boolean; error?: string; user?: any }> {
     try {
       const res = await this.fetchWithTimeout(`${API_BASE}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ full_name: fullName.trim(), email: email.trim().toLowerCase(), password }),
+        body: JSON.stringify({
+          full_name: fullName.trim(),
+          email: email.trim().toLowerCase(),
+          password,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
-        return { success: false, error: data.detail || 'Registration failed. A user with this email may already exist.' };
+        return {
+          success: false,
+          error: data.detail || 'Registration failed. A user with this email may already exist.',
+        };
       }
       return { success: true, user: data };
     } catch (err: any) {
       if (err?.name === 'AbortError') {
-        return { success: false, error: 'Server timed out while waking up. Please try again shortly.' };
+        return {
+          success: false,
+          error: 'Server timed out while waking up. Please try again shortly.',
+        };
       }
-      return { success: false, error: 'Registration service unreachable. Check backend connection.' };
+      return {
+        success: false,
+        error: 'Registration service unreachable. Check backend connection.',
+      };
     }
   }
 
@@ -170,6 +228,8 @@ class VentrixApiService {
   logout(): void {
     localStorage.removeItem('ventrix_access_token');
     localStorage.removeItem('ventrix_user');
+    localStorage.removeItem(ACTIVE_VAL_KEY);
+    localStorage.removeItem(ACTIVE_STARTUP_KEY);
     this.emitAuthChange();
   }
 
@@ -190,137 +250,138 @@ class VentrixApiService {
     return true;
   }
 
+  // Active Session Management (never falls back to another user's or hardcoded UUID)
+  getActiveValidationId(): string {
+    return localStorage.getItem(ACTIVE_VAL_KEY) || '';
+  }
+
+  setActiveValidationId(id: string): void {
+    if (id) {
+      localStorage.setItem(ACTIVE_VAL_KEY, id);
+    } else {
+      localStorage.removeItem(ACTIVE_VAL_KEY);
+    }
+  }
+
+  getActiveStartupId(): string {
+    return localStorage.getItem(ACTIVE_STARTUP_KEY) || '';
+  }
+
+  setActiveStartupId(id: string): void {
+    if (id) {
+      localStorage.setItem(ACTIVE_STARTUP_KEY, id);
+    } else {
+      localStorage.removeItem(ACTIVE_STARTUP_KEY);
+    }
+  }
+
   // Dashboard Aggregation
   async getDashboardSummary() {
-    const data = await this.request<any>('/dashboard');
-    if (data) return data;
-    // Fallback to local demo summary
-    return {
-      active_startup: {
-        id: this.currentIdea.id,
-        name: this.currentIdea.name,
-        code: 'TARGET_ID: CB-884',
-        tagline: this.currentIdea.tagline,
-        stage: 'STAGE 03: LIVE VALIDATION',
-        moat: 'HIGH LOCK (8.6/10)',
-        ltvCac: '4.8x EXPANSION',
-        displacementRisk: 'MINIMAL (12%)',
-        description: this.currentIdea.problemStatement,
-      },
-      viability_index: this.report.viabilityScore,
-      confidence_score: this.report.confidenceScore,
-      agents_summary: defaultAgents,
-      recent_validations: [],
-      cash_trajectory: [
-        { month: 'M1', burn: -48000, runway: 18.2, revenue: 0 },
-        { month: 'M4', burn: -12000, runway: 15.8, revenue: 145000 },
-        { month: 'M12', burn: 195000, runway: 26.8, revenue: 1152000 },
-      ],
-      system_telemetry: {
-        kernel: 'v4.88-PROD',
-        cluster: 'US-EAST-ORBIT-09',
-        runtimeSync: '99.98% SYNC',
-        temperature: '38.4°C',
-      },
-    };
+    return await this.requestJson<any>('/dashboard');
   }
 
-  // Fetch current startup idea metadata
-  async getStartupIdea(): Promise<StartupIdea> {
+  // List authenticated user's startups
+  async listStartups(): Promise<any[]> {
+    return await this.requestJson<any[]>('/startups');
+  }
+
+  // Fetch active startup idea metadata (or null if none exists)
+  async getStartupIdea(): Promise<StartupIdea | null> {
     const list = await this.request<any[]>('/startups');
-    if (list && list.length > 0) {
-      const s = list[0];
-      this.currentIdea = {
-        ...this.currentIdea,
-        id: s.id,
-        name: s.startup_name,
-        problemStatement: s.description,
-        industry: s.industry,
-        targetAudience: s.target_audience,
-        targetGeography: s.target_market,
-        revenueModel: s.business_model,
-      };
-    }
-    return { ...this.currentIdea };
+    if (!list || list.length === 0) return null;
+    const activeId = this.getActiveStartupId();
+    const s = (activeId && list.find((item) => item.id === activeId)) || list[0];
+    return {
+      id: s.id,
+      name: s.startup_name,
+      tagline: s.industry,
+      stage: 'Idea / Pre-Seed',
+      subVertical: s.industry,
+      industry: s.industry,
+      targetAudience: s.target_audience,
+      targetGeography: s.target_market,
+      problemStatement: s.description,
+      solutionArchitecture: s.additional_information || '',
+      revenueModel: s.business_model,
+      competitors: '',
+      monteCarloRuns: 5000,
+      consensusFloor: '80%',
+      bearStressBias: 'Standard',
+      createdAt: s.created_at,
+    };
   }
 
-  // Save new startup idea to SQLite backend
-  async createStartupIdea(idea: StartupIdea): Promise<any> {
-    const payload = {
-      startup_name: idea.name,
-      description: idea.problemStatement || idea.tagline,
-      industry: idea.industry,
-      target_audience: idea.targetAudience,
-      target_market: idea.targetGeography,
-      business_model: idea.revenueModel,
-      estimated_budget: '₹50 Lakhs ($60K) - Seed Round',
-      currency: 'INR',
-    };
-    const created = await this.request<any>('/startups', {
+  // Save new startup idea to backend (throws real error on failure)
+  async createStartupIdea(payload: {
+    startup_name: string;
+    description: string;
+    industry: string;
+    target_audience: string;
+    target_market: string;
+    business_model: string;
+    estimated_budget: string;
+    currency: string;
+    additional_information?: string;
+  }): Promise<any> {
+    const created = await this.requestJson<any>('/startups', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
-    if (created) {
-      this.currentIdea = { ...idea, id: created.id };
-      return created;
+    if (created?.id) {
+      this.setActiveStartupId(created.id);
     }
-    this.currentIdea = { ...idea };
-    return this.currentIdea;
+    return created;
   }
 
-  // Initialize a multi-agent validation session
-  async startValidationRun(idea: StartupIdea): Promise<ValidationSession> {
-    this.currentIdea = { ...idea };
-    let valId = `run-${Date.now()}`;
-
-    // Attempt backend persistence
-    if (idea.id) {
-      const sessionRes = await this.request<any>(`/startups/${idea.id}/validations`, {
-        method: 'POST',
-      });
-      if (sessionRes && sessionRes.id) {
-        valId = sessionRes.id;
-        this.setActiveValidationId(valId);
-      }
+  // Initialize a validation session on backend (throws real error on failure)
+  async createValidation(startupId: string): Promise<any> {
+    const session = await this.requestJson<any>(`/startups/${startupId}/validations`, {
+      method: 'POST',
+    });
+    if (session?.id) {
+      this.setActiveValidationId(session.id);
     }
+    return session;
+  }
 
+  // Combined helper retained for compatibility
+  async startValidationRun(idea: StartupIdea): Promise<ValidationSession> {
+    if (!idea.id) {
+      throw new Error('Startup must be saved before starting validation.');
+    }
+    const sessionRes = await this.createValidation(idea.id);
     return {
-      id: valId,
-      runNumber: '#1,402.B',
-      cycleNumber: 'CYCLE #014',
-      kernelVersion: 'V4.88-PROD',
-      cluster: 'US-EAST-ORBIT-09',
-      runtimeSync: '99.98% SYNC',
+      id: sessionRes.id,
+      runNumber: sessionRes.id.slice(0, 8).toUpperCase(),
+      cycleNumber: 'CYCLE #001',
+      kernelVersion: 'V2.4-PROD',
+      cluster: 'CLOUD-API',
+      runtimeSync: 'SYNCED',
       targetVenture: idea.name,
-      geographySector: `${idea.targetGeography.split('(')[0]} // ${idea.industry.split('/')[0]}`,
-      pipelinePhase: '03/06 MODELING',
-      overallProgress: 58,
-      eta: '00:48s',
-      status: 'running',
-      currentFocus: 'Synthesizing student meal plan retention vs. cloud kitchen procurement costs.',
-      engineTemp: '38.4°C',
+      geographySector: `${idea.targetGeography} // ${idea.industry}`,
+      pipelinePhase: sessionRes.current_stage || '06/06 REPORT READY',
+      overallProgress: sessionRes.progress_percentage ?? 100,
+      eta: '00:00s',
+      status: sessionRes.status || 'completed',
+      currentFocus: `Completed structured validation baseline for ${idea.name}.`,
+      engineTemp: 'NOMINAL',
       agents: defaultAgents,
       logs: defaultTelemetryLogs,
     };
   }
 
-  // Manage Active Session in LocalStorage
-  getActiveValidationId(): string {
-    return localStorage.getItem('ventrix_active_val_id') || '30084331-e271-4aa1-b816-cc97d3e54798';
+  // Fetch real validation record
+  async getValidation(validationId: string): Promise<any | null> {
+    if (!validationId) return null;
+    return await this.request<any>(`/validations/${validationId}`);
   }
 
-  setActiveValidationId(id: string): void {
-    localStorage.setItem('ventrix_active_val_id', id);
-  }
-
-  // Fetch agent execution telemetry from SQLite
+  // Fetch real agent executions for a validation
   async getAgentExecutions(validationId?: string): Promise<any[]> {
     const valId = validationId || this.getActiveValidationId();
+    if (!valId) return [];
     const data = await this.request<any[]>(`/validations/${valId}/agents`);
-    if (data && data.length > 0) {
-      return data;
-    }
-    return defaultAgents;
+    return data || [];
   }
 
   // Stream SSE validation events using Authorization header (never exposes JWT in URL)
@@ -369,158 +430,160 @@ class VentrixApiService {
     }
   }
 
-  // Retrieve comprehensive report from SQLite
-  async getValidationReport(validationId?: string): Promise<ValidationReport> {
-    const valId = validationId || this.getActiveValidationId();
-    const data = await this.request<any>(`/reports/${valId}`);
-    if (data && data.report) {
-      return {
-        ...this.report,
-        id: data.report.id,
-        startupName: data.report.startup_name || this.report.startupName,
-        viabilityScore: data.report.viability_score,
-        executiveSummary: data.report.executive_summary,
-      };
-    }
-    return { ...this.report };
+  // Retrieve full structured report bound to a specific validation_id
+  async getRawReport(validationId: string): Promise<any> {
+    return await this.requestJson<any>(`/reports/${validationId}`);
   }
 
-  // Retrieve financial model from SQLite
-  async getFinancialModel(validationId?: string): Promise<any> {
+  async getValidationReport(validationId?: string): Promise<ValidationReport | null> {
     const valId = validationId || this.getActiveValidationId();
-    const data = await this.request<any>(`/financial-models/${valId}`);
-    return data;
+    if (!valId) return null;
+    const data = await this.request<any>(`/reports/${valId}`);
+    if (!data?.report) return null;
+    return data.report;
+  }
+
+  // Retrieve financial model from backend
+  async getFinancialModel(validationId?: string): Promise<any | null> {
+    const valId = validationId || this.getActiveValidationId();
+    if (!valId) return null;
+    return await this.requestJson<any>(`/financial-models/${valId}`);
   }
 
   // Update financial assumptions & recalculate projections
   async updateFinancialAssumptions(
-    assumptions: Partial<FinancialAssumptions>,
+    assumptions: {
+      subscription_price?: number;
+      expected_customers?: number;
+      monthly_growth_rate?: number;
+      monthly_churn_rate?: number;
+      fixed_monthly_cost?: number;
+      variable_cost_per_customer?: number;
+      marketing_budget?: number;
+      initial_investment?: number;
+      currency?: string;
+    },
     validationId?: string
-  ): Promise<ValidationReport> {
+  ): Promise<any> {
     const valId = validationId || this.getActiveValidationId();
-    await this.request<any>(`/financial-models/${valId}/assumptions`, {
-      method: 'PUT',
-      body: JSON.stringify({
-        subscription_price: assumptions.mealPriceInr,
-        expected_customers: assumptions.dailyMealsTarget,
-        fixed_monthly_cost: assumptions.headcountOpexInr,
-        variable_cost_per_customer: assumptions.logisticsTechOpexInr,
-        marketing_budget: assumptions.marketingCacInr,
-      }),
-    });
-    this.report = {
-      ...this.report,
-      financials: {
-        ...this.report.financials,
-        ...assumptions,
-      },
-    };
-    return { ...this.report };
-  }
-
-  // Fetch AI Debate Session from SQLite
-  async getDebate(validationId?: string): Promise<any> {
-    const valId = validationId || this.getActiveValidationId();
-    let data = await this.request<any>(`/debates/${valId}`);
-    if (!data) {
-      data = await this.request<any>('/debates', {
-        method: 'POST',
-        body: JSON.stringify({ validation_id: valId }),
-      });
+    if (!valId) {
+      throw new Error('No active validation session found. Please submit a startup idea first.');
     }
-    return data;
+    return await this.requestJson<any>(`/financial-models/${valId}/assumptions`, {
+      method: 'PUT',
+      body: JSON.stringify(assumptions),
+    });
   }
 
-  // Append new debate argument to SQLite
+  // Fetch AI Debate Session from backend
+  async getDebate(validationId?: string): Promise<any | null> {
+    const valId = validationId || this.getActiveValidationId();
+    if (!valId) return null;
+    const existing = await this.request<any>(`/debates/${valId}`);
+    if (existing) return existing;
+    return await this.requestJson<any>('/debates', {
+      method: 'POST',
+      body: JSON.stringify({ validation_id: valId }),
+    });
+  }
+
+  // Append new debate argument to backend
   async addDebateMessage(debateId: string, msg: any): Promise<any> {
-    return await this.request<any>(`/debates/${debateId}/messages`, {
+    return await this.requestJson<any>(`/debates/${debateId}/messages`, {
       method: 'POST',
       body: JSON.stringify({
-        agent_role: msg.agentRole?.toLowerCase() === 'bear' || msg.agentRole?.toLowerCase() === 'skeptic' ? 'skeptic' : 'optimist',
+        agent_role:
+          msg.agentRole?.toLowerCase() === 'bear' || msg.agentRole?.toLowerCase() === 'skeptic'
+            ? 'skeptic'
+            : 'optimist',
         message_type: 'argument',
-        content: msg.argument || msg.headline || '',
+        content: msg.argument || msg.content || msg.headline || '',
         evidence_references: msg.supportingData || [],
         sequence_number: msg.round,
       }),
     });
   }
 
-  // Retrieve pitch deck from SQLite
-  async getPitchDeck(deckOrValId?: string): Promise<any> {
+  // Retrieve pitch deck from backend
+  async getPitchDeck(deckOrValId?: string): Promise<any | null> {
     const id = deckOrValId || this.getActiveValidationId();
-    return await this.request<any>(`/decks/${id}`);
+    if (!id) return null;
+    return await this.requestJson<any>(`/decks/${id}`);
   }
 
-  // Trigger real NumPy Monte Carlo simulation on SQLite backend
-  async runMonteCarloSimulation(iterations: number, validationId?: string): Promise<SimulationResult> {
+  // Trigger real NumPy Monte Carlo simulation on backend
+  async runMonteCarloSimulation(
+    iterations: number,
+    validationId?: string,
+    randomSeed: number = 42
+  ): Promise<SimulationResult> {
     const valId = validationId || this.getActiveValidationId();
-    const res = await this.request<any>('/simulations', {
+    if (!valId) {
+      throw new Error('No active validation session found. Please submit a startup idea first.');
+    }
+    const res = await this.requestJson<any>('/simulations', {
       method: 'POST',
       body: JSON.stringify({
         validation_id: valId,
         simulation_count: iterations,
-        random_seed: 42,
+        random_seed: randomSeed,
       }),
     });
-    if (res) {
-      return {
-        ...defaultSimulationResult,
-        iterations: res.simulation_count,
-        breakEvenProbability: res.probability_of_break_even * 100,
-        medianEbitdaMonthlyInr: res.median_revenue,
-        tailRiskP10Inr: res.downside_exposure,
-        bullUpsideP90Inr: res.confidence_interval?.p90 || 180000,
-        distributionData: res.distribution_data.map((d: any) => ({
-          ebitdaRange: d.bin_label,
-          frequency: d.frequency,
-          cumulativeProb: d.percentage,
-        })),
-      };
-    }
     return {
-      ...defaultSimulationResult,
-      iterations,
+      iterations: res.simulation_count,
+      breakEvenProbability: Math.round(res.probability_of_break_even * 1000) / 10,
+      medianEbitdaMonthlyInr: res.median_revenue,
+      tailRiskP10Inr: res.downside_exposure,
+      bullUpsideP90Inr: res.confidence_interval?.p90 ?? 0,
+      varConfidence: '95%',
+      capitalReserveRequiredInr: Math.max(0, Math.round(-(res.downside_exposure || 0) * 3)),
+      distributionData: (res.distribution_data || []).map((d: any) => ({
+        ebitdaRange: d.bin_label,
+        frequency: d.frequency,
+        cumulativeProb: d.percentage,
+      })),
+      sensitivityRankings: [],
     };
   }
 
-  // Save modified pitch deck slide to SQLite backend
-  async updatePitchSlide(updatedSlide: PitchSlide, deckId?: string): Promise<PitchSlide[]> {
-    const id = deckId || this.getActiveValidationId();
-    if (updatedSlide.id) {
-      await this.request<any>(`/decks/${id}/slides/${updatedSlide.id}`, {
-        method: 'PUT',
-        body: JSON.stringify({
-          title: updatedSlide.title,
-          subtitle: updatedSlide.summary,
-          speaker_notes: updatedSlide.speakerNotes,
-        }),
-      });
+  // Save modified pitch deck slide to backend
+  async updatePitchSlide(
+    deckId: string,
+    slideId: string,
+    updates: {
+      title?: string;
+      subtitle?: string;
+      content_json?: Record<string, any>;
+      speaker_notes?: string;
     }
-    this.report.pitchDeck = this.report.pitchDeck.map((slide) =>
-      slide.id === updatedSlide.id ? updatedSlide : slide
-    );
-    return [...this.report.pitchDeck];
+  ): Promise<any> {
+    return await this.requestJson<any>(`/decks/${deckId}/slides/${slideId}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates),
+    });
   }
 
   // Export presentation to PPTX/PDF file
-  async exportPresentation(deckId?: string, exportType: string = 'pptx'): Promise<string | null> {
+  async exportPresentation(deckId?: string, exportType: string = 'pptx'): Promise<string> {
     const id = deckId || this.getActiveValidationId();
-    const res = await this.request<any>(`/decks/${id}/exports`, {
+    if (!id) {
+      throw new Error('No active pitch deck found.');
+    }
+    const res = await this.requestJson<any>(`/decks/${id}/exports`, {
       method: 'POST',
       body: JSON.stringify({ deck_id: id, export_type: exportType }),
     });
-    if (res && res.download_url) {
-      return res.download_url;
+    if (!res?.download_url) {
+      throw new Error('Export did not return a download link.');
     }
-    return null;
+    return res.download_url;
   }
 
   async downloadExport(downloadUrl: string, fallbackFilename: string): Promise<boolean> {
     try {
       const fullUrl = downloadUrl.startsWith('http') ? downloadUrl : `${API_ORIGIN}${downloadUrl}`;
-      const token = localStorage.getItem('ventrix_access_token');
       const res = await this.fetchWithTimeout(fullUrl, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        headers: this.getAuthHeaders(),
       });
       if (!res.ok) {
         return false;

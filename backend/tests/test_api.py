@@ -79,7 +79,7 @@ def test_validation_and_report_endpoints(db, user):
 
     val = initialize_validation(startup_id=campusbite.id, db=db, current_user=user)
     assert val.id is not None
-    assert val.status == "running"
+    assert val.status == "completed"
 
     # Fetch report for the seeded completed validation
     seeded_val = db.query(ValidationSession).filter(

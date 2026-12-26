@@ -272,22 +272,22 @@ class ValidationReportResponse(BaseModel):
 # FINANCIAL & SCENARIOS SCHEMAS
 # ==============================================================================
 class FinancialAssumptionsUpdate(BaseModel):
-    subscription_price: Optional[int] = None
-    expected_customers: Optional[int] = None
-    monthly_growth_rate: Optional[float] = None
-    monthly_churn_rate: Optional[float] = None
-    customer_acquisition_cost: Optional[float] = None
-    fixed_monthly_cost: Optional[float] = None
-    variable_cost_per_customer: Optional[float] = None
-    marketing_budget: Optional[float] = None
-    initial_investment: Optional[float] = None
-    currency: Optional[str] = None
+    subscription_price: Optional[float] = Field(default=None, ge=0)
+    expected_customers: Optional[int] = Field(default=None, ge=0)
+    monthly_growth_rate: Optional[float] = Field(default=None, ge=-100, le=1000)
+    monthly_churn_rate: Optional[float] = Field(default=None, ge=0, le=100)
+    customer_acquisition_cost: Optional[float] = Field(default=None, ge=0)
+    fixed_monthly_cost: Optional[float] = Field(default=None, ge=0)
+    variable_cost_per_customer: Optional[float] = Field(default=None, ge=0)
+    marketing_budget: Optional[float] = Field(default=None, ge=0)
+    initial_investment: Optional[float] = Field(default=None, ge=0)
+    currency: Optional[str] = Field(default=None, max_length=10)
 
 
 class FinancialAssumptionsResponse(BaseModel):
     id: str
     validation_id: str
-    subscription_price: int
+    subscription_price: float
     expected_customers: int
     monthly_growth_rate: float
     monthly_churn_rate: float
